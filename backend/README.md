@@ -12,4 +12,4 @@ Independent Go module for the marketplace REST API. Use Go 1.26 or later and run
 
 The server reads `HTTP_ADDR` and `LOG_LEVEL` from the process environment. Defaults are documented in `.env.example`. For example, set `$env:HTTP_ADDR = '127.0.0.1:8081'` in PowerShell before starting the process. The Go executable reads the process environment directly.
 
-Try `curl.exe -i http://127.0.0.1:8080/api/v1/health` or `curl.exe -i http://127.0.0.1:8080/healthz`. Both report process liveness. PostgreSQL runs separately through the [root Compose setup](../README.md#local-startup).
+The server logs its listening address at startup. Unregistered routes return a JSON `NOT_FOUND` response. PostgreSQL runs separately through the [root Compose setup](../README.md#local-startup).

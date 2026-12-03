@@ -52,3 +52,28 @@ Database readiness, deployed networking, marketplace behavior and marketplace en
 ### AI-assisted implementation
 
 Codex reviewed the repository baseline, implemented the foundation, diagnosed verification failures and ran the checks above. The available Task 001 user prompts, reboot continuation and assistant responses come from the native saved session. No conversation text required redaction in the reviewed export. Earlier planning is referenced in the original documents, but its source conversation was unavailable in the accessible project session archives. Use the manual export instructions to append the original session if it is available in its originating client. [Task 001 transcript](ai-logs/001-project-foundation.md) · [AI history instructions](ai-logs/README.md)
+
+## Foundation follow-up — Remove application health check (2026-12-04)
+
+Removed the temporary React health page, query, API client call, localized copy, styles and UI tests. The root route now renders a localized marketplace heading and the not-found page links back to it. Go no longer registers either liveness route. The demo handler, paths and tests were removed. The generic JSON `NOT_FOUND` response, safe logging, request ID, error translation and graceful shutdown still have coverage. The browser makes no API requests to render the shell.
+
+The application keeps its existing providers, transport configuration, Vite proxy, design tokens and PostgreSQL Compose startup check. The Axios transport is available for future marketplace callers. Removing the router or the database startup check would affect foundation configuration independent of the demonstration. The public registry no longer advertises the 405 code used by the demo and the OpenAPI scaffold has no registered paths. Removed Testing Library and jsdom from the npm manifest and lockfile because the deleted UI suite was their only caller. The remaining Vitest suite runs under Node. No dependencies were added.
+
+Updated the frontend app and shared localization, Go composition root and HTTP platform, shared contracts, startup instructions, architecture, roadmap and verification docs. Earlier task results remain above as historical evidence. Codex performed the cleanup and verification. The [follow-up transcript](ai-logs/001-remove-health-check.md) comes from the same native Codex session, with the original Task 001 portion preserved separately. The follow-up required no transcript redactions.
+
+| Commands | Actual result |
+|---|---|
+| `npm uninstall --save-dev @testing-library/dom @testing-library/react jsdom --no-audit --no-fund`, `npm run format`, `npm ci --strict-peer-deps --no-audit --no-fund`, `npm install --strict-peer-deps --no-audit --no-fund`, `npm ls --depth=0` | Uninstall and formatting succeeded. Windows blocked the in-place clean install on a locked Oxlint binary. The workspace install recovered with warnings about locked backups under ignored `node_modules/`. A clean install from the updated lockfile passed in a temporary copy. |
+| `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run check:architecture`, `npm run test`, `npm run build` | Passed in the checkout and in the clean copy. Three API error tests passed, the architecture check scanned 34 source/style files, and the production build was refreshed. |
+| `gofmt -w`, `gofmt -l`, Go source line-count check, `go vet ./...`, `go test -count=1 ./...`, `go build ./...` | Passed. The largest handwritten Go file was 60 lines. |
+| `docker run --rm --mount <read-only-repo-mount> --workdir /workspace/backend golang:1.26-bookworm go test -race -count=1 ./...` | The remaining Go suite passed with the race detector. |
+| `node marketplace-remove-health-smoke.mjs` with headless Edge via Playwright | Started Go and Vite on temporary loopback ports. Both retired Go URLs returned JSON 404, and Vite forwarded the retired API URL's 404. The root rendered the localized title, the not-found link navigated home, and the browser made zero API requests during that navigation. This was a temporary smoke check, with no retirement-specific test suite added. |
+| Temporary Swagger Parser validation and `git diff --check` | OpenAPI 3.1 validated with zero paths, and no whitespace errors were reported. Git confirmed Compose and starter style files were identical to the baseline. PostgreSQL was not restarted for this change. |
+
+## Foundation follow-up — Align the Go module with origin (2026-12-04)
+
+Updated `backend/go.mod` and the imports in `backend/cmd/server/main.go` and `backend/internal/platform/httpserver/router_test.go` to use `github.com/AlexanderStanevko/Marketplace_Clone/backend`. Both Git origin URLs already pointed to `Marketplace_Clone`. The SSH alias resolves to `github.com`, so the module uses the GitHub hostname and retains its `/backend` subdirectory. This rename changed package identity only and added no dependencies.
+
+`git remote get-url origin`, `git remote get-url --push origin` and `ssh -G github-personal` verified the local remote configuration. The repository scan found no remaining active references to the previous repository name. `gofmt -l`, the 150-line check, `go list -m`, `go list ./...`, `go mod tidy -diff`, `go vet ./...`, `go test -count=1 ./...`, `go build ./...` and `git diff --check` passed. The packages resolve under the renamed module, and the largest handwritten Go file remains 60 lines. Frontend and database verification were outside this package-path change.
+
+Codex applied and verified the rewrite. The [module rename transcript](ai-logs/001-go-module-origin.md) preserves the original interaction from the native archive.

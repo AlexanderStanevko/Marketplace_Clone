@@ -5,7 +5,6 @@ import type { errors } from './locales/en/errors';
 
 const errorKeys = {
   [publicErrorCodes.internal]: 'internal',
-  [publicErrorCodes.methodNotAllowed]: 'methodNotAllowed',
   [publicErrorCodes.notFound]: 'notFound',
   [clientErrorCodes.network]: 'network',
   [clientErrorCodes.unexpected]: 'unexpected',

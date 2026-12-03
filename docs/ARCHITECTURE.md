@@ -87,6 +87,6 @@ Guests keep offer IDs and quantities only in localStorage. Login merge is additi
 
 ## Operations
 
-Structured logs (request ID, status, duration, error category only), health and DB readiness endpoints, environment validated at startup, migrations run once before app is ready, connection pooling with bounded timeouts. Run lint/tests/build locally; deploy only after checks pass. Automation via GitHub workflows is deferred. Use HTTPS and a real persistent database on free-tier; document cold starts. Verify remote signup, search and purchase. No real-payment or third-party secrets necessary.
+Structured logs (request ID, status, duration, error category only), environment validated at startup, and planned database readiness, migrations and connection pooling with bounded timeouts. Run lint/tests/build locally; deploy only after checks pass. Automation via GitHub workflows is deferred. Use HTTPS and a real persistent database on free-tier; document cold starts. Verify remote signup, search and purchase. No real-payment or third-party secrets necessary.
 
 References: https://vite.dev/guide/features ; https://www.postgresql.org/docs/18/pgtrgm.html ; https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html .

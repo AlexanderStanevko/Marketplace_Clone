@@ -11,9 +11,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/AlexanderStanevko/Web_Shop/backend/internal/modules/health"
-	"github.com/AlexanderStanevko/Web_Shop/backend/internal/platform/config"
-	"github.com/AlexanderStanevko/Web_Shop/backend/internal/platform/httpserver"
+	"github.com/AlexanderStanevko/Marketplace_Clone/backend/internal/platform/config"
+	"github.com/AlexanderStanevko/Marketplace_Clone/backend/internal/platform/httpserver"
 )
 
 const (
@@ -45,7 +44,7 @@ func run() error {
 		return fmt.Errorf("listen: %w", err)
 	}
 	server := &http.Server{
-		Handler:           httpserver.NewRouter(logger, http.HandlerFunc(health.Handler)),
+		Handler:           httpserver.NewRouter(logger),
 		ReadHeaderTimeout: readHeaderTimeout,
 		ReadTimeout:       readTimeout,
 		WriteTimeout:      writeTimeout,

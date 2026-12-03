@@ -4,7 +4,7 @@ Day numbers are relative to assignment receipt; confirm the actual submission de
 
 | Day | Main work | Exit gate |
 |---|---|---|
-| 1 | Review spec, initialize monorepo and Git; set up Vite + Go + PostgreSQL; migrations, local Oxc checks, alias setup, i18n/error contracts, shared QueryClient, import CSS; check free-tier persistent DB and public deployment | Clean clone runs; `/healthz`; public hello page/API; AI logs preserved |
+| 1 | Review spec, initialize monorepo and Git; set up Vite + Go + PostgreSQL; migrations, local Oxc checks, alias setup, i18n/error contracts, shared QueryClient, import CSS; check free-tier persistent DB and public deployment | Clean clone runs; local startup verified; public hello page/API; AI logs preserved |
 | 2 | Seed products/offers/keys; catalog API, filtering/pagination, fuzzy search and homepage providers | Seeded data served via API, query integration tests pass |
 | 3 | UI primitives, layout, homepage, catalog, debounced search, desktop/mobile | Browser can browse/search backend-driven products; visual smoke |
 | 4 | Product detail + offers, auth/session, guest cart + merge | Select seller, register/login, cart preserved; auth tests |
@@ -20,6 +20,6 @@ P0: all assignment areas, working demo, backend-driven homepage, robust key allo
 
 - Confirm Go, Node, Git and Docker availability, free-tier constraints and deadline; choose compatible pinned versions.
 - Initialize root Git repository and folders; create ignore rules for secrets, node_modules, binaries and private audit/log exports.
-- Scaffold React TS/Vite and Go `/healthz`; configure same-origin dev proxy and compose PostgreSQL; add smoke checks, Oxc configs and alias resolution. Set up typed locale resources and central public error mapping before feature implementation.
+- Scaffold React TS/Vite and the Go HTTP server; configure the same-origin dev proxy and Compose PostgreSQL; add smoke checks, Oxc configs and alias resolution. Set up typed locale resources and central public error mapping before feature implementation.
 - Import starter CSS, implement Container/Button/Input only as needed; test one page.
 - Record design decisions, commands and full AI transcript. Do not claim a public deployment until verified.

@@ -1,16 +1,16 @@
 # Eneba-style marketplace
 
-**Status:** Task 001 Project Foundation. The local React and Go applications expose a working health check. The marketplace specification and visual baseline remain in the documents below.
+**Status:** Project Foundation. The React app opens to a minimal marketplace shell, and the Go HTTP server starts independently. The marketplace specification and visual baseline remain in the documents below.
 
 ## Local startup
 
 Use Node.js 24.15+ on the Node 24 release line (or Node 26+), npm, Go 1.26+ and Docker Compose.
 
 1. In `backend/`, run `go run ./cmd/server`. By default, the API listens on `http://127.0.0.1:8080`.
-2. In `frontend/`, run `npm ci` and `npm run dev`. Open `http://127.0.0.1:5173`. The health page calls `/api/v1/health` through the Vite proxy.
+2. In `frontend/`, run `npm ci` and `npm run dev`. Open `http://127.0.0.1:5173`. Vite forwards requests under `/api` to the Go server.
 3. For PostgreSQL, copy the root `.env.example` to `.env` and set `POSTGRES_USER` and `POSTGRES_PASSWORD` to local development values. From the repository root, run `docker compose up -d --wait` and `docker compose ps`. Use `docker compose stop` to stop the service and keep its volume.
 
-The health check runs independently of PostgreSQL. See the [frontend commands](frontend/README.md), [backend commands](backend/README.md), and [engineering report](docs/IMPLEMENTATION_REPORT.md).
+The React and Go applications run independently of PostgreSQL at this stage. See the [frontend commands](frontend/README.md), [backend commands](backend/README.md), and [engineering report](docs/IMPLEMENTATION_REPORT.md).
 
 Read in this order:
 

@@ -9,7 +9,7 @@ export function NotFoundPage() {
   return (
     <main>
       <h1>{t('notFound.title')}</h1>
-      <Link to={routes.health}>{t('notFound.back')}</Link>
+      <Link to={routes.home}>{t('notFound.back')}</Link>
     </main>
   );
 }

@@ -4,7 +4,6 @@ All endpoints below are relative to `/api/v1`. JSON requests and responses; ISO 
 
 | Method | Path | Access / request | Response |
 |---|---|---|---|
-| GET | /health | Public process liveness | 200 `{ "status": "ok" }` |
 | GET | /homepage | Public | `{ sections: HomepageSection[] }` |
 | GET | /products | Public; filters below | `{ items, page, pageSize, total, facets }` |
 | GET | /products/{slug} | Public | Product detail with available and sold-out offers |
@@ -23,7 +22,7 @@ All endpoints below are relative to `/api/v1`. JSON requests and responses; ISO 
 | GET | /orders | Auth; page, pageSize | Own order metadata, no keys |
 | GET | /orders/{id} | Auth | Own order detail including purchased keys |
 
-Operational endpoints outside the API namespace: `/healthz` exposes the same process liveness check, and `/readyz` is planned for database readiness. The health paths accept GET and HEAD and return `Cache-Control: no-store` and a server-generated `X-Request-ID`. Unknown paths and unsupported methods use the safe JSON error envelope with `NOT_FOUND` and `METHOD_NOT_ALLOWED`. See the [implemented OpenAPI contract](../contracts/openapi.yaml) and [current error registry](../contracts/error-codes.json). Auth routes don't accept arbitrary redirect URLs; validate internal paths. Public cart preview is bounded (e.g. maximum 20 distinct offers), computes no reservation; reject oversized input. Guest carts use same limits as account carts.
+The table describes planned marketplace endpoints. The foundation router returns a safe JSON `NOT_FOUND` response for unregistered paths, with `Cache-Control: no-store` and a server-generated `X-Request-ID`. See the [OpenAPI document](../contracts/openapi.yaml) and [current error registry](../contracts/error-codes.json). Database readiness is planned when the backend connects to PostgreSQL. Auth routes don't accept arbitrary redirect URLs; validate internal paths. Public cart preview is bounded (e.g. maximum 20 distinct offers), computes no reservation; reject oversized input. Guest carts use same limits as account carts.
 
 ## Catalog query
 

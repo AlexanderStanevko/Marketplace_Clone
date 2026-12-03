@@ -10,7 +10,7 @@ if (!root) {
   throw new Error('Missing application root element');
 }
 
-document.title = i18n.t('documentTitle', { ns: 'common' });
+document.title = i18n.t('marketplaceTitle', { ns: 'common' });
 createRoot(root).render(
   <StrictMode>
     <App />

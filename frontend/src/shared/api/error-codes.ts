@@ -1,6 +1,5 @@
 export const publicErrorCodes = {
   internal: 'INTERNAL_ERROR',
-  methodNotAllowed: 'METHOD_NOT_ALLOWED',
   notFound: 'NOT_FOUND',
 } as const;
 

@@ -14,5 +14,6 @@ export default defineConfig(({ mode }) => ({
         target: getProxyTarget(loadEnv(mode, process.cwd(), 'API_').API_PROXY_TARGET),
       },
     },
+    open: true,
   },
 }));

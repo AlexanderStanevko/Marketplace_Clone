@@ -7,15 +7,8 @@ import (
 	"time"
 )
 
-func NewRouter(logger *slog.Logger, health http.Handler) http.Handler {
+func NewRouter(logger *slog.Logger) http.Handler {
 	mux := http.NewServeMux()
-	for _, path := range []string{HealthPath, LivenessPath} {
-		mux.Handle("GET "+path, health)
-		mux.HandleFunc(path, func(w http.ResponseWriter, _ *http.Request) {
-			w.Header().Set("Allow", "GET, HEAD")
-			writeError(w, methodNotAllowed)
-		})
-	}
 	mux.HandleFunc("/", func(w http.ResponseWriter, _ *http.Request) {
 		writeError(w, notFound)
 	})

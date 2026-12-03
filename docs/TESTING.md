@@ -21,7 +21,7 @@ The scenarios below describe planned marketplace coverage. See the [implementati
 
 ## Local quality and release gate
 
-Define and document actual commands after scaffold: frontend Oxfmt/Oxlint/typecheck/design-token and import-boundary checks/unit/build; Go fmt/vet/test, integration against migrated PostgreSQL; sqlc generation drift check; E2E smoke on local stack. Run locally before merging. GitHub workflows are deferred. Public deployment smoke: clean browser signup/login, search, one purchase, key/history, mobile. Verify health, persistent DB after service restart, production cookie flags and no secret leakage. Attach actual test results and known limitations to README. Pin versions and commit lockfiles. Do not claim passing tests until run.
+Define and document actual commands after scaffold: frontend Oxfmt/Oxlint/typecheck/design-token and import-boundary checks/unit/build; Go fmt/vet/test, integration against migrated PostgreSQL; sqlc generation drift check; E2E smoke on local stack. Run locally before merging. GitHub workflows are deferred. Public deployment smoke: clean browser signup/login, search, one purchase, key/history, mobile. Verify startup, persistent DB after service restart, production cookie flags and no secret leakage. Attach actual test results and known limitations to README. Pin versions and commit lockfiles. Do not claim passing tests until run.
 
 Follow [engineering standards](ENGINEERING_STANDARDS.md) for AAA, behavior-driven names, meaningful assertions and local code-quality checks. Use Go subtests/nonfatal checks instead of porting C# AssertionScope. Keep tests close to the owning package/slice; cross-module integration and E2E may live in app-level tests folders.
 

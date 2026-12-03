@@ -5,9 +5,8 @@ import "net/http"
 type errorCode string
 
 const (
-	notFound         errorCode = "NOT_FOUND"
-	methodNotAllowed errorCode = "METHOD_NOT_ALLOWED"
-	internalError    errorCode = "INTERNAL_ERROR"
+	notFound      errorCode = "NOT_FOUND"
+	internalError errorCode = "INTERNAL_ERROR"
 )
 
 type errorDefinition struct {
@@ -16,9 +15,8 @@ type errorDefinition struct {
 }
 
 var errorCatalog = map[errorCode]errorDefinition{
-	notFound:         {http.StatusNotFound, "Resource not found."},
-	methodNotAllowed: {http.StatusMethodNotAllowed, "Method not allowed."},
-	internalError:    {http.StatusInternalServerError, "An unexpected error occurred."},
+	notFound:      {http.StatusNotFound, "Resource not found."},
+	internalError: {http.StatusInternalServerError, "An unexpected error occurred."},
 }
 
 type errorResponse struct {
