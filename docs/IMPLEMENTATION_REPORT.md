@@ -51,7 +51,7 @@ Database readiness, deployed networking, marketplace behavior and marketplace en
 
 ### AI-assisted implementation
 
-Codex reviewed the repository baseline, implemented the foundation, diagnosed verification failures and ran the checks above. The available Task 001 user prompts, reboot continuation and assistant responses come from the native saved session. No conversation text required redaction in the reviewed export. Earlier planning is referenced in the original documents, but its source conversation was unavailable in the accessible project session archives. Use the manual export instructions to append the original session if it is available in its originating client. [Task 001 transcript](ai-logs/001-project-foundation.md) · [AI history instructions](ai-logs/README.md)
+Codex reviewed the repository baseline, implemented the foundation, diagnosed verification failures and ran the checks above. The available Task 001 user prompts, reboot continuation and assistant responses come from the native saved session. No conversation text required redaction in the reviewed export. Earlier planning is referenced in the original documents, but its source conversation was unavailable in the accessible project session archives. Use the manual export instructions to append the original session if it is available in its originating client. [Task 001 transcript](ai-logs/001_1_project-foundation.md) · [AI history instructions](ai-logs/README.md)
 
 ## Foundation follow-up — Remove application health check (2026-12-04)
 
@@ -59,7 +59,7 @@ Removed the temporary React health page, query, API client call, localized copy,
 
 The application keeps its existing providers, transport configuration, Vite proxy, design tokens and PostgreSQL Compose startup check. The Axios transport is available for future marketplace callers. Removing the router or the database startup check would affect foundation configuration independent of the demonstration. The public registry no longer advertises the 405 code used by the demo and the OpenAPI scaffold has no registered paths. Removed Testing Library and jsdom from the npm manifest and lockfile because the deleted UI suite was their only caller. The remaining Vitest suite runs under Node. No dependencies were added.
 
-Updated the frontend app and shared localization, Go composition root and HTTP platform, shared contracts, startup instructions, architecture, roadmap and verification docs. Earlier task results remain above as historical evidence. Codex performed the cleanup and verification. The [follow-up transcript](ai-logs/001-remove-health-check.md) comes from the same native Codex session, with the original Task 001 portion preserved separately. The follow-up required no transcript redactions.
+Updated the frontend app and shared localization, Go composition root and HTTP platform, shared contracts, startup instructions, architecture, roadmap and verification docs. Earlier task results remain above as historical evidence. Codex performed the cleanup and verification. The [follow-up transcript](ai-logs/001_2_remove-health-check.md) comes from the same native Codex session, with the original Task 001 portion preserved separately. The follow-up required no transcript redactions.
 
 | Commands | Actual result |
 |---|---|
@@ -76,4 +76,10 @@ Updated `backend/go.mod` and the imports in `backend/cmd/server/main.go` and `ba
 
 `git remote get-url origin`, `git remote get-url --push origin` and `ssh -G github-personal` verified the local remote configuration. The repository scan found no remaining active references to the previous repository name. `gofmt -l`, the 150-line check, `go list -m`, `go list ./...`, `go mod tidy -diff`, `go vet ./...`, `go test -count=1 ./...`, `go build ./...` and `git diff --check` passed. The packages resolve under the renamed module, and the largest handwritten Go file remains 60 lines. Frontend and database verification were outside this package-path change.
 
-Codex applied and verified the rewrite. The [module rename transcript](ai-logs/001-go-module-origin.md) preserves the original interaction from the native archive.
+Codex applied and verified the rewrite. The [module rename transcript](ai-logs/001_3_go-module-origin.md) preserves the original interaction from the native archive.
+
+## Foundation follow-up — Format and order the AI logs (2026-12-04)
+
+Renamed the three existing transcripts to `<stage>_<order>_<description>.md` and recorded this follow-up as Stage 001, order 4. Each original message keeps its role heading and sits inside one GitHub Markdown alert. User prompts use Tip, and assistant replies and progress updates use Important. This changes presentation while preserving the original language, text and chronology, including references quoted from earlier conversations.
+
+Updated the [transcript index](ai-logs/README.md), the report's transcript links and the convention in `AGENTS.md`. A temporary Node script checked all 21 earlier messages against the native session archive and verified each full alert body. Filename, link, secret-pattern and `git diff --check` checks passed. This change only affected documentation. [Formatting follow-up transcript](ai-logs/001_4_format-ai-logs.md)
