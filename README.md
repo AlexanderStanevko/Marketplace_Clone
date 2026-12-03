@@ -1,1 +1,28 @@
-# Web_Shop
+# Eneba-style marketplace
+
+**Status:** Task 001 Project Foundation. The local React and Go applications expose a working health check. The marketplace specification and visual baseline remain in the documents below.
+
+## Local startup
+
+Use Node.js 24.15+ on the Node 24 release line (or Node 26+), npm, Go 1.26+ and Docker Compose.
+
+1. In `backend/`, run `go run ./cmd/server`. By default, the API listens on `http://127.0.0.1:8080`.
+2. In `frontend/`, run `npm ci` and `npm run dev`. Open `http://127.0.0.1:5173`. The health page calls `/api/v1/health` through the Vite proxy.
+3. For PostgreSQL, copy the root `.env.example` to `.env` and set `POSTGRES_USER` and `POSTGRES_PASSWORD` to local development values. From the repository root, run `docker compose up -d --wait` and `docker compose ps`. Use `docker compose stop` to stop the service and keep its volume.
+
+The health check runs independently of PostgreSQL. See the [frontend commands](frontend/README.md), [backend commands](backend/README.md), and [engineering report](docs/IMPLEMENTATION_REPORT.md).
+
+Read in this order:
+
+1. [Requirements](docs/REQUIREMENTS.md) — assignment scope and acceptance criteria.
+2. [Design system](docs/DESIGN_SYSTEM.md) and [audit evidence](docs/VISUAL_AUDIT.md) — observed reference styles, design choices and outstanding checks.
+3. [Architecture](docs/ARCHITECTURE.md), [database](docs/DATABASE.md), [API](docs/API.md) — implementation contracts.
+4. [Testing](docs/TESTING.md), [roadmap](docs/ROADMAP.md), [decisions](docs/DECISIONS.md).
+5. [Engineering standards](docs/ENGINEERING_STANDARDS.md) — review rules, Go adaptations, Oxc tooling, import/type ownership, localization, error contracts, React performance and file budgets.
+6. [AGENTS.md](AGENTS.md) — mandatory working conventions for coding agents.
+
+`frontend/src/shared/styles/` contains the original native CSS starter tokens. The React app imports `@/shared/styles/index.css` at its application boundary.
+
+When preparing the assignment submission, extend this README with the demo URL, screenshots, trade-offs and verified end-to-end results.
+
+This is an unofficial educational marketplace with simulated payments and synthetic digital keys. Do not collect real payment details, imply affiliation, or distribute assets without permission. The original assignment and audit archives remain outside the public repository. Keep the full AI conversation record separately until reviewed for secrets; include the original conversation link or complete eligible transcript in the submission.

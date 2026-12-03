@@ -1,0 +1,39 @@
+@layer components {
+  .page {
+    max-inline-size: var(--layout-container-max-width);
+    margin-inline: auto;
+    padding: var(--space-40) var(--layout-container-padding);
+  }
+
+  .panel {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-15);
+    padding: var(--space-30);
+    background: var(--color-background-card);
+
+    h1 {
+      font-size: var(--font-size-30);
+      line-height: var(--line-height-heading);
+    }
+
+    button {
+      min-block-size: var(--size-control-touch);
+      padding-inline: var(--space-15);
+      border: 0;
+      background: var(--color-action-primary);
+      color: var(--color-text-on-primary);
+      font-weight: var(--font-weight-extrabold);
+      cursor: pointer;
+    }
+
+    button:hover:enabled {
+      background: var(--color-action-primary-hover);
+    }
+
+    button:disabled {
+      opacity: var(--opacity-disabled);
+      cursor: wait;
+    }
+  }
+}

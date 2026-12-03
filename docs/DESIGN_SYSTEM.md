@@ -1,0 +1,57 @@
+# Design system — native CSS
+
+Reference: two user-captured public Eneba audit runs on 2026-12-02. See [visual audit](VISUAL_AUDIT.md) and `visual-evidence.json` for provenance. **Measured** = captured computed style; **proposed** = our semantic mapping, extrapolation or accessibility improvement. No original custom property names or exact media rules were recovered. Our token names are original to this project.
+
+## Foundation
+
+Native CSS + CSS Modules, CSS custom properties, cascade layers and native nesting where supported. No Sass, Tailwind or CSS-in-JS. Import `shared/styles/index.css` once; component CSS is colocated in `*.module.css`, wrapped in `@layer components`. Primitive palette → semantic theme → local component styles. Avoid global component selectors; raw colors live in palette/theme only. Theme overrides change semantic values without changing components; no theme switch required. Use plain media queries until an actual need for a build-time custom-media plugin exists.
+
+The existing `--shadow-modal` declaration in `tokens/borders.css` retains its original RGB value. The local architecture check allows that specific declaration and checks the rest of the file.
+
+| Role | Value | Evidence / status |
+|---|---|---|
+| Page surface | #4618AC | Measured body homepage/store/cart |
+| Card surface | #1F0A4D | Measured desktop card |
+| Panel surface | #351183 | Measured populated cart panel |
+| Filter panel | #5825CC | Measured desktop store filter |
+| Auth page | #1F0A4E | Measured login body |
+| Auth input | #3D1596 | Measured login input |
+| Primary action | #FAD318 | Measured primary buttons; black text |
+| Muted text | #B3AAC9 | Observed frequent text/color; mapping proposed |
+| Region / cashback | #23C299 / #84E916 | Observed palette; semantic roles proposed based on reference |
+| Hover primary | #F0A613 | Observed color, hover mapping unverified |
+| Focus / error / success | #63E3C2 / #EB002E / #23C299 | Observed palette, proposed roles; contrast-test in context |
+| Search backdrop | rgba(0,0,0,.55) | Observed color, overlay mapping to verify |
+
+Prefer no rounded corners for product cards, main panels and buttons; small radii 2/3/5/10px observed for ancillary elements. Use `150ms` as default motion, `100/200/250/300ms` where justified. `prefers-reduced-motion` must be respected. Tokens for shadows and focus are proposed unless linked to evidence.
+
+## Typography and spacing
+
+Measured family `metropolis, Arial, Helvetica, sans-serif`; loaded Metropolis 400, 600, 800. Computed 700 also appears, but a separate 700 face was not confirmed. Font files not supplied: use Arial fallback until a licensed Metropolis distribution is obtained and its license included. Do not copy fonts from the reference CDN. Prefer weights 400/600/800, allow 700 where reference uses it. Use rem units for text/spacing to support user zoom (default 16px root), preserving reference proportions. Base body 16px/400; heading 30px/700 on catalog, price 22px/800, compact labels 12px/800, buttons 15px/800. Proposed comfortable line-height 1.5 body, 1.25 heading, 1.2 compact; some reference labels are tighter. Maintain readable sizes; avoid 10px for essential controls.
+
+Spacing values observed include 3, 5, 7, 8, 10, 15, 20, 30 and 40px. Keep a practical scale rather than forcing 4px or tokenizing every measurement. Use physical numeric names (`--space-20`) for primitives and semantic names for roles. Do not create a global token for one-off geometry.
+
+## Layout
+
+| Layout / control | Measured desktop target |
+|---|---|
+| Marketplace container | 1240px outer, 20px inline padding → 1200px content |
+| Header | 147px overall; input height 55px, input font 19px/800, left padding 40px |
+| Homepage cards | 224px wide in five-column grid, 20px gap |
+| Store | 220px filter sidebar, 20px gap; 960px results; four 225px cards, 20px gap |
+| Product (top-up reference only) | 830px information + 350px purchase panel + 20px gap; title 26px/700; tabs 50px |
+| Cart | 635px items + 355px summary + 20px gap; 20px panel padding; 18px/800 headings |
+| Auth | 380px form, padding 30px 40px, 300px inner width; 56px input; 88px/800 desktop welcome heading |
+| Primary button | 35px marketplace, 36px auth, 10px inline padding, 15px/800, square |
+
+Use three layouts: MarketplaceLayout, AuthLayout, CheckoutLayout. Preserve compact search access in auth/checkout to satisfy global search requirement. Responsive targets (proposed, not recovered original breakpoints): <600px store list with horizontal cards and filter drawer; 600–1023px adaptive grid with drawer; >=1024px sidebar when sufficient width; >=1200px desktop four store columns and five homepage cards. Mobile homepage may use horizontal overflow within intentional carousels, never whole-page overflow. Mobile cart stacks summary and item panels; auth form fits viewport with reduced welcome text. Provide 44px touch targets on mobile even where reference controls are smaller. Verify at 390, 768, 1440, 1920 and intermediate widths. Use container queries if beneficial, not mandatory.
+
+## UI primitives and states
+
+Build only as needed: Container, Button, IconButton, Input, Checkbox, Select, Badge, Tabs, Dialog/Drawer, Pagination, Skeleton, ErrorState, EmptyState. Use native HTML and accessible dialog behavior. ProductCard, OfferRow, SearchBox, FilterPanel, CartLine and OrderSummary are domain components, not generic primitives. Buttons support primary/secondary, hover, keyboard focus, disabled and loading; inputs support label, error, disabled, focus. Use actual `<button>`, `<label>`, `<input>`; keyboard escape and focus restore for overlays. Loading must preserve layout; errors must be recoverable. Prefer visible labels over placeholder-only controls.
+
+Product cards: dark surface, cover image, title, platform/region, price, optional discount, sold-out state. Use responsive horizontal mobile variant for store. Seller comparison: proposed rows with seller, rating, price, stock and select action; exact appearance not verified because `seller-offers` captured store and product captured top-up. Do not implement top-up-specific flow. Search panel target 550px desktop, results/suggestions with keyboard support, dimmed page; mobile full-width overlay. Checkout and order-success screens use shared visual language; actual payment/completion were not captured.
+
+## Asset and validation policy
+
+Use original or permissively licensed demo art and icons; document attribution and font license. Do not embed original Eneba assets or screenshots in deployed UI without permission. Clearly identify educational demo. Screenshot baseline comes from our implementation; compare against reference audit locally. Test layout, keyboard/focus, zoom, reduced motion and text contrast. Exact breakpoints, hover/focus/disabled reference styles, standard game-key offers and payment/order pages are open reference checks, not blockers to building a documented MVP.

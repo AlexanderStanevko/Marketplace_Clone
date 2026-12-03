@@ -1,0 +1,10 @@
+/* Project tokens: observed values and documented design choices. */
+:root {
+  --size-control-md: 2.1875rem;
+  --size-control-auth-button: 2.25rem;
+  --size-control-input: 2.5rem;
+  --size-control-search: 3.4375rem;
+  --size-control-auth-input: 3.5rem;
+  --size-control-touch: 2.75rem;
+  --size-tab: 3.125rem;
+}

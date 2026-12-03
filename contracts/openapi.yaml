@@ -1,0 +1,65 @@
+openapi: 3.1.0
+info:
+  title: Marketplace REST API
+  version: 0.1.0
+paths:
+  /api/v1/health:
+    get:
+      operationId: getHealth
+      summary: Check API process liveness
+      responses:
+        "200":
+          $ref: "#/components/responses/Liveness"
+    head:
+      operationId: headHealth
+      summary: Check API process liveness without a response body
+      responses:
+        "200":
+          $ref: "#/components/responses/LivenessHeaders"
+  /healthz:
+    get:
+      operationId: getLiveness
+      summary: Check process liveness
+      responses:
+        "200":
+          $ref: "#/components/responses/Liveness"
+    head:
+      operationId: headLiveness
+      summary: Check process liveness without a response body
+      responses:
+        "200":
+          $ref: "#/components/responses/LivenessHeaders"
+components:
+  headers:
+    RequestId:
+      description: Server-generated correlation identifier
+      schema:
+        type: string
+    NoStore:
+      schema:
+        type: string
+        const: no-store
+  responses:
+    LivenessHeaders:
+      description: The process is responding
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+        Cache-Control:
+          $ref: "#/components/headers/NoStore"
+    Liveness:
+      description: The process is responding
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+        Cache-Control:
+          $ref: "#/components/headers/NoStore"
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [status]
+            properties:
+              status:
+                type: string
+                const: ok

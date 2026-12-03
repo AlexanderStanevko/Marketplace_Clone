@@ -1,0 +1,27 @@
+/* Observed colors; names assigned by this project. */
+:root {
+  --palette-purple-950: #1f0a4d;
+  --palette-purple-auth: #1f0a4e;
+  --palette-purple-900: #2c0e6c;
+  --palette-purple-800: #351183;
+  --palette-purple-750: #3c1395;
+  --palette-purple-auth-input: #3d1596;
+  --palette-purple-700: #4618ac;
+  --palette-purple-600: #5825cc;
+  --palette-purple-500: #7a4edf;
+  --palette-white: #ffffff;
+  --palette-black: #000000;
+  --palette-neutral-100: #f0f0f0;
+  --palette-neutral-200: #dcd8e6;
+  --palette-neutral-400: #b3aac9;
+  --palette-neutral-500: #9385b2;
+  --palette-neutral-600: #767676;
+  --palette-yellow: #fad318;
+  --palette-amber: #f0a613;
+  --palette-lime: #84e916;
+  --palette-green: #23c299;
+  --palette-mint: #63e3c2;
+  --palette-pink: #e76a8c;
+  --palette-red: #eb002e;
+  --palette-blue: #73cdff;
+}

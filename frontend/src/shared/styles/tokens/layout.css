@@ -1,0 +1,15 @@
+/* Project tokens: observed values and documented design choices. */
+:root {
+  --layout-container-max-width: 1240px;
+  --layout-content-max-width: 1200px;
+  --layout-container-padding: var(--space-20);
+  --layout-sidebar-width: 220px;
+  --layout-grid-gap: var(--space-20);
+  --layout-grid-gap-mobile: var(--space-15);
+  --layout-search-width: 550px;
+  --layout-auth-width: 380px;
+  --layout-cart-max-width: 1010px;
+  --layout-cart-summary-width: 355px;
+  --layout-header-height: 147px;
+  --layout-header-height-mobile: 56px;
+}

@@ -1,0 +1,37 @@
+{
+  "oxc.enable.oxlint": true,
+  "oxc.enable.oxfmt": true,
+
+  "oxc.configPath": "./frontend/.oxlintrc.json",
+  "oxc.fmt.configPath": "./frontend/.oxfmtrc.json",
+  "oxc.tsConfigPath": "./frontend/tsconfig.json",
+
+  "oxc.lint.run": "onType",
+  "oxc.fixKind": "safe_fix",
+
+  "editor.formatOnSave": true,
+  "editor.formatOnSaveMode": "file",
+  "editor.renderValidationDecorations": "on",
+
+  "editor.codeActionsOnSave": {
+    "source.fixAll.oxc": "explicit"
+  },
+
+  "[javascript][javascriptreact][typescript][typescriptreact]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
+
+  "[json][jsonc][css]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
+
+  "[go]": {
+    "editor.defaultFormatter": "golang.go",
+    "editor.codeActionsOnSave": {
+      "source.organizeImports": "explicit"
+    }
+  },
+
+  "eslint.enable": false,
+  "prettier.enable": false
+}

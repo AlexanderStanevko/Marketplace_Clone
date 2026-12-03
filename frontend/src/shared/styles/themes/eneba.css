@@ -1,0 +1,34 @@
+/* Semantic roles are our mappings, not original Eneba variable names. */
+:root,
+[data-theme='eneba'] {
+  --color-background-page: var(--palette-purple-700);
+  --color-background-card: var(--palette-purple-950);
+  --color-background-panel: var(--palette-purple-800);
+  --color-background-filters: var(--palette-purple-600);
+  --color-background-auth: var(--palette-purple-auth);
+  --color-background-auth-input: var(--palette-purple-auth-input);
+  --color-background-cart-mobile: var(--palette-purple-900);
+  --color-background-input: rgb(0 0 0 / 20%);
+  --color-backdrop: rgb(0 0 0 / 55%);
+  --color-text-primary: var(--palette-white);
+  --color-text-secondary: var(--palette-neutral-200);
+  --color-text-muted: var(--palette-neutral-400);
+  --color-text-on-primary: var(--palette-black);
+  --color-action-primary: var(--palette-yellow);
+  /* Proposed hover mapping; reference hover not measured. */
+  --color-action-primary-hover: var(--palette-amber);
+  --color-action-secondary: var(--palette-purple-600);
+  --color-action-secondary-hover: var(--palette-purple-500);
+  --color-border-default: rgb(255 255 255 / 70%);
+  --color-border-subtle: rgb(255 255 255 / 10%);
+  --color-focus: var(--palette-mint);
+  --color-price: var(--palette-white);
+  --color-region: var(--palette-green);
+  --color-discount: var(--palette-lime);
+  --color-cashback: var(--palette-lime);
+  --color-link-auth: var(--palette-blue);
+  --color-feedback-success: var(--palette-mint);
+  --color-feedback-warning: var(--palette-yellow);
+  --color-feedback-error: var(--palette-red);
+  --opacity-disabled: .55;
+}

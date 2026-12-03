@@ -1,0 +1,13 @@
+/* Project tokens: observed values and documented design choices. */
+:root {
+  --space-0: 0;
+  --space-3: 0.1875rem;
+  --space-5: 0.3125rem;
+  --space-7: 0.4375rem;
+  --space-8: 0.5rem;
+  --space-10: 0.625rem;
+  --space-15: 0.9375rem;
+  --space-20: 1.25rem;
+  --space-30: 1.875rem;
+  --space-40: 2.5rem;
+}

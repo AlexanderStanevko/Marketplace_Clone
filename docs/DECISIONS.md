@@ -1,0 +1,25 @@
+# Architecture decision log
+
+Status: planning baseline. Native CSS Modules without Sass is explicitly agreed; other technical selections are proposals from the planning conversation and may be revisited with the author. All decisions should have an owner/reason and date when accepted or superseded.
+
+| ID | Decision | Rationale / trade-off |
+|---|---|---|
+| ADR-01 | React TS / Vite / CSS Modules + native custom properties (agreed) | Meets assignment and supports reference-driven theming without unnecessary Sass or framework styles. Plain media queries; no preprocessors unless demonstrated need. |
+| ADR-02 | Go modular monolith + REST (proposed) | Explicitly allowed; straightforward boundary and deployment, opportunity to learn Go. PHP/Laravel would also satisfy spec. Standard net/http preferred; Chi optional if justified. |
+| ADR-03 | PostgreSQL + pgx/sqlc + migrations (proposed) | Strong constraints and transactions, typed SQL, trigram search. Requires compatible host and extension. Avoid ORM/Redis/search cluster for MVP. |
+| ADR-04 | Logical homepage providers (proposed) | Separates content data and logic without distributed infrastructure. Interpretation of “own backend service or database”; document to evaluator. |
+| ADR-05 | Opaque DB sessions, same-origin API (proposed) | Easy revocation and ownership checks, reduced cross-site complexity. DB lookup is acceptable at demo scale; no JWT needed. |
+| ADR-06 | Synthetic keys and simulated payment, integer EUR cents (proposed) | Explicit shortcut allowed; focus on concurrent inventory allocation, idempotency and user flow rather than payment integration. No real charges. |
+| ADR-07 | Guest cart + account cart merge (proposed) | Preserves shopping before sign-in; complexity bounded with absolute quantity updates and idempotent additive merge. |
+| ADR-08 | Same-origin SPA served with Go, persistent managed DB (proposed) | Simpler auth/deployment; hosting provider not chosen or verified. Alternative reverse proxy if free-tier constraints require. |
+| ADR-09 | Audit-derived palette with separately marked approximations (proposed) | Measured values are evidence, not original token names. Exact media rules and offers screen missing; use documented approximations. |
+| ADR-10 | No real reference assets without permission (proposed) | Unofficial demo with licensed or original assets and synthetic data; font fallback until license checked. |
+| ADR-11 | `frontend/` and `backend/` independent apps in one repository (agreed 2026-12-03) | Independent build, dependencies and configuration; shared HTTP contract and optional same-origin packaging. No workflows yet. |
+| ADR-12 | FSD with widgets, slice-owned public APIs and 150-line implementation limit (agreed 2026-12-03) | Maintainable small modules; avoid artificial fragmentation. |
+| ADR-13 | Axios behind typed transport, explicit Go constructors and narrow ports (proposed) | Align with review feedback while retaining idiomatic Go and avoiding framework-driven architecture. |
+| ADR-14 | Oxc lint/format (agreed 2026-12-03) | Oxlint + Oxfmt; no standalone ESLint, Prettier or EditorConfig; native Go tools unaffected. Separate targeted CSS token validation. |
+| ADR-15 | Alias and ownership conventions (agreed 2026-12-03) | Relative within module; `@/` public imports across boundaries, dedicated type files and named configuration/constants. |
+| ADR-16 | Central i18n and error codes (agreed policy; i18next and shared JSON contract proposed) | English default/fallback, no static UI copy in components; stable error codes decoupled from localized text. |
+| ADR-17 | React performance policy (agreed 2026-12-03) | Avoid speculative memoization, redundant state and duplicate requests; resource-specific freshness and measured review, not blanket refetch suppression. |
+| ADR-18 | Process liveness and local database isolation (Task 001, 2026-12-04) | The Go router serves the same liveness handler at `/api/v1/health` and `/healthz`. Vite forwards same-origin API requests in development. Compose owns an independent local PostgreSQL volume. Backend database readiness begins when a connection pool is introduced. |
+| ADR-19 | Mirror public error codes with parity tests (Task 001, 2026-12-04) | The small shared JSON registry records HTTP status by code. Go and TypeScript keep native typed definitions that are checked against the registry without runtime filesystem coupling or code generation. |

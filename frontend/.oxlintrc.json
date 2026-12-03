@@ -1,0 +1,116 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+
+  "plugins": ["eslint", "typescript", "oxc", "react", "jsx-a11y", "import", "unicorn", "promise"],
+
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "perf": "warn"
+  },
+
+  "env": {
+    "browser": true,
+    "es2022": true
+  },
+
+  "options": {
+    "reportUnusedDisableDirectives": "error"
+  },
+
+  "rules": {
+    "eslint/no-var": "error",
+    "eslint/prefer-const": "error",
+    "eslint/eqeqeq": "error",
+    "eslint/curly": "error",
+    "eslint/no-debugger": "error",
+
+    "eslint/no-console": [
+      "warn",
+      {
+        "allow": ["warn", "error"]
+      }
+    ],
+
+    "eslint/no-unused-vars": [
+      "error",
+      {
+        "args": "all",
+        "argsIgnorePattern": "^_",
+        "caughtErrorsIgnorePattern": "^_",
+        "destructuredArrayIgnorePattern": "^_"
+      }
+    ],
+
+    "eslint/no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "regex": "^(\\.\\./){2,}",
+            "message": "Use the @/ alias instead of deep relative imports."
+          }
+        ]
+      }
+    ],
+
+    "typescript/no-explicit-any": "error",
+    "typescript/no-non-null-assertion": "warn",
+
+    "typescript/consistent-type-imports": [
+      "error",
+      {
+        "prefer": "type-imports",
+        "fixStyle": "separate-type-imports"
+      }
+    ],
+
+    "react/exhaustive-deps": "error",
+    "react/rules-of-hooks": "error",
+    "react/jsx-key": "error",
+    "react/jsx-no-duplicate-props": "error",
+    "react/jsx-no-useless-fragment": "warn",
+    "react/no-array-index-key": "warn",
+    "react/react-in-jsx-scope": "off",
+
+    "react/only-export-components": [
+      "warn",
+      {
+        "allowConstantExport": true
+      }
+    ],
+
+    "import/no-cycle": "error",
+    "import/no-duplicates": "error",
+
+    "import/no-unassigned-import": [
+      "error",
+      {
+        "allow": ["**/*.css", "i18next"]
+      }
+    ],
+
+    "unicorn/no-array-sort": "off"
+  },
+
+  "overrides": [
+    {
+      "files": ["scripts/**/*"],
+      "env": {
+        "node": true,
+        "browser": false
+      },
+      "rules": {
+        "eslint/no-console": "off"
+      }
+    },
+    {
+      "files": ["src/shared/api/http-client.ts"],
+      "rules": {
+        "import/no-named-as-default-member": "off"
+      }
+    }
+  ],
+
+  "ignorePatterns": ["dist/**", "coverage/**", "node_modules/**"]
+}

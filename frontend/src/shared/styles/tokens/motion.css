@@ -1,0 +1,12 @@
+/* Project tokens: observed values and documented design choices. */
+:root {
+  --duration-fast: 100ms;
+  --duration-default: 150ms;
+  --duration-medium: 200ms;
+  --duration-slow: 300ms;
+  --ease-standard: ease;
+  --z-header: 10;
+  --z-overlay: 20;
+  --z-modal: 30;
+  --z-toast: 40;
+}

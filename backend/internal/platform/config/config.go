@@ -1,0 +1,46 @@
+package config
+
+import (
+	"fmt"
+	"log/slog"
+	"net"
+	"os"
+	"strconv"
+)
+
+const (
+	defaultHTTPAddr = "127.0.0.1:8080"
+	defaultLogLevel = slog.LevelInfo
+	httpAddrEnv     = "HTTP_ADDR"
+	logLevelEnv     = "LOG_LEVEL"
+)
+
+type Settings struct {
+	HTTPAddr string
+	LogLevel slog.Level
+}
+
+func Load() (Settings, error) {
+	return load(os.LookupEnv)
+}
+
+func load(lookup func(string) (string, bool)) (Settings, error) {
+	settings := Settings{HTTPAddr: defaultHTTPAddr, LogLevel: defaultLogLevel}
+
+	if address, present := lookup(httpAddrEnv); present {
+		_, port, err := net.SplitHostPort(address)
+		number, portErr := strconv.ParseUint(port, 10, 16)
+		if err != nil || portErr != nil || number == 0 {
+			return Settings{}, fmt.Errorf("%s must be a host and numeric port between 1 and 65535", httpAddrEnv)
+		}
+		settings.HTTPAddr = address
+	}
+
+	if level, present := lookup(logLevelEnv); present {
+		if err := settings.LogLevel.UnmarshalText([]byte(level)); err != nil {
+			return Settings{}, fmt.Errorf("%s must be a valid slog level", logLevelEnv)
+		}
+	}
+
+	return settings, nil
+}

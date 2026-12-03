@@ -1,0 +1,92 @@
+# Architecture
+
+## Chosen baseline (proposed)
+
+React + TypeScript + Vite; React Router; TanStack Query for server data; native CSS Modules + custom properties; Oxlint and Oxfmt; i18next/react-i18next with English as default and fallback. Go modular monolith using standard `net/http` unless a router is justified, PostgreSQL, pgx and sqlc, SQL migrations. REST JSON `/api/v1`. Docker Compose for local PostgreSQL and optional full stack. Local quality gates first; GitHub Actions and workflow files are explicitly deferred. Axios is the proposed typed HTTP client; independent npm and Go dependency management. Pin compatible tool versions during scaffolding; do not guess latest versions.
+
+```mermaid
+flowchart LR
+  B[Browser / React SPA] -->|same-origin JSON| A[Go HTTP API]
+  A --> H[Homepage providers]
+  A --> C[Catalog / Search / Offers]
+  A --> S[Auth / Cart]
+  A --> O[Checkout / Orders]
+  H --> D[(PostgreSQL)]
+  C --> D
+  S --> D
+  O --> D
+```
+
+Prefer same-origin deployment: build SPA into static assets served by Go (or a same-origin reverse proxy); API under `/api/v1`, SPA fallback only for frontend paths. Vite dev proxy `/api` to local Go. This avoids cross-site cookie and CORS complexity. One public web service and one persistent PostgreSQL instance; free-tier availability/quotas and extension support must be verified during Day 1. Do not use an ephemeral disk database in the deployed app. No microservices: separate logical homepage providers are sufficient under our interpretation of the assignment; document this explicitly.
+
+## Repository structure
+
+```text
+frontend/                 # independent Vite project, package.json + lockfile
+  src/
+    app/                  # providers, routing, layouts, global CSS
+    pages/                # route composition
+    widgets/              # header, product grid, seller offers, order summary
+    features/             # user actions and workflows
+    entities/             # domain models and reusable domain UI
+    shared/               # UI, styles, API transport, config, lib, shared types
+  tests/                  # cross-slice / end-to-end tests
+backend/                  # independent Go module, go.mod + go.sum
+  cmd/server/             # composition root and process lifecycle
+  internal/
+    modules/              # auth, catalog, homepage, cart, checkout, orders
+    platform/             # configuration, HTTP helpers, logging, DB pool
+    storage/              # generated sqlc queries, transaction implementation
+  db/                     # migrations, named SQL queries, dev seeds
+  tests/                  # cross-module integration tests
+contracts/                # shared HTTP and public error contracts, not shared runtime code
+compose.yaml              # local orchestration only
+.gitignore
+frontend/README.md
+backend/README.md
+docs/
+AGENTS.md
+README.md
+```
+
+Each app can install dependencies, run checks, start and build independently. No root npm workspace, orchestration framework or GitHub workflows at this stage. Same-origin deployment is a packaging/routing decision, not a source-code dependency; a deployment build may bundle the independently built SPA or use a reverse proxy.
+
+## Frontend boundaries
+
+FSD direction: app → pages → widgets → features → entities → shared; imports may skip lower layers, but never point upward. Slices expose explicit public APIs (`index.ts`); no external deep imports or same-layer slice imports by default. App and Shared organize technical segments rather than business slices. Keep types, constants, mappers, hooks and helpers in the owning slice; only genuinely cross-domain contracts belong in Shared. `@/` resolves to `frontend/src`; use relative imports within the same slice/module and public alias imports across boundaries. All component props and other named types are declared in dedicated type/model files, never in component implementations. Allow a documented entity cross-reference when unavoidable rather than introducing a cycle. Keep one-use UI local until a real reuse or independent responsibility emerges.
+
+## Frontend cross-cutting infrastructure
+
+- Oxc-only JS/TS linting and formatting: Oxlint + Oxfmt (including import sorting); strict TypeScript remains a separate check. No standalone Prettier, ESLint or EditorConfig. Go retains gofmt/go vet. CSS formatting is not CSS linting; enforce token conventions separately without adding Stylelint at this stage.
+- Centralized `shared/i18n/` with English namespaces, typed translation keys and one initialization; no literal UI copy in components. Backend-provided product, seller and homepage content remains data, not translation resources. Use Intl for price/date formatting with the active locale and currency from the contract.
+- Shared public API error catalog (`contracts/error-codes.json`, to be implemented) defines stable public codes and HTTP mapping. Backend maps internal errors to safe public codes/messages; frontend maps codes to typed i18n keys, with a generic fallback. Never render arbitrary server messages. Keep technical logs separate; never translate codes or expose private error details.
+- Centralize runtime config and shared constants by responsibility; slice-specific constants remain in named owning config/constants files. No duplicated endpoints, route paths, error codes, query keys, limits or user-facing strings in components.
+- One QueryClient for the app, stable normalized query keys, shared query options, freshness/refetch policies per resource and cancellation. Avoid parallel manual effect-fetches, duplicated observers with differing keys, and unnecessary broad invalidation. Do not store query data again in local state. Keep user-specific cache scoped to identity and clear it on sign-out/account switch.
+- Keep StrictMode; optimize state placement, context subscriptions and component composition before memoization. Use memo/useMemo/useCallback only for a documented expensive calculation or referential stability need; profile relevant flows and inspect network traffic. Do not treat legitimate retries/refetches or development-only StrictMode behavior as production duplicate requests.
+
+## Backend boundaries
+
+Use one Go module with domain-oriented packages. Inside each substantial module separate transport (handlers and DTOs), application (services/use cases and consumer-owned ports), domain (models, typed statuses and invariants), and infrastructure (PostgreSQL adapters). Small modules may keep these responsibilities in separate files within one package rather than manufacturing empty layers. Domain does not import HTTP, SQL or infrastructure. Transport calls application; infrastructure implements application ports and maps generated SQL rows to domain models. `cmd/server` constructs and injects dependencies explicitly. Shared transaction implementation supports checkout across modules without internal HTTP or independent nested transactions. Keep generated sqlc output separate and never hand-edit it.
+
+Use Repository for persistence boundaries, Strategy for homepage providers and the simulated payment behavior where meaningful, explicit constructor functions for dependency wiring, and idiomatic `(value, error)` plus typed/sentinel errors rather than a C#-style generic Result wrapper. Map errors to HTTP at the transport boundary. No blanket interface-per-struct rule, global singleton services or generic CRUD repository. See [engineering standards](ENGINEERING_STANDARDS.md) for code review and file-size policy.
+
+
+## Homepage and search
+
+Homepage aggregator loads ordered enabled `homepage_sections`, then calls BannerProvider (banner table), BestSellersProvider (paid order counts, deterministic tie-breaking; seeded history or configured fallback), DealsProvider (discounted available offers). Each reads its own data/query. Return section metadata and per-section status; frontend maps known `type` to renderer, skips unknown types and handles unavailable sections. No artificial separate deployments.
+
+Search: normalized case-insensitive title, exact match first, prefix/substring next, fuzzy trigram/word similarity last. PostgreSQL `pg_trgm` GIN index on normalized title; use escaped LIKE patterns and bound parameters, short queries (1–2 chars) use prefix/substring only. Bound query length, result count and filters. Test typo threshold and deterministic ranking on seeds before claiming typo tolerance. Relevance sort defaults with a query; filters combine with AND across dimensions and OR within a dimension.
+
+## Authentication
+
+Opaque random server-side session token; DB stores token hash, expiry and user ID. Passwords hashed with a vetted Argon2id implementation, parameters chosen and benchmarked at setup. Session cookie HttpOnly, SameSite=Lax, Secure in HTTPS production, Path=/; no tokens in localStorage. Rotate on sign-in, revoke on logout, enforce expiry. For unsafe methods enforce expected Origin and session-bound CSRF token for authenticated mutations (including logout); reject cross-origin requests, rate-limit auth and use generic invalid-login errors. Login/register require valid same-origin requests. No credentials in logs. Auth route guards improve UX, never replace backend enforcement.
+
+## Cart / checkout
+
+Guests keep offer IDs and quantities only in localStorage. Login merge is additive, capped to allowed quantity, with invalid/unavailable offers reported; use a stable merge idempotency key so repeated requests don't duplicate quantities. Clear guest data only on successful merge. Account cart stored in DB; server returns current prices/stock. Explicit quote is a short-lived server-signed snapshot of cart version, offer prices, quantities, user and expiry; it is not a reservation. Server rejects stale quotes; buyer reviews updated values. One transaction locks the account cart row, validates the quote, locks offers in stable ID order, rechecks prices and stock, allocates available inventory keys, creates order and items, clears cart, and records successful idempotency outcome. Simulated failure returns without allocating inventory. No external payment calls inside DB transactions. See DATABASE.md and API.md.
+
+## Operations
+
+Structured logs (request ID, status, duration, error category only), health and DB readiness endpoints, environment validated at startup, migrations run once before app is ready, connection pooling with bounded timeouts. Run lint/tests/build locally; deploy only after checks pass. Automation via GitHub workflows is deferred. Use HTTPS and a real persistent database on free-tier; document cold starts. Verify remote signup, search and purchase. No real-payment or third-party secrets necessary.
+
+References: https://vite.dev/guide/features ; https://www.postgresql.org/docs/18/pgtrgm.html ; https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html .

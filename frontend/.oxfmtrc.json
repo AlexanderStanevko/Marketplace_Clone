@@ -1,0 +1,42 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+
+  "printWidth": 100,
+  "tabWidth": 2,
+  "useTabs": false,
+
+  "semi": true,
+  "singleQuote": true,
+  "jsxSingleQuote": false,
+  "trailingComma": "all",
+  "quoteProps": "as-needed",
+
+  "bracketSpacing": true,
+  "bracketSameLine": false,
+  "arrowParens": "always",
+  "objectWrap": "preserve",
+  "singleAttributePerLine": false,
+
+  "endOfLine": "lf",
+  "insertFinalNewline": true,
+
+  "sortImports": {
+    "internalPattern": ["@/"],
+    "order": "asc",
+    "ignoreCase": true,
+    "newlinesBetween": true,
+    "sortSideEffects": false,
+    "groups": [
+      "builtin",
+      "external",
+      "internal",
+      ["parent", "sibling", "index"],
+      "style",
+      "unknown"
+    ]
+  },
+
+  "sortPackageJson": true,
+
+  "ignorePatterns": ["package-lock.json", "src/shared/styles/**"]
+}
