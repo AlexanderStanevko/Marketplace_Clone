@@ -2,13 +2,53 @@ openapi: 3.1.0
 info:
   title: Marketplace REST API
   version: 1.0.0
-  description: Public catalog and aggregated homepage reads.
+  description: Public catalog, global search, filter options and aggregated homepage reads.
 paths:
   /api/v1/products:
     get:
       operationId: listProducts
-      summary: List visible sellable product variants
+      summary: Browse or search visible product variants
+      description: Filter dimensions combine with AND and values within each repeatable dimension combine with OR. Scalar keys must occur at most once. The raw query string is limited to 4096 bytes.
       parameters:
+        - $ref: '#/components/parameters/SearchQuery'
+        - in: query
+          name: type
+          style: form
+          explode: true
+          schema:
+            type: array
+            maxItems: 8
+            items: {$ref: '#/components/schemas/ProductType'}
+        - in: query
+          name: platform
+          style: form
+          explode: true
+          schema: {$ref: '#/components/schemas/ReferenceFilter'}
+        - in: query
+          name: region
+          style: form
+          explode: true
+          schema: {$ref: '#/components/schemas/ReferenceFilter'}
+        - in: query
+          name: genre
+          style: form
+          explode: true
+          schema: {$ref: '#/components/schemas/ReferenceFilter'}
+        - in: query
+          name: minPrice
+          description: Inclusive minimum purchasable EUR price in minor units.
+          schema: {type: integer, minimum: 0, maximum: 1000000000}
+        - in: query
+          name: maxPrice
+          description: Inclusive maximum purchasable EUR price in minor units at or above minPrice, when provided.
+          schema: {type: integer, minimum: 0, maximum: 1000000000}
+        - in: query
+          name: availability
+          schema: {type: string, enum: [all, in-stock, sold-out], default: all}
+        - in: query
+          name: sort
+          description: Defaults to relevance for a nonempty search and newest otherwise. Relevance without a query uses newest. Price sorting puts unavailable products last.
+          schema: {type: string, enum: [relevance, newest, name-asc, name-desc, price-asc, price-desc]}
         - name: page
           in: query
           schema: {type: integer, minimum: 1, maximum: 10000, default: 1}
@@ -17,7 +57,7 @@ paths:
           schema: {type: integer, minimum: 1, maximum: 48, default: 12}
       responses:
         '200':
-          description: A page ordered by creation time and product ID descending
+          description: A page in the requested deterministic order, with bounded lookahead
           content:
             application/json:
               schema:
@@ -26,6 +66,32 @@ paths:
           $ref: '#/components/responses/InvalidQuery'
         '503':
           $ref: '#/components/responses/Unavailable'
+  /api/v1/products/filters:
+    get:
+      summary: List public catalog filter options
+      operationId: listProductFilters
+      responses:
+        '200':
+          description: Product types and relevant reference options in code order
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/FilterOptions'}
+        '400': {$ref: '#/components/responses/InvalidQuery'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+  /api/v1/search/suggestions:
+    get:
+      summary: Suggest visible variants for global name search
+      operationId: listSearchSuggestions
+      parameters:
+        - $ref: '#/components/parameters/SearchQuery'
+      responses:
+        '200':
+          description: Up to eight matching variants in catalog relevance order
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Suggestions'}
+        '400': {$ref: '#/components/responses/InvalidQuery'}
+        '503': {$ref: '#/components/responses/Unavailable'}
   /api/v1/homepage:
     get:
       operationId: getHomepage
@@ -42,6 +108,12 @@ paths:
         '503':
           $ref: '#/components/responses/Unavailable'
 components:
+  parameters:
+    SearchQuery:
+      in: query
+      name: q
+      description: Valid UTF-8. Maximum 100 Unicode code points after trimming and collapsing whitespace. Blank values yield no suggestions or ordinary catalog browsing.
+      schema: {type: string}
   responses:
     InvalidQuery:
       description: Invalid, duplicate or unrecognized query parameters
@@ -56,6 +128,42 @@ components:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
   schemas:
+    ProductType:
+      type: string
+      enum: [GAME, DLC, GIFT_CARD, SUBSCRIPTION, SOFTWARE]
+    ReferenceCode:
+      type: string
+      maxLength: 50
+      pattern: '^[a-z0-9]+(-[a-z0-9]+)*$'
+    ReferenceFilter:
+      type: array
+      maxItems: 8
+      items: {$ref: '#/components/schemas/ReferenceCode'}
+    FilterOptions:
+      type: object
+      required: [types, platforms, regions, genres]
+      properties:
+        types:
+          type: array
+          minItems: 5
+          maxItems: 5
+          uniqueItems: true
+          items: {$ref: '#/components/schemas/ProductType'}
+        platforms: {$ref: '#/components/schemas/ReferenceOptions'}
+        regions: {$ref: '#/components/schemas/ReferenceOptions'}
+        genres: {$ref: '#/components/schemas/ReferenceOptions'}
+    ReferenceOptions:
+      type: array
+      maxItems: 128
+      items: {$ref: '#/components/schemas/Reference'}
+    Suggestions:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 8
+          items: {$ref: '#/components/schemas/ProductSummary'}
     ErrorResponse:
       type: object
       required: [error]
@@ -79,7 +187,7 @@ components:
       type: object
       required: [code, name]
       properties:
-        code: {type: string}
+        code: {$ref: '#/components/schemas/ReferenceCode'}
         name: {type: string}
     ProductSummary:
       type: object
@@ -90,8 +198,7 @@ components:
         catalogItemId: {type: string, format: uuid}
         catalogItemSlug: {type: string}
         name: {type: string}
-        type:
-          enum: [GAME, DLC, GIFT_CARD, SUBSCRIPTION, SOFTWARE]
+        type: {$ref: '#/components/schemas/ProductType'}
         imagePath: {type: string}
         imageAlt: {type: [string, 'null']}
         platform:

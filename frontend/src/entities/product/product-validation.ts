@@ -1,9 +1,13 @@
 import { isRecord, isUuid } from '@/shared/api';
 
 import { maxMoneyMinor, percentScale, productTypes, settlementCurrency } from './product.constants';
-import type { Money, ProductSummary, Reference } from './product.types';
+import type { Money, ProductSummary, ProductType, Reference } from './product.types';
 
 const recognizedProductTypes = new Set<unknown>(productTypes);
+
+export function isProductType(value: unknown): value is ProductType {
+  return recognizedProductTypes.has(value);
+}
 
 export function isProductSummary(value: unknown): value is ProductSummary {
   if (
@@ -13,7 +17,7 @@ export function isProductSummary(value: unknown): value is ProductSummary {
     !['slug', 'catalogItemSlug', 'name', 'imagePath'].every(
       (key) => typeof value[key] === 'string' && value[key] !== '',
     ) ||
-    !recognizedProductTypes.has(value.type) ||
+    !isProductType(value.type) ||
     !(value.imageAlt === null || typeof value.imageAlt === 'string') ||
     !isReference(value.platform) ||
     !isReference(value.region)

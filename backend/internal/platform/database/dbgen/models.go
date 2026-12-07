@@ -100,6 +100,24 @@ func (ns NullProductType) Value() (driver.Value, error) {
 	return string(ns.ProductType), nil
 }
 
+type CatalogProductFact struct {
+	ID                  pgtype.UUID
+	Slug                string
+	Name                string
+	CreatedAt           pgtype.Timestamptz
+	CatalogItemID       pgtype.UUID
+	CatalogItemSlug     string
+	ProductType         ProductType
+	ImageURL            string
+	AltText             *string
+	PlatformCode        string
+	PlatformName        string
+	RegionCode          string
+	RegionName          string
+	ReferencePriceMinor *int64
+	ReferenceCurrency   *string
+}
+
 type CatalogProductSummary struct {
 	ID              pgtype.UUID
 	Slug            string

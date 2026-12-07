@@ -3,23 +3,26 @@ package transport
 import (
 	"context"
 	"net/http"
-	"net/url"
-	"strconv"
-	"strings"
 
+	"github.com/AlexanderStanevko/Marketplace_Clone/backend/internal/modules/catalog"
 	"github.com/AlexanderStanevko/Marketplace_Clone/backend/internal/modules/catalog/application"
 	"github.com/AlexanderStanevko/Marketplace_Clone/backend/internal/platform/httpserver"
 )
 
 const (
-	ProductsPath  = "/api/v1/products"
-	pageParam     = "page"
-	pageSizeParam = "pageSize"
-	maxQueryBytes = 256
+	ProductsPath    = "/api/v1/products"
+	FiltersPath     = ProductsPath + "/filters"
+	SuggestionsPath = "/api/v1/search/suggestions"
 )
 
 type Lister interface {
-	List(ctx context.Context, page, size int) (application.Page, error)
+	List(ctx context.Context, criteria catalog.Criteria, page, size int) (application.Page, error)
+}
+
+type Reader interface {
+	Lister
+	Suggestions(ctx context.Context, query string) ([]catalog.ProductSummary, error)
+	Filters(ctx context.Context) (catalog.FilterOptions, error)
 }
 
 type pageResponse struct {
@@ -31,7 +34,7 @@ type pageResponse struct {
 
 func Products(list Lister) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		page, size, valid := pagination(r.URL.RawQuery)
+		criteria, page, size, valid := readCatalog(r.URL.RawQuery)
 		if !valid {
 			httpserver.WriteError(w, httpserver.InvalidQuery)
 			return
@@ -40,7 +43,7 @@ func Products(list Lister) http.HandlerFunc {
 			httpserver.WriteError(w, httpserver.ServiceUnavailable)
 			return
 		}
-		result, err := list.List(r.Context(), page, size)
+		result, err := list.List(r.Context(), criteria, page, size)
 		if err != nil || r.Context().Err() != nil {
 			httpserver.WriteError(w, httpserver.ServiceUnavailable)
 			return
@@ -49,29 +52,42 @@ func Products(list Lister) http.HandlerFunc {
 	}
 }
 
-func pagination(raw string) (int, int, bool) {
-	if len(raw) > maxQueryBytes {
-		return 0, 0, false
-	}
-	values, err := url.ParseQuery(raw)
-	if err != nil || (raw != "" && len(values) != strings.Count(raw, "&")+1) {
-		return 0, 0, false
-	}
-	for key, list := range values {
-		if len(list) != 1 || (key != pageParam && key != pageSizeParam) {
-			return 0, 0, false
+func Suggestions(reader Reader) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		values, ok := readQuery(r.URL.RawQuery)
+		query, valid := catalog.NormalizeSearch(values.Get(searchParam))
+		if !ok || !valid || (len(values) != 0 && (len(values) != 1 || len(values[searchParam]) != 1)) {
+			httpserver.WriteError(w, httpserver.InvalidQuery)
+			return
 		}
+		if reader == nil {
+			httpserver.WriteError(w, httpserver.ServiceUnavailable)
+			return
+		}
+		items, err := reader.Suggestions(r.Context(), query)
+		if err != nil || r.Context().Err() != nil {
+			httpserver.WriteError(w, httpserver.ServiceUnavailable)
+			return
+		}
+		httpserver.WriteJSON(w, http.StatusOK, suggestionsResponse{Items: ProductSummaries(items)})
 	}
-	page, pageOK := queryInteger(values, pageParam, application.DefaultPage, application.MaxPage)
-	size, sizeOK := queryInteger(values, pageSizeParam, application.DefaultPageSize, application.MaxPageSize)
-	return page, size, pageOK && sizeOK
 }
 
-func queryInteger(values url.Values, key string, fallback, maximum int) (int, bool) {
-	if !values.Has(key) {
-		return fallback, true
+func Filters(reader Reader) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.RawQuery != "" {
+			httpserver.WriteError(w, httpserver.InvalidQuery)
+			return
+		}
+		if reader == nil {
+			httpserver.WriteError(w, httpserver.ServiceUnavailable)
+			return
+		}
+		options, err := reader.Filters(r.Context())
+		if err != nil || r.Context().Err() != nil {
+			httpserver.WriteError(w, httpserver.ServiceUnavailable)
+			return
+		}
+		httpserver.WriteJSON(w, http.StatusOK, toFilters(options))
 	}
-	raw := values.Get(key)
-	value, err := strconv.Atoi(raw)
-	return value, err == nil && strings.Trim(raw, "0123456789") == "" && value >= 1 && value <= maximum
 }

@@ -1,0 +1,58 @@
+@layer components {
+  .sidebar {
+    display: none;
+  }
+
+  .dialog {
+    inline-size: min(calc(100% - var(--space-20) * 2), 26rem);
+    max-block-size: calc(100dvh - var(--space-20) * 2);
+    padding: 0;
+    border: var(--border-width-default) solid var(--color-border-default);
+    margin: auto;
+    background: var(--color-background-filters);
+    color: var(--color-text-primary);
+  }
+
+  .dialog::backdrop {
+    background: var(--color-backdrop);
+  }
+
+  .dialogInner {
+    display: grid;
+    max-block-size: calc(100dvh - var(--space-20) * 2 - var(--border-width-default) * 2);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .dialogHeading,
+  .title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-10);
+  }
+
+  .dialogHeading {
+    padding: var(--space-15) var(--space-20);
+    border-block-end: var(--border-width-default) solid var(--color-border-subtle);
+  }
+
+  .dialogBody {
+    overflow: auto;
+    padding: var(--space-15) var(--space-20) var(--space-20);
+  }
+
+  @media (min-width: 64rem) {
+    .sidebar {
+      display: grid;
+      align-content: start;
+      gap: var(--space-20);
+      padding: var(--space-15);
+      background: var(--color-background-filters);
+    }
+
+    .mobileTrigger {
+      display: none;
+    }
+  }
+}

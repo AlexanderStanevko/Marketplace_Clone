@@ -30,8 +30,11 @@ GRANT USAGE ON SCHEMA public TO :"runtime_role";
 GRANT SELECT ON catalog_items, products, platforms, regions, catalog_item_images,
     catalog_visible_items, catalog_visible_products, marketplace_offer_availability TO :"runtime_role";
 GRANT SELECT ON catalog_product_summaries TO :"runtime_role";
+GRANT SELECT ON catalog_product_facts, catalog_visible_item_genres TO :"runtime_role";
+GRANT SELECT (id, code, name) ON genres TO :"runtime_role";
 GRANT SELECT (id, code, section_type, title_key, items_limit, is_active, sort_order)
     ON homepage_sections TO :"runtime_role";
 GRANT SELECT (id, section_id, title, description, image_url, target_path, is_active, starts_at, ends_at, sort_order)
     ON banners TO :"runtime_role";
 GRANT EXECUTE ON FUNCTION marketplace_completed_units() TO :"runtime_role";
+GRANT EXECUTE ON FUNCTION catalog_current_prices(uuid[]) TO :"runtime_role";

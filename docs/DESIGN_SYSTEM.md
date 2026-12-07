@@ -23,7 +23,7 @@ The existing `--shadow-modal` declaration in `tokens/borders.css` retains its or
 | Focus / error / success | #63E3C2 / #EB002E / #23C299 | Observed palette, proposed roles; contrast-test in context |
 | Search backdrop | rgba(0,0,0,.55) | Observed color, overlay mapping to verify |
 
-Keep product cards and main panels square. Use `--radius-md` (5px) as the default for interactive controls, including buttons, icon buttons, inputs and search fields. Set the radius in the base shared component style so variants and interaction states inherit it. The audit observed small radii of 2, 3, 5 and 10px on ancillary elements. Use `150ms` as default motion, `100/200/250/300ms` where justified. `prefers-reduced-motion` must be respected. Tokens for shadows and focus are proposed unless linked to evidence.
+Keep product cards and main panels square. Use `--radius-md` (5px) as the default for interactive controls, including buttons, icon buttons, inputs and search fields. Enabled links and click controls use a pointer cursor, and editable text fields keep their text cursor. Set the radius in the base shared component style so variants and interaction states inherit it. The audit observed small radii of 2, 3, 5 and 10px on ancillary elements. Use `150ms` as default motion, `100/200/250/300ms` where justified. `prefers-reduced-motion` must be respected. Tokens for shadows and focus are proposed unless linked to evidence.
 
 ## Typography and spacing
 
@@ -60,7 +60,15 @@ Product cards: dark surface, cover image, title, platform/region, price, optiona
 
 ### Catalog and homepage implementation
 
-ProductCard uses the same cover, metadata and price layout in every collection. It displays the server's price, comparable reference and discount, with a price-free unavailable state. Collections scroll horizontally on narrow screens and use an adaptive grid at larger widths. The catalog displays horizontal cards on mobile and four columns from 75rem. The current catalog uses the full content area until filters arrive. Existing rounding, color and layout tokens still apply.
+ProductCard uses the same cover, metadata and price layout in every collection. It displays the server's price, comparable reference and discount, with a price-free unavailable state. Collections scroll horizontally on narrow screens and use an adaptive grid at larger widths. The catalog displays horizontal cards on mobile and four columns from 75rem.
+
+Task 006 uses the 220px filter width, the existing panel surface and spacing, and a 64rem transition from a native mobile dialog to the sidebar. Price comes first with side-by-side Min and Max fields and full accessible names. Price entries accept a dot or comma and up to two fractional digits. A trailing separator remains editable until the amount is complete. Price validation spans both columns below the fields. Product type, platform, region, genre and availability follow, separated by subtle borders. Checkbox and radio changes commit immediately. Valid price changes commit after 500 ms or on Enter or blur. When filters are active, Clear all appears beside the heading as a yellow text action. The mobile dialog stays open during edits. The paired price fields and truncated groups use the catalog sidebar as a reference. [Eneba catalog](https://www.eneba.com/store/all)
+
+Groups with more than eight available options offer local search and a disclosure showing the number hidden. Selected options take priority in the collapsed preview. Search temporarily displays matches from the complete group. Shorter groups display every option. Native checkboxes and availability radios use themed borders, yellow selection indicators and existing keyboard focus. The sort control uses the browser's native select with a themed picker where supported and a dark native fallback. Inputs and button-like controls use the existing 5px radius. [CSS-native select styling](https://developer.chrome.com/blog/a-customizable-select)
+
+The header combobox aligns both popup edges to the input and uses the existing 5px radius. The trailing icon button clears the search and returns focus to the field. The suggestions scroll inside the panel with the scrollbar visually hidden and the active keyboard selection in view. View all results spans the panel below the list. The overlay and its accessible listbox interactions are project decisions.
+
+An empty catalog centers a heading and supporting text inside the results column. An empty later page offers a link to the first page with the current criteria. Pagination appears on populated pages when a direction is available. The compact chevrons and yellow current-page indicator sit at the bottom of the flexible results column. [Polished catalog captures](screenshots/task-006-polish/README.md)
 
 The hero uses the database's copy and original Neon Harbor artwork. The renderer links only to available catalog destinations. Omitted successful empty collections and visible failed-provider messages keep the page honest. The banner art and local placeholder are served by Vite. [Task 005 browser screenshots](screenshots/task-005/README.md)
 

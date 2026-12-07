@@ -19,7 +19,7 @@ import (
 const marketplaceRequestTimeout = 4 * time.Second
 
 func marketplaceRoutes(queries *dbgen.Queries, queryTimeout time.Duration, logger *slog.Logger) func(*http.ServeMux) {
-	var products productHTTP.Lister
+	var products productHTTP.Reader
 	var home homeHTTP.Lister
 	if queries != nil {
 		reads := summaries.New(queries)
@@ -27,8 +27,13 @@ func marketplaceRoutes(queries *dbgen.Queries, queryTimeout time.Duration, logge
 		home = homepage.New(content.New(queries), reads, time.Now, logger, queryTimeout)
 	}
 	return func(mux *http.ServeMux) {
+		readTimeout := min(queryTimeout, marketplaceRequestTimeout)
 		mux.Handle(http.MethodGet+" "+productHTTP.ProductsPath,
-			withMarketplaceDeadline(min(queryTimeout, marketplaceRequestTimeout), productHTTP.Products(products)))
+			withMarketplaceDeadline(readTimeout, productHTTP.Products(products)))
+		mux.Handle(http.MethodGet+" "+productHTTP.SuggestionsPath,
+			withMarketplaceDeadline(readTimeout, productHTTP.Suggestions(products)))
+		mux.Handle(http.MethodGet+" "+productHTTP.FiltersPath,
+			withMarketplaceDeadline(readTimeout, productHTTP.Filters(products)))
 		mux.Handle(http.MethodGet+" "+homeHTTP.HomepagePath,
 			withMarketplaceDeadline(marketplaceRequestTimeout, homeHTTP.Homepage(home)))
 	}

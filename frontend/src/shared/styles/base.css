@@ -9,6 +9,14 @@ body {
   line-height: var(--line-height-base);
 }
 a { color: inherit; }
+a:any-link,
+button:enabled,
+select:enabled,
+input:enabled:is([type='checkbox'], [type='radio']),
+label:has(> select:enabled, > input:enabled:is([type='checkbox'], [type='radio'])),
+summary {
+  cursor: pointer;
+}
 :focus-visible {
   outline: var(--focus-width) solid var(--color-focus);
   outline-offset: var(--focus-offset);

@@ -1,0 +1,54 @@
+@layer components {
+  .sort {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-8);
+  }
+
+  .sort select {
+    min-block-size: var(--size-control-touch);
+    padding-inline: var(--space-10);
+    border: var(--border-width-default) solid var(--color-border-default);
+    border-radius: var(--radius-md);
+    background: var(--color-background-panel);
+    color: var(--color-text-primary);
+    color-scheme: dark;
+  }
+
+  @supports (appearance: base-select) {
+    .sort select,
+    .sort select::picker(select) {
+      appearance: base-select;
+    }
+
+    .sort select {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .sort select::picker(select) {
+      padding: var(--space-5);
+      border: var(--border-width-default) solid var(--color-border-default);
+      border-radius: var(--radius-md);
+      background: var(--color-background-panel);
+      color: var(--color-text-primary);
+    }
+
+    .sort option {
+      display: flex;
+      min-block-size: var(--size-control-touch);
+      align-items: center;
+      padding-inline: var(--space-10);
+      border-radius: var(--radius-md);
+    }
+
+    .sort option:enabled {
+      cursor: pointer;
+    }
+
+    .sort option:is(:hover, :focus-visible) {
+      background: var(--color-background-filters);
+    }
+  }
+}

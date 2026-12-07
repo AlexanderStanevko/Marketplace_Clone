@@ -42,11 +42,6 @@
     grid-area: search;
   }
 
-  .searchInput {
-    min-block-size: var(--size-control-search);
-    font-size: var(--font-size-19);
-  }
-
   .actions {
     display: flex;
     flex-wrap: wrap;
@@ -104,11 +99,6 @@
     .brand {
       font-size: var(--font-size-22);
       overflow-wrap: anywhere;
-    }
-
-    .searchInput {
-      min-block-size: var(--size-control-touch);
-      font-size: var(--font-size-16);
     }
 
     .lower {

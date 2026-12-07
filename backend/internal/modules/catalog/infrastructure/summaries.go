@@ -12,7 +12,7 @@ type Summaries struct{ queries *dbgen.Queries }
 
 func New(queries *dbgen.Queries) *Summaries { return &Summaries{queries: queries} }
 
-func (s *Summaries) Page(ctx context.Context, offset, limit int32) ([]catalog.ProductSummary, error) {
+func (s *Summaries) newestPage(ctx context.Context, offset, limit int32) ([]catalog.ProductSummary, error) {
 	rows, err := s.queries.ListProductSummaries(ctx, dbgen.ListProductSummariesParams{PageOffset: offset, PageLimit: limit})
 	return mapRows(rows, err, func(row dbgen.ListProductSummariesRow) dbgen.CatalogProductSummary { return row.CatalogProductSummary })
 }

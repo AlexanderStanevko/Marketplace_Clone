@@ -12,6 +12,32 @@ type Reference struct {
 	Name string `json:"name"`
 }
 
+type suggestionsResponse struct {
+	Items []ProductSummary `json:"items"`
+}
+
+type filtersResponse struct {
+	Types     []catalog.ProductType `json:"types"`
+	Platforms []Reference           `json:"platforms"`
+	Regions   []Reference           `json:"regions"`
+	Genres    []Reference           `json:"genres"`
+}
+
+func toFilters(options catalog.FilterOptions) filtersResponse {
+	return filtersResponse{
+		Types: options.Types, Platforms: references(options.Platforms),
+		Regions: references(options.Regions), Genres: references(options.Genres),
+	}
+}
+
+func references(values []catalog.Reference) []Reference {
+	result := make([]Reference, 0, len(values))
+	for _, value := range values {
+		result = append(result, Reference(value))
+	}
+	return result
+}
+
 type ProductSummary struct {
 	ID              string              `json:"id"`
 	Slug            string              `json:"slug"`

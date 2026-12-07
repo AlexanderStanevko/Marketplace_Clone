@@ -2,12 +2,10 @@ import { useTranslation } from 'react-i18next';
 
 import { Artwork } from '@/shared/ui';
 
-import { percentScale } from './product.constants';
+import { minorUnitsPerEuro, percentScale } from './product.constants';
 import type { Money, ProductCardProps } from './product.types';
 
 import styles from './ProductCard.module.css';
-
-const minorUnitsPerEuro = 100;
 
 function formatMoney(money: Money, language: string) {
   return new Intl.NumberFormat(language, { style: 'currency', currency: money.currency }).format(

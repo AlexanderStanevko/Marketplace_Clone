@@ -1,55 +1,103 @@
 import { useQuery } from '@tanstack/react-query';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 
-import { ProductGrid } from '@/entities/product';
+import {
+  ProductGrid,
+  catalogParamsFor,
+  firstCatalogPage,
+  hasCatalogFilters,
+  newCatalogSearch,
+} from '@/entities/product';
+import { CatalogFiltersPanel, CatalogSortControl } from '@/features/catalog-filters';
 import { Container, RequestState } from '@/shared/ui';
 
-import { catalogQuery, readPagination, withPage } from './catalog-api';
+import { catalogQuery } from './catalog-api';
+import { CatalogPagination } from './CatalogPagination';
+import { useCatalogCriteria } from './useCatalogCriteria';
 
 import styles from './CatalogPage.module.css';
 
 export function CatalogPage() {
   const { t } = useTranslation('catalog');
   const { t: shell } = useTranslation('shell');
-  const [params] = useSearchParams();
-  const pagination = readPagination(params);
-  const { page } = pagination;
-  const query = useQuery(catalogQuery(pagination));
+  const navigate = useNavigate();
+  const { criteria, revision, commit } = useCatalogCriteria();
+  const { page } = criteria;
+  const query = useQuery(catalogQuery(criteria));
+  const restricted = Boolean(criteria.query) || hasCatalogFilters(criteria);
+  const laterPage = page > firstCatalogPage;
+  const emptyTitleId = useId();
+
+  function pageLink(number: number) {
+    return { search: catalogParamsFor({ ...criteria, page: number }).toString() };
+  }
 
   return (
     <Container className={styles.page}>
       <title>{t('documentTitle', { brand: shell('brand') })}</title>
       <header className={styles.intro}>
-        <h1 className={styles.title}>{t('title')}</h1>
-        <p>{t('introduction')}</p>
+        <h1 className={styles.title}>
+          {criteria.query ? t('searchTitle', { query: criteria.query }) : t('title')}
+        </h1>
+        {!criteria.query && <p>{t('introduction')}</p>}
       </header>
-      {query.isPending && <RequestState kind="loading" />}
-      {query.isError && (
-        <RequestState kind="error" error={query.error} retry={() => void query.refetch()} />
-      )}
-      {query.data && (
-        <>
-          {query.data.items.length > 0 ? (
-            <ProductGrid products={query.data.items} layout="catalog" />
-          ) : (
-            <RequestState kind="empty" message={t('empty')} />
+      <div className={styles.catalog}>
+        <CatalogFiltersPanel filters={criteria} revision={revision} onChange={commit} />
+        <div className={styles.results}>
+          <div className={styles.toolbar}>
+            <CatalogSortControl
+              sort={criteria.sort}
+              onChange={(sort) => commit(() => ({ sort }))}
+            />
+          </div>
+          {query.isPending && <RequestState kind="loading" />}
+          {query.isError && (
+            <RequestState kind="error" error={query.error} retry={() => void query.refetch()} />
           )}
-          <nav className={styles.pagination} aria-label={t('pagination')}>
-            {page > 1 && (
-              <Link className={styles.link} to={withPage(params, page - 1)}>
-                {t('previous')}
-              </Link>
-            )}
-            <span aria-current="page">{t('page', { number: page })}</span>
-            {query.data.hasNext && (
-              <Link className={styles.link} to={withPage(params, page + 1)}>
-                {t('next')}
-              </Link>
-            )}
-          </nav>
-        </>
-      )}
+          {query.data &&
+            (query.data.items.length > 0 ? (
+              <>
+                <ProductGrid products={query.data.items} layout="catalog" />
+                <CatalogPagination
+                  page={page}
+                  hasNext={query.data.hasNext}
+                  onPageChange={(number) => void navigate(pageLink(number))}
+                />
+              </>
+            ) : (
+              <section className={styles.empty} aria-labelledby={emptyTitleId}>
+                <span className={styles.emptyIcon} aria-hidden="true" />
+                <h2 id={emptyTitleId}>
+                  {t(
+                    laterPage ? 'emptyPage.title' : restricted ? 'noResults.title' : 'empty.title',
+                  )}
+                </h2>
+                <p>
+                  {t(
+                    laterPage
+                      ? 'emptyPage.message'
+                      : restricted
+                        ? 'noResults.message'
+                        : 'empty.message',
+                  )}
+                </p>
+                {laterPage ? (
+                  <Link className={styles.link} to={pageLink(firstCatalogPage)}>
+                    {t('emptyPage.recover')}
+                  </Link>
+                ) : (
+                  criteria.query && (
+                    <Link className={styles.link} to={{ search: newCatalogSearch('') }}>
+                      {t('clearSearch')}
+                    </Link>
+                  )
+                )}
+              </section>
+            ))}
+        </div>
+      </div>
     </Container>
   );
 }

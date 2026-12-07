@@ -3,6 +3,7 @@ package application
 import (
 	"context"
 	"errors"
+
 	"github.com/AlexanderStanevko/Marketplace_Clone/backend/internal/modules/catalog"
 )
 
@@ -22,21 +23,33 @@ type Page struct {
 }
 
 type SummaryReader interface {
-	Page(ctx context.Context, offset, limit int32) ([]catalog.ProductSummary, error)
+	Page(ctx context.Context, criteria catalog.Criteria, offset, limit int32) ([]catalog.ProductSummary, error)
+	Filters(context.Context) (catalog.FilterOptions, error)
 }
 
 type Service struct{ summaries SummaryReader }
 
 func New(summaries SummaryReader) *Service { return &Service{summaries: summaries} }
 
-func (s *Service) List(ctx context.Context, page, size int) (Page, error) {
+func (s *Service) List(ctx context.Context, criteria catalog.Criteria, page, size int) (Page, error) {
 	if page < DefaultPage || page > MaxPage || size < 1 || size > MaxPageSize {
 		return Page{}, ErrPagination
 	}
-	items, err := s.summaries.Page(ctx, int32((page-1)*size), int32(size+1))
+	items, err := s.summaries.Page(ctx, criteria, int32((page-1)*size), int32(size+1))
 	if err != nil {
 		return Page{}, err
 	}
 	more := len(items) > size
 	return Page{Items: items[:min(size, len(items))], Number: page, Size: size, HasNext: more && page < MaxPage}, nil
+}
+
+func (s *Service) Suggestions(ctx context.Context, query string) ([]catalog.ProductSummary, error) {
+	if query == "" {
+		return []catalog.ProductSummary{}, nil
+	}
+	return s.summaries.Page(ctx, catalog.Criteria{Query: query, Sort: catalog.Relevance}, 0, catalog.SuggestionLimit)
+}
+
+func (s *Service) Filters(ctx context.Context) (catalog.FilterOptions, error) {
+	return s.summaries.Filters(ctx)
 }

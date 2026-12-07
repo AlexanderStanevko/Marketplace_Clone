@@ -12,6 +12,7 @@ export function Input({
   id,
   label,
   leadingIcon,
+  trailingAction,
   ...props
 }: InputProps) {
   const generatedId = useId();
@@ -37,6 +38,7 @@ export function Input({
           aria-describedby={describedBy}
           aria-invalid={error ? true : invalid}
         />
+        {trailingAction && <div className={styles.trailingAction}>{trailingAction}</div>}
       </div>
       {error && (
         <p className={styles.error} id={errorId}>

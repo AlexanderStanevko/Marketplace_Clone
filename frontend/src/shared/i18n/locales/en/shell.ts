@@ -7,10 +7,8 @@ export const shell = {
   skipLink: 'Skip to main content',
   navigationLabel: 'Primary navigation',
   footerNavigationLabel: 'Footer navigation',
-  searchLabel: 'Search',
-  searchPlaceholder: 'Games, gift cards, and more',
   account: 'Account',
   cart: 'Cart',
-  controlsUnavailable: 'Search, account, and cart are unavailable.',
+  controlsUnavailable: 'Account and cart are unavailable.',
   demoNotice: 'Unofficial educational demonstration',
 } as const;

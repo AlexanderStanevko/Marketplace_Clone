@@ -1,6 +1,8 @@
 @layer components {
   .page {
     display: grid;
+    min-block-size: 100%;
+    grid-template-rows: auto 1fr;
     gap: var(--space-20);
   }
 
@@ -16,14 +18,88 @@
   .title {
     font-size: var(--font-size-30);
     line-height: var(--line-height-heading);
+    overflow-wrap: anywhere;
   }
 
-  .pagination {
+  .catalog {
+    display: grid;
+    min-inline-size: 0;
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    gap: var(--layout-grid-gap);
+  }
+
+  .results {
+    display: flex;
+    min-inline-size: 0;
+    flex-direction: column;
+    align-self: stretch;
+    gap: var(--layout-grid-gap);
+  }
+
+  .toolbar {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
     align-items: center;
-    gap: var(--space-15);
+    justify-content: flex-end;
+    gap: var(--space-10);
+  }
+
+  .empty {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-10);
+    padding: var(--space-40) var(--space-15);
+    text-align: center;
+  }
+
+  .empty h2 {
+    font-size: var(--font-size-24);
+    line-height: var(--line-height-heading);
+  }
+
+  .empty p {
+    max-inline-size: 40ch;
+    color: var(--color-text-secondary);
+  }
+
+  .emptyIcon {
+    position: relative;
+    display: grid;
+    inline-size: var(--size-control-search);
+    block-size: var(--size-control-search);
+    place-items: center;
+    margin-block-end: var(--space-5);
+    border-radius: 50%;
+    background: var(--color-background-card);
+    color: var(--color-action-primary);
+  }
+
+  .emptyIcon::before {
+    inline-size: var(--space-20);
+    block-size: var(--space-20);
+    border: var(--focus-width) solid currentColor;
+    border-radius: 50%;
+    content: '';
+    transform: translate(calc(-1 * var(--focus-width)), calc(-1 * var(--focus-width)));
+  }
+
+  .emptyIcon::after {
+    position: absolute;
+    inset-block-start: 63%;
+    inset-inline-start: 60%;
+    inline-size: var(--space-10);
+    block-size: var(--focus-width);
+    border-radius: var(--radius-md);
+    background: currentColor;
+    content: '';
+    transform: rotate(45deg);
+  }
+
+  @media (min-width: 64rem) {
+    .catalog {
+      grid-template: auto / var(--layout-sidebar-width) minmax(0, 1fr);
+    }
   }
 
   .link {

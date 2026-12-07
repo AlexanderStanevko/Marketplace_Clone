@@ -21,6 +21,8 @@ const (
 	statementTimeoutParam       = "statement_timeout"
 	lockTimeoutParam            = "lock_timeout"
 	idleTransactionTimeoutParam = "idle_in_transaction_session_timeout"
+	trigramSimilarityParam      = "pg_trgm.similarity_threshold"
+	catalogTrigramThreshold     = "0.30"
 )
 
 func Open(ctx context.Context, settings config.Database) (*pgxpool.Pool, error) {
@@ -60,5 +62,6 @@ func poolConfig(settings config.Database) (*pgxpool.Config, error) {
 	options.ConnConfig.RuntimeParams[statementTimeoutParam] = timeout
 	options.ConnConfig.RuntimeParams[lockTimeoutParam] = timeout
 	options.ConnConfig.RuntimeParams[idleTransactionTimeoutParam] = timeout
+	options.ConnConfig.RuntimeParams[trigramSimilarityParam] = catalogTrigramThreshold
 	return options, nil
 }

@@ -21,7 +21,9 @@ export function MarketplaceLayout() {
   useEffect(() => {
     if (previous.current !== location) {
       previous.current = location;
-      main.current?.focus();
+      if (!main.current?.contains(document.activeElement)) {
+        main.current?.focus();
+      }
     }
   }, [location]);
 

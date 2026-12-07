@@ -2,7 +2,8 @@ import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink } from 'react-router';
 
-import { Container, IconButton, Input } from '@/shared/ui';
+import { ProductSearch } from '@/features/product-search';
+import { Container, IconButton } from '@/shared/ui';
 
 import type { MarketplaceHeaderProps } from './MarketplaceHeader.types';
 
@@ -25,15 +26,7 @@ export function MarketplaceHeader({ homeTo, catalogTo }: MarketplaceHeaderProps)
           <span>{t('brand')}</span>
         </Link>
         <div className={styles.search}>
-          <Input
-            type="search"
-            label={t('searchLabel')}
-            placeholder={t('searchPlaceholder')}
-            leadingIcon={<span className={icons.magnifier} />}
-            aria-describedby={statusId}
-            className={styles.searchInput}
-            disabled
-          />
+          <ProductSearch catalogTo={catalogTo} icon={<span className={icons.magnifier} />} />
         </div>
         <div className={styles.actions}>
           <IconButton

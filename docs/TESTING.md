@@ -14,7 +14,7 @@ The `integration` Go build tag runs under the protected [database verification w
 
 ## Task 004 shell verification
 
-Run the frontend independently with `npm run dev`. Test home and an unknown path in the browser. Confirm that the skip link and return-to-marketplace link move focus to main, that the header and footer expose named navigation, and that search, account and cart are disabled with accessible labels. Verify the 390×844, 768×1024, 1440×900 and 1920×1080 viewports and the widths around the shell breakpoints. Check browser zoom, reduced motion, overflow, the network panel and browser console.
+Run the frontend independently with `npm run dev`. Test home and an unknown path in the browser. Confirm that the skip link and return-to-marketplace link move focus to main, that the header and footer expose named navigation, and that account and cart are disabled with accessible labels. Search provides localized failure and retry states when the API is unavailable. Verify narrow, tablet and desktop viewports and the widths around the shell breakpoints. Check browser zoom, reduced motion, overflow, the network panel and browser console.
 
 Vitest covers primitive markup and route composition. The Chromium probe additionally exercised keyboard interaction and state behavior with a local-only primitive fixture. [Screenshots and recorded widths](screenshots/task-004/README.md) [Executed checks](IMPLEMENTATION_REPORT.md#task-004--frontend-ui-foundation)
 
@@ -30,7 +30,7 @@ For browser verification, enroll a fresh Compose database, apply migrations, see
 - Same account, same checkout key/payload sent concurrently: one order, same ID returned by both; successful retry after cart clear or quote expiry still replays. Same key/different request returns 409. Forced DB error mid-transaction leaves no orphan order, no allocation, cart unchanged.
 - Quote old price/stock: reject stale quote and display current data; no order created. Declined simulation leaves cart/stock unchanged. Retry only after explicit user action with new idempotency key.
 - Account B requests account A order: 404, never key data. Anonymous checkout/history returns 401; missing/invalid CSRF mutation returns 403. No real credentials or keys in logs.
-- `cyberpnk` and `red dead` return intended seeded games; invalid filters rejected; exact title outranks approximate; empty query behaves as catalog.
+- `Neon Harbr` returns the fictional Neon Harbor variants. Invalid filters are rejected, exact names outrank approximate matches and a blank query browses the catalog.
 - Homepage backend section content changes without frontend rebuild; unavailable provider has isolated fallback. No hardcoded banner or product seed data in React.
 
 ## Local quality and release gate
@@ -43,3 +43,19 @@ Follow [engineering standards](ENGINEERING_STANDARDS.md) for AAA, behavior-drive
 
 - Verify alias resolution, public API boundaries, line budgets, no inline named component props/types, no missing i18n keys, public error-code parity and unknown/network error fallbacks. Check static UI copy, including accessible names, resolves from English resources; backend content stays data-driven.
 - Using a controlled test server, verify same-key simultaneous consumers share the in-flight query; a fresh query is reused after unrelated UI changes; debounced input/cancellation prevents stale search results; mutations invalidate only relevant keys; private cache does not survive account changes. Test intended refetch/retry behavior separately. Inspect network and React Profiler in representative production-like flows; keep StrictMode development checks enabled. Do not claim exact render counts across all environments.
+
+## Task 006 catalog search verification
+
+- Run the six frontend quality gates and the backend formatting, architecture, vet, sqlc, unit and build checks. Use `go run ./cmd/dbverify verify --confirm-disposable --goose goose` from `backend/` for the PostgreSQL 18 suite. Add `--race` to run the tagged Go race suite in the supported Linux image.
+- The integration fixtures exercise rank classes, literal wildcard characters, suggestions parity, every sort mode, visibility, combined filters, null prices, restricted grants and bounded pool acquisition. Use PostgreSQL `EXPLAIN (ANALYZE, BUFFERS)` against the existing protected 3,000-variant performance fixture. Selectivity and index decisions vary by fixture size and planner statistics.
+- The browser script uses the seeded Go API through Vite. Provision a disposable PostgreSQL 18 database with the existing migration, grant and seed workflow. Build and run Vite preview with `API_PROXY_TARGET` pointing to the scratch Go server. Install Playwright and its Chromium in a temporary directory outside the project. From `frontend/`, run `node scripts/verify-catalog-browser.mjs <vite-origin> <temporary-playwright-entrypoint> <screenshot-directory>`. The script covers filtering, all sort modes, URL history, modal keyboard behavior, suggestion debounce and aborted requests. Its only filesystem output is screenshots in the supplied directory.
+
+### Filter UX refinement
+
+With the built frontend running in Vite preview, run `node scripts/verify-filter-refinement.mjs <vite-origin> <temporary-playwright-entrypoint>` from `frontend/`. The script intercepts catalog and filter HTTP reads for deterministic selection and price timing. Its fixtures contain groups of 7, 8, 9 and 60 options. It verifies cancellation, rapid selections, the native sorting picker, search and disclosure, URL history, price validation, focus, and the mobile dialog at the four reference widths.
+
+### Final catalog UI polish
+
+Run `node scripts/verify-catalog-polish.mjs <vite-origin> <temporary-playwright-entrypoint> <screenshot-directory>` against the built frontend in Vite preview. The smoke supplies synthetic catalog and suggestion responses and captures three visual states. It checks empty-page recovery, compact price labels, exact popup alignment, wheel and touch scrolling, keyboard visibility and the clear button at 390, 768, 1440 and 1920px. [Screenshot evidence](screenshots/task-006-polish/README.md)
+
+The catalog smoke also checks a single populated page, both pagination directions, and a short results column with the pager centered at its bottom. The filter refinement smoke checks typed dot amounts, comma amounts pasted through Chromium's clipboard, and incomplete, crossed and invalid amounts that leave the catalog query unchanged.

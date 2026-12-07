@@ -4,12 +4,35 @@
 
 ## Implemented marketplace reads
 
-- `GET /api/v1/products?page=1&pageSize=12` returns `{items, page, pageSize, hasNext}`. Pages are one-based integers from 1 through 10,000. Page sizes are integers from 1 through 48. Only the two named parameters are accepted, each at most once. Entries sort by variant creation time descending, then ID descending. An out-of-range result within the accepted page bound returns an empty array. `hasNext` uses one lookahead row within the accepted page bound.
+### Catalog and search
+
+`GET /api/v1/products` returns `{items, page, pageSize, hasNext}`. Items are ProductSummary values. A page beyond the matching rows returns an empty array. `hasNext` reads one lookahead row and stays false at page 10,000. The legacy `page` and `pageSize` request works without changes.
+
+| Parameter | Accepted values |
+|---|---|
+| `q` | Optional name query. Collapse Unicode whitespace to single spaces and trim. Preserve punctuation and Unicode characters. Valid UTF-8 only, no non-whitespace control characters, at most 100 Unicode code points after normalization. Blank is ordinary browsing. |
+| `type` | Repeatable: `GAME`, `DLC`, `GIFT_CARD`, `SUBSCRIPTION`, `SOFTWARE`. |
+| `platform`, `region`, `genre` | Repeatable lowercase reference codes, 1–50 ASCII characters, using letters/digits and single internal hyphens. Unknown well-formed codes match no rows in that dimension. |
+| `minPrice`, `maxPrice` | Inclusive nonnegative integer EUR minor units, through 1,000,000,000. If both are given, minimum must be at most maximum. Price constraints exclude unavailable variants. |
+| `availability` | `all` (default), `in-stock` or `sold-out`. Based on current purchase eligibility. |
+| `sort` | `relevance`, `newest`, `name-asc`, `name-desc`, `price-asc` or `price-desc`. Default is relevance with a nonempty query and newest otherwise. Explicit relevance without a query uses newest. Price sorting places unavailable items last in both directions. |
+| `page`, `pageSize` | Integers in 1–10,000 and 1–48, respectively. Defaults are 1 and 12. |
+
+Dimensions combine with AND. Values within a dimension combine with OR. Each repeatable field accepts at most eight occurrences, including duplicates. Accepted duplicate selections collapse. Scalar duplicates, unsupported parameters and malformed values return `INVALID_QUERY`. The raw query string is limited to 4,096 bytes. Numeric inputs accept ASCII digits only. Unfiltered newest order uses creation time descending, followed by UUID descending. Name sorts use database-lowercased variant name. All orderings end with UUID descending.
+
+Search checks catalog-item and variant names and takes the strongest match. Exact, prefix, substring and fuzzy matches rank in that order. One- and two-character queries are restricted to prefixes, with exact matches first. Longer searches use literal substring matching and `pg_trgm` similarity at 0.30. Within a class, the higher trigram similarity ranks first. LIKE metacharacters and its escape character are literal user input.
+
+`GET /api/v1/search/suggestions?q=…` accepts only `q` under the same policy and returns `{items}` with up to eight ProductSummary values in catalog relevance order. Blank and unmatched queries return an empty array. Suggestions have no catalog filter dependency.
+
+`GET /api/v1/products/filters` accepts no query parameters and returns `{types, platforms, regions, genres}`. Types are the five supported enum values. Other entries have `{code, name}`, ordered by code with at most 128 entries per dimension. Platforms and regions must be active. A genre must be attached to a visible catalog item with a visible variant. There are no facet counts.
+
+### Homepage
+
 - `GET /api/v1/homepage` returns `{sections}` in database `(sort_order, id)` order. Each section has `id`, `code`, `type`, `titleKey` (nullable), `status` and `items`. For `HERO_BANNERS`, items have `id`, `title`, nullable `description`, `imagePath` and `targetPath`. The three product section types use the same ProductSummary contract as catalog. `ready` means the provider succeeded, including an empty array. `unavailable` means the provider failed and its items array is empty. Invalid or unreadable section configuration fails the endpoint; individual provider failures leave other sections intact.
 
 ProductSummary contains `id`, `slug`, `catalogItemId`, `catalogItemSlug`, `name`, `type`, `imagePath`, nullable `imageAlt`, `platform` and `region` (each with `code` and `name`), `available`, nullable `price`, nullable `referencePrice`, and nullable `discountPercent`. Money has `amountMinor` and `currency` (EUR). For a visible variant without purchasable stock, availability is false and all price and discount fields are null. A positive, matching reference is comparable only when it exceeds the current price. Discounts display the integer floor. The Deals threshold uses integer arithmetic and ranking compares the unrounded ratio, with ascending product ID as the tie-breaker.
 
-Catalog work takes at most the lesser of `DATABASE_QUERY_TIMEOUT` and four seconds. Homepage has a four-second total deadline. Its configuration and providers each receive the earlier of the configured database deadline and the remaining request deadline, including connection pool acquisition. A provider timeout preserves completed sections, and sections that cannot start within the budget are unavailable.
+Catalog, suggestions and filter options take at most the lesser of `DATABASE_QUERY_TIMEOUT` and four seconds. Homepage has a four-second total deadline. Its configuration and providers each receive the earlier of the configured database deadline and the remaining request deadline, including connection pool acquisition. A provider timeout preserves completed sections, and sections that cannot start within the budget are unavailable.
 
 The public error envelope uses `INVALID_QUERY` (400) for invalid query strings and `SERVICE_UNAVAILABLE` (503) for an unconfigured database or an unavailable catalog/configuration read. Existing internal and unknown-resource errors retain their contracts.
 
@@ -20,7 +43,6 @@ Paths are relative to `/api/v1`. Use JSON, UUID identifiers, UTC instants and in
 | Method | Path | Planned behavior |
 |---|---|---|
 | GET | /products/{slug} | Variant and active seller offers, including sold-out offers |
-| GET | /search/suggestions | Bounded suggestions under the same name-search rules as catalog results |
 | POST | /auth/register, /auth/login | Validate Origin, start an opaque session and return safe user and CSRF data |
 | GET | /auth/me | Restore the session and its stable CSRF token |
 | POST | /auth/logout | Revoke the current session |

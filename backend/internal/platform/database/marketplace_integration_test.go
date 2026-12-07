@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	product "github.com/AlexanderStanevko/Marketplace_Clone/backend/internal/modules/catalog"
 	catalog "github.com/AlexanderStanevko/Marketplace_Clone/backend/internal/modules/catalog/application"
 	summaries "github.com/AlexanderStanevko/Marketplace_Clone/backend/internal/modules/catalog/infrastructure"
 	home "github.com/AlexanderStanevko/Marketplace_Clone/backend/internal/modules/homepage"
@@ -30,11 +31,11 @@ func TestMarketplaceCatalogPagesWithRestrictedRuntime(t *testing.T) {
 	}
 	service := catalog.New(summaries.New(dbgen.New(runtime)))
 
-	first, err := service.List(t.Context(), 1, catalog.DefaultPageSize)
+	first, err := service.List(t.Context(), product.Criteria{}, 1, catalog.DefaultPageSize)
 	if err != nil {
 		t.Fatal(err)
 	}
-	second, err := service.List(t.Context(), 2, catalog.DefaultPageSize)
+	second, err := service.List(t.Context(), product.Criteria{}, 2, catalog.DefaultPageSize)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -63,7 +64,7 @@ func TestMarketplaceCatalogPagesWithRestrictedRuntime(t *testing.T) {
 	if first.Items[0].Slug != "canvas-workshop-global" {
 		t.Fatal("incorrect default ordering")
 	}
-	empty, err := service.List(t.Context(), 3, catalog.DefaultPageSize)
+	empty, err := service.List(t.Context(), product.Criteria{}, 3, catalog.DefaultPageSize)
 	if err != nil || len(empty.Items) != 0 || empty.HasNext {
 		t.Fatal("empty page metadata incorrect")
 	}
@@ -100,7 +101,7 @@ func TestCatalogPoolAcquisitionRespectsRequestDeadlineAndCancellation(t *testing
 	timed, cancel := context.WithTimeout(t.Context(), 20*time.Millisecond)
 	defer cancel()
 
-	_, err := service.List(timed, catalog.DefaultPage, catalog.DefaultPageSize)
+	_, err := service.List(timed, product.Criteria{Query: "harbor"}, catalog.DefaultPage, catalog.DefaultPageSize)
 
 	if !errors.Is(err, context.DeadlineExceeded) {
 		t.Fatalf("pool wait error = %v, want deadline exceeded", err)
@@ -108,7 +109,7 @@ func TestCatalogPoolAcquisitionRespectsRequestDeadlineAndCancellation(t *testing
 	canceled, stop := context.WithCancel(t.Context())
 	stop()
 
-	_, err = service.List(canceled, catalog.DefaultPage, catalog.DefaultPageSize)
+	_, err = service.Suggestions(canceled, "harbor")
 
 	if !errors.Is(err, context.Canceled) {
 		t.Fatalf("pool wait error = %v, want canceled", err)
