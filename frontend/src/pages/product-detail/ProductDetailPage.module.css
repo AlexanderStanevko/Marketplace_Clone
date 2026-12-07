@@ -1,0 +1,65 @@
+@layer components {
+  .page {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .content,
+  .layout,
+  .intro,
+  .panel {
+    display: grid;
+    min-inline-size: 0;
+    align-content: start;
+    gap: var(--layout-grid-gap);
+  }
+
+  .breadcrumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-5) var(--space-10);
+    padding: 0;
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-14);
+    list-style: none;
+    overflow-wrap: anywhere;
+  }
+
+  .breadcrumbs li + li {
+    padding-inline-start: var(--space-10);
+    border-inline-start: var(--border-width-default) solid var(--color-border-default);
+  }
+
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panel {
+    gap: var(--space-10);
+    padding: var(--space-20);
+    border-radius: var(--radius-md);
+    background: var(--color-background-panel);
+    overflow-wrap: anywhere;
+  }
+
+  @media (width < 40rem) {
+    .breadcrumbs {
+      display: none;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .layout {
+      grid-template:
+        'intro purchase'
+        'offers purchase'
+        'details details' / minmax(0, 830fr) minmax(0, 350fr);
+      align-items: start;
+    }
+
+    .intro {
+      grid-area: intro;
+    }
+  }
+}

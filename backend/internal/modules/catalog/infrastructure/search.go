@@ -33,13 +33,16 @@ func array(values []string) []string {
 }
 
 func searchedSummary(row dbgen.SearchCatalogRow) dbgen.CatalogProductSummary {
-	f := row.CatalogProductFact
+	return pricedFact(row.CatalogProductFact, row.PriceMinor, row.CurrencyCode)
+}
+
+func pricedFact(f dbgen.CatalogProductFact, amount int64, currencyCode string) dbgen.CatalogProductSummary {
 	var price *int64
 	var currency *string
 	var reference *int64
-	if row.PriceMinor > 0 {
-		price, currency = &row.PriceMinor, &row.CurrencyCode
-		if f.ReferenceCurrency != nil && *f.ReferenceCurrency == row.CurrencyCode {
+	if amount > 0 {
+		price, currency = &amount, &currencyCode
+		if f.ReferenceCurrency != nil && *f.ReferenceCurrency == currencyCode {
 			reference = f.ReferencePriceMinor
 		}
 	}

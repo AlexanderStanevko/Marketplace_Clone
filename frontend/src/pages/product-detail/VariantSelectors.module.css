@@ -1,0 +1,49 @@
+@layer components {
+  .variants {
+    display: grid;
+    gap: var(--space-10);
+    overflow-wrap: anywhere;
+  }
+
+  .variants h2 {
+    font-size: var(--font-size-18);
+  }
+
+  .variants ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+    gap: var(--space-8);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .choice {
+    display: grid;
+    min-block-size: var(--size-control-touch);
+    block-size: 100%;
+    align-content: start;
+    gap: var(--space-3);
+    padding: var(--space-7) var(--space-10);
+    border: var(--border-width-default) solid var(--color-border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--color-background-card);
+    font-size: var(--font-size-14);
+    line-height: var(--line-height-compact);
+    text-decoration: none;
+  }
+
+  .choice span {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-12);
+  }
+
+  .choice:is([aria-current='page'], :any-link:hover) {
+    border-color: var(--color-action-primary);
+  }
+
+  .choice .current {
+    color: var(--color-action-primary);
+    font-weight: var(--font-weight-bold);
+  }
+}

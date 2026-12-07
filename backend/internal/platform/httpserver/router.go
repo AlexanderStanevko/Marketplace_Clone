@@ -19,7 +19,7 @@ const (
 func NewRouter(logger *slog.Logger, register ...func(*http.ServeMux)) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc(fallbackRoute, func(w http.ResponseWriter, _ *http.Request) {
-		WriteError(w, notFound)
+		WriteError(w, NotFound)
 	})
 	for _, routes := range register {
 		routes(mux)

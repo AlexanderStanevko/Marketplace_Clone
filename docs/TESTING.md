@@ -59,3 +59,15 @@ With the built frontend running in Vite preview, run `node scripts/verify-filter
 Run `node scripts/verify-catalog-polish.mjs <vite-origin> <temporary-playwright-entrypoint> <screenshot-directory>` against the built frontend in Vite preview. The smoke supplies synthetic catalog and suggestion responses and captures three visual states. It checks empty-page recovery, compact price labels, exact popup alignment, wheel and touch scrolling, keyboard visibility and the clear button at 390, 768, 1440 and 1920px. [Screenshot evidence](screenshots/task-006-polish/README.md)
 
 The catalog smoke also checks a single populated page, both pagination directions, and a short results column with the pager centered at its bottom. The filter refinement smoke checks typed dot amounts, comma amounts pasted through Chromium's clipboard, and incomplete, crossed and invalid amounts that leave the catalog query unchanged.
+
+## Task 007 product details verification
+
+- The PostgreSQL suite uses the restricted runtime role to verify all five product types, summary and search parity, published sibling visibility, offer order and pool acquisition deadlines. Run the existing protected `dbverify verify` workflow, including its `--race` mode.
+- Use the Task 006 scratch Go API, PostgreSQL and Vite preview setup. Run `node scripts/verify-product-detail-browser.mjs <vite-origin> <temporary-playwright-entrypoint> <screenshot-directory>` from `frontend/`. Check fresh request counts, direct links, browser history, seller selection and viewport widths. The browser replaces the detail response during the targeted refresh check to recreate a seller losing stock without mutating inventory. Run the existing catalog browser script to also cover global suggestion selection and request cancellation.
+## Task 007.5 mobile catalog toolbar
+
+Use the existing seeded Go API and Vite preview setup. Run `node scripts/verify-mobile-catalog-toolbar.mjs <vite-origin> <temporary-playwright-entrypoint> <screenshot-directory>` from `frontend/`. The smoke checks equal toolbar geometry, native sorting, named chips, removals, pagination reset, Clear all, Back and Forward, and the still-open filter dialog at 320, 390 and 430px. [Mobile captures](screenshots/task-007-5/README.md)
+
+## Primary navigation active state
+
+With the same seeded setup, run `node scripts/verify-navigation-browser.mjs <vite-origin> <temporary-playwright-entrypoint>` from `frontend/`. The script compares the computed active border and `aria-current` after filtered catalog navigation, history traversal, direct entry and refresh on desktop and touch-emulated mobile. The desktop case leaves the pointer over Marketplace on return to Catalog.

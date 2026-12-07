@@ -5,8 +5,8 @@ import "net/http"
 type errorCode string
 
 const (
-	notFound           errorCode = "NOT_FOUND"
-	internalError      errorCode = "INTERNAL_ERROR"
+	NotFound           errorCode = "NOT_FOUND"
+	InternalError      errorCode = "INTERNAL_ERROR"
 	InvalidQuery       errorCode = "INVALID_QUERY"
 	ServiceUnavailable errorCode = "SERVICE_UNAVAILABLE"
 )
@@ -17,8 +17,8 @@ type errorDefinition struct {
 }
 
 var errorCatalog = map[errorCode]errorDefinition{
-	notFound:           {http.StatusNotFound, "Resource not found."},
-	internalError:      {http.StatusInternalServerError, "An unexpected error occurred."},
+	NotFound:           {http.StatusNotFound, "Resource not found."},
+	InternalError:      {http.StatusInternalServerError, "An unexpected error occurred."},
 	InvalidQuery:       {http.StatusBadRequest, "The query parameters are invalid."},
 	ServiceUnavailable: {http.StatusServiceUnavailable, "Marketplace data is temporarily unavailable."},
 }

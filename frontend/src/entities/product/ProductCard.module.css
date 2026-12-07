@@ -1,15 +1,21 @@
 @layer components {
   .card {
+    --cover-corner-radius: calc(var(--radius-md) - var(--border-width-default));
+
+    position: relative;
     display: flex;
     flex-direction: column;
     block-size: 100%;
     background: var(--color-background-card);
     border: var(--border-width-default) solid var(--color-border-subtle);
+    border-radius: var(--radius-md);
   }
 
   .cover {
     inline-size: 100%;
     aspect-ratio: 4 / 3;
+    border-start-start-radius: var(--cover-corner-radius);
+    border-start-end-radius: var(--cover-corner-radius);
     object-fit: cover;
     background: var(--color-background-panel);
   }
@@ -27,6 +33,20 @@
     font-size: var(--font-size-16);
     line-height: var(--line-height-heading);
     overflow-wrap: anywhere;
+  }
+
+  .productLink {
+    text-decoration: none;
+  }
+
+  .productLink::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+
+  .productLink:hover {
+    text-decoration: underline;
   }
 
   .meta,
@@ -72,6 +92,8 @@
     .card[data-layout='catalog'] .cover {
       aspect-ratio: auto;
       block-size: 100%;
+      border-start-end-radius: var(--radius-none);
+      border-end-start-radius: var(--cover-corner-radius);
     }
   }
 }

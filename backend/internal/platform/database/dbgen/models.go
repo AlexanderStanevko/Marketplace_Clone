@@ -11,6 +11,49 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+type CatalogImageType string
+
+const (
+	CatalogImageTypeCOVER      CatalogImageType = "COVER"
+	CatalogImageTypeBANNER     CatalogImageType = "BANNER"
+	CatalogImageTypeSCREENSHOT CatalogImageType = "SCREENSHOT"
+)
+
+func (e *CatalogImageType) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = CatalogImageType(s)
+	case string:
+		*e = CatalogImageType(s)
+	default:
+		return fmt.Errorf("unsupported scan type for CatalogImageType: %T", src)
+	}
+	return nil
+}
+
+type NullCatalogImageType struct {
+	CatalogImageType CatalogImageType
+	Valid            bool // Valid is true if CatalogImageType is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullCatalogImageType) Scan(value interface{}) error {
+	if value == nil {
+		ns.CatalogImageType, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.CatalogImageType.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullCatalogImageType) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.CatalogImageType), nil
+}
+
 type HomepageSectionType string
 
 const (

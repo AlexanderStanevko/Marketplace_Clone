@@ -25,7 +25,7 @@ Prefer same-origin deployment: build SPA into static assets served by Go (or a s
 frontend/                 # independent Vite project, package.json + lockfile
   src/
     app/                  # providers, routes and MarketplaceLayout
-    pages/                # marketplace, catalog and not-found routes
+    pages/                # marketplace, catalog, product detail and not-found routes
     widgets/              # header, footer and homepage sections
     entities/             # product summaries, cards and grids
     shared/               # UI, styles, API transport, configuration and localization
@@ -59,7 +59,7 @@ FSD direction: app → pages → widgets → features → entities → shared; i
 
 ### Marketplace shell
 
-`main.tsx` imports the design system once and mounts the app in StrictMode. App composes the existing QueryClient, i18next instance and BrowserRouter. `AppRoutes` owns the paths. `MarketplaceLayout` wraps home and the wildcard fallback in a single header, focusable main landmark and footer. It provides a native skip link and focuses the main landmark when the pathname changes. Header and footer widgets receive the home destination from the layout. Page and widget imports use public slice entries.
+`main.tsx` imports the design system once and mounts the app in StrictMode. App composes the existing QueryClient, i18next instance and BrowserRouter. `AppRoutes` owns the paths. `MarketplaceLayout` wraps the marketplace routes in a single header, focusable main landmark and footer. New paths open at the top and the main landmark can receive focus without scrolling. Same-path query updates leave scroll and focus to the current controls. Back and Forward retain native scroll restoration, and the native skip link remains available. Header and footer widgets receive the home destination from the layout. Page and widget imports use public slice entries.
 
 `shared/ui` provides Container, Button, IconButton and Input. Home and catalog consume database-backed reads and render localized request states. The MarketplaceHeader composes the global product-search feature. Account and cart display native disabled states. Future AuthLayout and CheckoutLayout can reuse these primitives and compact search access when their first routes are implemented.
 
@@ -86,6 +86,12 @@ Use Repository for persistence boundaries, Strategy for homepage providers and t
 The homepage application service reads and validates enabled configuration in database order and dispatches four provider methods by section type. It keeps successful sections when another provider fails. Go transport maps application read models to the public DTOs. sqlc adapters share catalog eligibility and pricing across homepage and catalog. The frontend fetches one aggregate homepage response per fresh load and shares ProductCard between all collections and catalog results. BannerProvider filters publication windows, BestSellersProvider ranks quantity from the previous 30 days of completed orders, DealsProvider uses discounts of at least 10% and NewArrivalsProvider orders by variant creation time. Product providers share pricing and eligibility. Empty results and provider failures have distinct outcomes.
 
 The Catalog transports validate bounded query strings and pass typed criteria to the application. Catalog and suggestions call the same sqlc read and take the strongest match across both names. The database supplies public filter references through a separate bounded read. Catalog commits filters, sort and pagination to a canonical URL. Checkbox and radio edits merge against the latest criteria, then reset pagination in the same navigation. Price text is the only filter draft and expires on navigation. Option search and disclosure stay local. The catalog query and the global search combobox continue to cancel obsolete requests on key changes. The Catalog application keeps the existing lookahead result envelope and bounded request context.
+
+## Product details
+
+The Catalog detail handler validates the slug and delegates to a read adapter through a single consumer-owned interface. The adapter maps generated sqlc results into Catalog read models using a PostgreSQL repeatable-read, read-only snapshot. The shared ProductSummary mapper and eligibility projections supply the minimum price. The existing offer read supplies the bounded seller comparison. The handler emits safe transport DTOs.
+
+The Product entity owns the canonical product path. ProductCard, the active suggestion and published sibling links all use that path. The detail page uses one slug-keyed query for the whole response. Selection is local by offer ID and resets on variant navigation. An invalidated explicit choice requires a new selection. The URL and browser history continue to own committed catalog criteria.
 
 ## Authentication
 

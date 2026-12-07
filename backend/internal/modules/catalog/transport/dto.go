@@ -58,11 +58,15 @@ type ProductSummary struct {
 func ProductSummaries(items []catalog.ProductSummary) []ProductSummary {
 	result := make([]ProductSummary, 0, len(items))
 	for _, p := range items {
-		result = append(result, ProductSummary{
-			ID: p.ID, Slug: p.Slug, CatalogItemID: p.CatalogItemID, CatalogItemSlug: p.CatalogItemSlug, Name: p.Name, Type: p.Type,
-			ImagePath: p.ImagePath, ImageAlt: p.ImageAlt, Platform: Reference(p.Platform), Region: Reference(p.Region),
-			Available: p.Available(), Price: (*Money)(p.Price), ReferencePrice: (*Money)(p.ReferencePrice), DiscountPercent: p.DiscountPercent,
-		})
+		result = append(result, productSummary(p))
 	}
 	return result
+}
+
+func productSummary(p catalog.ProductSummary) ProductSummary {
+	return ProductSummary{
+		ID: p.ID, Slug: p.Slug, CatalogItemID: p.CatalogItemID, CatalogItemSlug: p.CatalogItemSlug, Name: p.Name, Type: p.Type,
+		ImagePath: p.ImagePath, ImageAlt: p.ImageAlt, Platform: Reference(p.Platform), Region: Reference(p.Region),
+		Available: p.Available(), Price: (*Money)(p.Price), ReferencePrice: (*Money)(p.ReferencePrice), DiscountPercent: p.DiscountPercent,
+	}
 }

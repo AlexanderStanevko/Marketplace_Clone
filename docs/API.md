@@ -26,13 +26,28 @@ Search checks catalog-item and variant names and takes the strongest match. Exac
 
 `GET /api/v1/products/filters` accepts no query parameters and returns `{types, platforms, regions, genres}`. Types are the five supported enum values. Other entries have `{code, name}`, ordered by code with at most 128 entries per dimension. Platforms and regions must be active. A genre must be attached to a visible catalog item with a visible variant. There are no facet counts.
 
+### Product details
+
+`GET /api/v1/products/{slug}` accepts a lowercase hyphen-separated slug of 1–180 ASCII characters and no query parameters. The literal `filters` belongs to the filter-options route and is reserved for catalog authoring. Malformed input returns `INVALID_QUERY` (400). Missing and nonpublic variants both return `NOT_FOUND` (404). An unavailable or timed-out database returns `SERVICE_UNAVAILABLE` (503), and unexpected internal failures return `INTERNAL_ERROR` (500). The detail read has the same deadline as catalog reads.
+
+The aggregate response contains `product` (the existing ProductSummary), `description` (catalog-item plain text), `characteristics`, `genres`, `artwork`, `variants`, `hasMoreVariants`, `offers` and `hasMoreOffers`. All fields are present.
+
+| Field | Shape and policy |
+|---|---|
+| `characteristics` | `{edition, game, giftCard, subscription}`. Each is explicitly nullable when inapplicable. `game` has `developer`, `publisher` and nullable calendar-date `releaseDate` (`YYYY-MM-DD`). GAME requires game metadata and edition. DLC requires edition and may have game metadata. GIFT_CARD has `giftCard: {faceValueMinor, currency}` with EUR or USD denomination. SUBSCRIPTION has `subscription: {duration, unit}` with DAY, MONTH or YEAR. SOFTWARE has no specialized fields. |
+| `genres` and `artwork` | Up to 32 references `{code, name}` ordered by code. Up to eight supplementary images `{id, path, alt, type}` in display order, with safe local paths and nullable alt text. The cover is already in ProductSummary. Collections may be empty. |
+| `variants` | Up to 32 visible siblings, including sold-out variants, excluding the current variant and reserved paths. Ordered by creation time and UUID descending. Each has `id, slug, name, platform, region, edition, giftCard, subscription`. `hasMoreVariants` signals omitted links. |
+| `offers` | Up to 32 active offers from active sellers. Each has `id`, `seller: {id, name, positiveFeedback, totalFeedback, positivePercent}`, `price` (EUR Money), `availableQuantity` and `purchasable`. Percent uses integer half-up rounding and is null when there is no feedback. Zero stock is retained. Purchasable offers come first, then price ascending and offer UUID ascending. `hasMoreOffers` signals truncation. |
+
+ProductSummary pricing and the offer list share a read snapshot. Availability is observed at read time. Cart and checkout must revalidate it before purchase.
+
 ### Homepage
 
 - `GET /api/v1/homepage` returns `{sections}` in database `(sort_order, id)` order. Each section has `id`, `code`, `type`, `titleKey` (nullable), `status` and `items`. For `HERO_BANNERS`, items have `id`, `title`, nullable `description`, `imagePath` and `targetPath`. The three product section types use the same ProductSummary contract as catalog. `ready` means the provider succeeded, including an empty array. `unavailable` means the provider failed and its items array is empty. Invalid or unreadable section configuration fails the endpoint; individual provider failures leave other sections intact.
 
 ProductSummary contains `id`, `slug`, `catalogItemId`, `catalogItemSlug`, `name`, `type`, `imagePath`, nullable `imageAlt`, `platform` and `region` (each with `code` and `name`), `available`, nullable `price`, nullable `referencePrice`, and nullable `discountPercent`. Money has `amountMinor` and `currency` (EUR). For a visible variant without purchasable stock, availability is false and all price and discount fields are null. A positive, matching reference is comparable only when it exceeds the current price. Discounts display the integer floor. The Deals threshold uses integer arithmetic and ranking compares the unrounded ratio, with ascending product ID as the tie-breaker.
 
-Catalog, suggestions and filter options take at most the lesser of `DATABASE_QUERY_TIMEOUT` and four seconds. Homepage has a four-second total deadline. Its configuration and providers each receive the earlier of the configured database deadline and the remaining request deadline, including connection pool acquisition. A provider timeout preserves completed sections, and sections that cannot start within the budget are unavailable.
+Catalog, product details, suggestions and filter options take at most the lesser of `DATABASE_QUERY_TIMEOUT` and four seconds. Homepage has a four-second total deadline. Its configuration and providers each receive the earlier of the configured database deadline and the remaining request deadline, including connection pool acquisition. A provider timeout preserves completed sections, and sections that cannot start within the budget are unavailable.
 
 The public error envelope uses `INVALID_QUERY` (400) for invalid query strings and `SERVICE_UNAVAILABLE` (503) for an unconfigured database or an unavailable catalog/configuration read. Existing internal and unknown-resource errors retain their contracts.
 
@@ -42,7 +57,6 @@ Paths are relative to `/api/v1`. Use JSON, UUID identifiers, UTC instants and in
 
 | Method | Path | Planned behavior |
 |---|---|---|
-| GET | /products/{slug} | Variant and active seller offers, including sold-out offers |
 | POST | /auth/register, /auth/login | Validate Origin, start an opaque session and return safe user and CSRF data |
 | GET | /auth/me | Restore the session and its stable CSRF token |
 | POST | /auth/logout | Revoke the current session |

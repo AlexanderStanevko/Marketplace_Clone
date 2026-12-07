@@ -6,6 +6,10 @@
     gap: var(--space-8);
   }
 
+  .sort .mobileLabel {
+    display: none;
+  }
+
   .sort select {
     min-block-size: var(--size-control-touch);
     padding-inline: var(--space-10);
@@ -49,6 +53,39 @@
 
     .sort option:is(:hover, :focus-visible) {
       background: var(--color-background-filters);
+    }
+  }
+
+  @media (width < 64rem) {
+    .sort {
+      position: relative;
+      display: grid;
+    }
+
+    .desktopLabel {
+      display: none;
+    }
+
+    .sort .mobileLabel {
+      display: flex;
+    }
+
+    .sort select {
+      position: absolute;
+      inset: 0;
+      inline-size: 100%;
+      block-size: 100%;
+      appearance: auto;
+      opacity: 0;
+    }
+
+    .sort:hover .mobileLabel {
+      background: var(--color-background-filters);
+    }
+
+    .sort:has(select:focus-visible) .mobileLabel {
+      outline: var(--focus-width) solid var(--color-focus);
+      outline-offset: var(--focus-offset);
     }
   }
 }

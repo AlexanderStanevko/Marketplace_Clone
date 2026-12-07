@@ -3,7 +3,12 @@ import type { FocusEvent, KeyboardEvent, SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 
-import { maxSearchCharacters, newCatalogSearch, normalizeSearch } from '@/entities/product';
+import {
+  maxSearchCharacters,
+  newCatalogSearch,
+  normalizeSearch,
+  productPath,
+} from '@/entities/product';
 import { Button, Input } from '@/shared/ui';
 
 import type { SearchFormProps } from './ProductSearch.types';
@@ -20,7 +25,6 @@ export function SearchCombobox({ catalogTo, initialQuery, icon }: SearchFormProp
   const navigate = useNavigate();
   const input = useRef<HTMLInputElement>(null);
   const listId = useId();
-
   const [draft, setDraft] = useState(initialQuery);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(noActiveOption);
@@ -35,24 +39,22 @@ export function SearchCombobox({ catalogTo, initialQuery, icon }: SearchFormProp
     setOpen(false);
     setActive(noActiveOption);
   }
-
   function change(text: string) {
     setDraft(text);
     setOpen(true);
     setActive(noActiveOption);
   }
-
   function clear() {
     change('');
     input.current?.focus();
   }
 
-  function submit(suggested?: string) {
-    const text = suggested === undefined ? query : (normalizeSearch(suggested) ?? query);
-    if (text !== null) {
-      setDraft(text);
+  function submit(slug?: string) {
+    if (query !== null) {
+      setDraft(query);
       close();
-      void navigate({ pathname: catalogTo, search: newCatalogSearch(text) });
+      const destination = slug ? productPath(slug) : null;
+      void navigate(destination ?? { pathname: catalogTo, search: newCatalogSearch(query) });
     }
   }
 
@@ -73,7 +75,6 @@ export function SearchCombobox({ catalogTo, initialQuery, icon }: SearchFormProp
       close();
     }
   }
-
   function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
     submit();
@@ -84,7 +85,7 @@ export function SearchCombobox({ catalogTo, initialQuery, icon }: SearchFormProp
       [escapeKey]: close,
       ArrowDown: () => moveActive('next'),
       ArrowUp: () => moveActive('previous'),
-      Enter: () => submit(activeItem?.name),
+      Enter: () => submit(activeItem?.slug),
     };
     const { key, nativeEvent } = event;
     if (nativeEvent.isComposing || !Object.hasOwn(actions, key)) {
@@ -139,7 +140,7 @@ export function SearchCombobox({ catalogTo, initialQuery, icon }: SearchFormProp
             items={items}
             pending={isPending}
             error={error}
-            onSelect={(item) => submit(item.name)}
+            onSelect={(item) => submit(item.slug)}
             onRetry={() => void refetch()}
           />
         )}

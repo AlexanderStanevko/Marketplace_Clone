@@ -8,6 +8,8 @@ Use Node.js 24.15+ on the Node 24 release line (or Node 26+) and npm. From this 
 
 The Vite development proxy forwards `/api` to `http://127.0.0.1:8080`. To change the target, copy `.env.example` to `.env.local` and edit `API_PROXY_TARGET`. Production assets expect the API at the same origin. `npm run preview` serves the production build locally.
 
+Product cards and search suggestions open `/products/:slug`. The detail page uses one aggregate query with 10 seconds of freshness and local selection by offer ID. Browser Back restores the source page and its URL criteria. Use the existing protected database setup and Vite preview to run the [product-details browser verification](../docs/TESTING.md#task-007-product-details-verification).
+
 ## Commands
 
 | Command                      | Purpose                                                                                       |

@@ -1,0 +1,71 @@
+@layer components {
+  .purchase {
+    display: grid;
+    min-inline-size: 0;
+    gap: var(--space-15);
+    padding: var(--space-20);
+    border-block-start: calc(2 * var(--border-width-default)) solid var(--color-action-primary);
+    border-radius: var(--radius-md);
+    background: var(--color-background-card);
+    overflow-wrap: anywhere;
+  }
+
+  .purchase h2 {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .selection,
+  .seller {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .price {
+    color: var(--color-price);
+    font-size: clamp(var(--font-size-30), 4vw, 2.5rem);
+    font-weight: var(--font-weight-extrabold);
+    line-height: var(--line-height-compact);
+  }
+
+  .reference {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-8);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-14);
+  }
+
+  .reference strong {
+    padding: var(--space-3) var(--space-5);
+    background: var(--color-discount);
+    color: var(--color-text-on-primary);
+    line-height: var(--line-height-compact);
+  }
+
+  .minimum,
+  .note,
+  .seller span {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-14);
+  }
+
+  .seller {
+    padding-block-start: var(--space-10);
+    border-block-start: var(--border-width-default) solid var(--color-border-subtle);
+    margin-block-start: var(--space-5);
+  }
+
+  .stock {
+    color: var(--color-feedback-success);
+    font-size: var(--font-size-14);
+  }
+
+  @media (min-width: 64rem) {
+    .purchase {
+      grid-area: purchase;
+    }
+  }
+}

@@ -1,6 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Outlet, useLocation } from 'react-router';
+import { NavigationType, Outlet, useLocation, useNavigationType } from 'react-router';
 
 import { MarketplaceFooter } from '@/widgets/marketplace-footer';
 import { MarketplaceHeader } from '@/widgets/marketplace-header';
@@ -13,19 +13,24 @@ const mainContentId = 'main-content';
 
 export function MarketplaceLayout() {
   const { t } = useTranslation('shell');
-  const { pathname, search } = useLocation();
-  const location = pathname + search;
-  const previous = useRef(location);
+  const { pathname } = useLocation();
+  const navigationType = useNavigationType();
+  const previousPath = useRef(pathname);
   const main = useRef<HTMLElement>(null);
 
-  useEffect(() => {
-    if (previous.current !== location) {
-      previous.current = location;
-      if (!main.current?.contains(document.activeElement)) {
-        main.current?.focus();
-      }
+  useLayoutEffect(() => {
+    if (previousPath.current === pathname) {
+      return;
     }
-  }, [location]);
+    previousPath.current = pathname;
+
+    if (!main.current?.contains(document.activeElement)) {
+      main.current?.focus({ preventScroll: true });
+    }
+    if (navigationType !== NavigationType.Pop) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    }
+  }, [pathname, navigationType]);
 
   return (
     <div className={styles.shell}>

@@ -1,17 +1,14 @@
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 
 import { Artwork } from '@/shared/ui';
 
-import { minorUnitsPerEuro, percentScale } from './product.constants';
-import type { Money, ProductCardProps } from './product.types';
+import { formatMoney } from './format-money';
+import { productPath } from './product-path';
+import { percentScale } from './product.constants';
+import type { ProductCardProps } from './product.types';
 
 import styles from './ProductCard.module.css';
-
-function formatMoney(money: Money, language: string) {
-  return new Intl.NumberFormat(language, { style: 'currency', currency: money.currency }).format(
-    money.amountMinor / minorUnitsPerEuro,
-  );
-}
 
 export function ProductCard({ product, layout = 'collection' }: ProductCardProps) {
   const { t, i18n } = useTranslation('catalog');
@@ -23,6 +20,7 @@ export function ProductCard({ product, layout = 'collection' }: ProductCardProps
     : null;
 
   const Heading = layout === 'catalog' ? 'h2' : 'h3';
+  const to = productPath(product.slug);
 
   return (
     <article className={styles.card} data-layout={layout}>
@@ -34,7 +32,15 @@ export function ProductCard({ product, layout = 'collection' }: ProductCardProps
         decoding="async"
       />
       <div className={styles.body}>
-        <Heading className={styles.name}>{product.name}</Heading>
+        <Heading className={styles.name}>
+          {to ? (
+            <Link to={to} className={styles.productLink}>
+              {product.name}
+            </Link>
+          ) : (
+            product.name
+          )}
+        </Heading>
         <p className={styles.meta}>
           {t('variant', { platform: product.platform.name, region: product.region.name })}
         </p>

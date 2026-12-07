@@ -30,6 +30,12 @@ Migration 010 adds unpriced visible variant facts, visible item–genre associat
 
 The insert-only fixture has 20 visible variants, two original historical purchases and 29 synthetic keys. Newly initialized fixtures use original Neon Harbor banner and cover artwork. Reseeding an existing enrolled database preserves its current purchases, sold keys and existing banner/cover records. The fixed fixture clock is 2026-12-04 UTC. Live Best Sellers uses the current time and becomes empty as those historical orders leave the 30-day window.
 
+## Task 007 product details
+
+The slug lookup reads visible product facts and invokes the existing batch price function for one product. The adapter reads the characteristics, sibling variants, images and offers using sqlc in a repeatable-read, read-only transaction. Both the minimum price and each offer's stock come from that snapshot. Seller feedback comes from existing positive and total counts. Collection reads are bounded and apply stable secondary sort keys.
+
+Task 007 keeps migrations 001–010 and all 25 application tables. Reapply the runtime grants script to existing restricted logins. The additions are column-level reads in `game_details`, `game_variants`, `gift_card_details` and `subscription_details`. Existing public projections filter publication and reference activity. Grants exclude private data and write access. See the [runtime grants command](../backend/README.md#runtime-configuration-and-privileges).
+
 ## Constraints and audit
 
 The schema enforces canonical unique email, 32-byte session and CSRF digests, timestamp order, natural identifiers, one offer per seller/product, valid feedback counts, amounts, cart quantities and version bounds, valid order line totals, one payment per order, unique key assignment, replay scope and payload pairing, and banner windows. Replay data uses bounded BYTEA for a future versioned safe response format. It shares one table across CART_ADD, CART_MERGE and CHECKOUT.

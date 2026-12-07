@@ -11,6 +11,8 @@ import (
 	"syscall"
 	"time"
 
+	catalog "github.com/AlexanderStanevko/Marketplace_Clone/backend/internal/modules/catalog/infrastructure"
+	productHTTP "github.com/AlexanderStanevko/Marketplace_Clone/backend/internal/modules/catalog/transport"
 	"github.com/AlexanderStanevko/Marketplace_Clone/backend/internal/platform/config"
 	"github.com/AlexanderStanevko/Marketplace_Clone/backend/internal/platform/database"
 	"github.com/AlexanderStanevko/Marketplace_Clone/backend/internal/platform/database/dbgen"
@@ -42,6 +44,7 @@ func run() error {
 	defer stop()
 
 	var queries *dbgen.Queries
+	var details productHTTP.DetailReader
 	if settings.Database.Configured() {
 		pool, err := database.Open(ctx, settings.Database)
 		if err != nil {
@@ -49,6 +52,7 @@ func run() error {
 		}
 		defer pool.Close()
 		queries = dbgen.New(pool)
+		details = catalog.NewDetails(pool)
 		logger.Info("database connected")
 	}
 
@@ -57,7 +61,7 @@ func run() error {
 		return fmt.Errorf("listen: %w", err)
 	}
 	server := &http.Server{
-		Handler:           httpserver.NewRouter(logger, marketplaceRoutes(queries, settings.Database.QueryTimeout, logger)),
+		Handler:           httpserver.NewRouter(logger, marketplaceRoutes(queries, details, settings.Database.QueryTimeout, logger)),
 		ReadHeaderTimeout: readHeaderTimeout,
 		ReadTimeout:       readTimeout,
 		WriteTimeout:      writeTimeout,

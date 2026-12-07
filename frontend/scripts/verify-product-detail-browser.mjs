@@ -1,0 +1,348 @@
+import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const [origin, playwrightModule, screenshotDirectory] = process.argv.slice(2);
+assert.ok(origin && playwrightModule && screenshotDirectory);
+const playwright = await import(pathToFileURL(resolve(playwrightModule)).href);
+const { chromium } = playwright.default ?? playwright;
+const browser = await chromium.launch();
+const output = resolve(screenshotDirectory);
+await mkdir(output, { recursive: true });
+
+const slug = 'neon-harbor-steam-global';
+const detailPath = '/products/' + slug;
+const detailApi = '/api/v1' + detailPath;
+const heading = (page) => page.getByRole('heading', { name: 'Neon Harbor Standard', level: 1 });
+const purchase = (page) => page.getByRole('complementary', { name: 'Selected offer' });
+const seller = (page, name) => page.getByRole('radio', { name });
+const variant = (page) => page.locator('main [aria-current="page"]').filter({ hasText: 'Current' });
+const backdrop = (page) => page.locator('main img[alt=""]');
+const brokenArtwork = (route) => route.fulfill({ contentType: 'image/png', body: '' });
+const noOverflow = (page) =>
+  page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+
+async function navigation(page) {
+  const catalog = '/products?q=Neon+Harbor&platform=steam&sort=price-asc';
+  await page.goto(origin + catalog);
+  await page
+    .getByRole('complementary', { name: 'Filters' })
+    .getByRole('checkbox', { name: 'Steam' })
+    .waitFor();
+  const requests = [];
+  page.on('request', (request) => {
+    if (new URL(request.url()).pathname.startsWith('/api/v1/')) {
+      requests.push(new URL(request.url()).pathname);
+    }
+  });
+  const card = page.locator(`article a[href="${detailPath}"]`);
+  const response = page.waitForResponse((entry) => entry.url().endsWith(detailApi));
+  await card.click();
+  const details = await response;
+  assert.equal(details.status(), 200);
+  const payload = await details.json();
+  await heading(page).waitFor();
+  assert.deepEqual(requests, [detailApi]);
+  assert.equal(payload.product.price.amountMinor, 1500);
+  assert.doesNotMatch(JSON.stringify(payload), /key_value|DEMO-NOT-REDEEMABLE|password_hash/);
+  const aurora = seller(page, /Aurora Keys/);
+  const relay = seller(page, /Relay Digital/);
+  const quiet = seller(page, /Quiet Terminal/);
+  assert.equal(await aurora.isChecked(), true);
+  assert.equal(await quiet.isDisabled(), true);
+  assert.equal(
+    await purchase(page).getByRole('button', { name: 'Add to cart' }).isDisabled(),
+    true,
+  );
+  await variant(page).getByText('Steam · Global', { exact: true }).waitFor();
+  await purchase(page).getByText('€15.00', { exact: true }).waitFor();
+  await purchase(page).getByText('−37%', { exact: true }).waitFor();
+  assert.equal(
+    await purchase(page)
+      .getByText(/^Other offers from/)
+      .count(),
+    0,
+  );
+  await aurora.focus();
+  await aurora.press('ArrowDown');
+  assert.equal(await relay.isChecked(), true);
+  assert.ok(
+    await relay.evaluate(
+      (input) =>
+        input === document.activeElement &&
+        getComputedStyle(input.parentElement).outlineStyle === 'solid',
+    ),
+  );
+  await purchase(page).getByText('€19.00', { exact: true }).waitFor();
+  await purchase(page).getByText('Other offers from €15.00', { exact: true }).waitFor();
+  await purchase(page).getByText('−20%', { exact: true }).waitFor();
+  await aurora.locator('..').getByText('Select', { exact: true }).click();
+  assert.equal(await aurora.isChecked(), true);
+  await aurora.locator('..').getByText('Selected', { exact: true }).waitFor();
+  await quiet.locator('..').getByText('Unavailable', { exact: true }).waitFor();
+  assert.deepEqual(requests, [detailApi]);
+  const sibling = '/products/neon-harbor-console-europe';
+  await page.locator(`main a[href="${sibling}"]`).click();
+  await page.waitForURL(origin + sibling);
+  await page.getByRole('heading', { name: 'Neon Harbor Deluxe', level: 1 }).waitFor();
+  await variant(page).getByText('Console · Europe', { exact: true }).waitFor();
+  await page.goBack();
+  await heading(page).waitFor();
+  assert.equal(await page.getByRole('radio', { name: /Aurora Keys/ }).isChecked(), true);
+  await page.goBack();
+  assert.equal(new URL(page.url()).search, new URL(origin + catalog).search);
+  await card.waitFor();
+  return payload;
+}
+
+async function refreshSelection(page, payload) {
+  await page.clock.install();
+  await page.goto(origin + detailPath);
+  await heading(page).waitFor();
+  const relay = page.getByRole('radio', { name: /Relay Digital/ });
+  await relay.locator('..').click();
+  async function refresh(details) {
+    await page.route('**' + detailApi, (route) => route.fulfill({ json: details }), { times: 1 });
+    await page.clock.fastForward(11_000);
+    const refreshed = page.waitForResponse((response) => response.url().endsWith(detailApi));
+    await page.evaluate(() => window.dispatchEvent(new Event('visibilitychange')));
+    await refreshed;
+  }
+  await refresh(payload);
+  assert.equal(await relay.isChecked(), true);
+  const repriced = structuredClone(payload);
+  repriced.offers[1].price.amountMinor = 2500;
+  await refresh(repriced);
+  await purchase(page).getByText('€25.00', { exact: true }).waitFor();
+  assert.equal(await relay.isChecked(), true);
+  assert.equal(
+    await purchase(page)
+      .getByText(/^Reference/)
+      .count(),
+    0,
+  );
+  const changed = structuredClone(payload);
+  const selected = changed.offers.splice(1, 1)[0];
+  selected.availableQuantity = 0;
+  selected.purchasable = false;
+  changed.offers.push(selected);
+  await refresh(changed);
+  await purchase(page)
+    .getByText(/The offer you selected is no longer available/)
+    .waitFor();
+  assert.equal(await relay.isDisabled(), true);
+  assert.equal(await page.getByRole('radio', { name: /Aurora Keys/ }).isChecked(), false);
+  await seller(page, /Aurora Keys/)
+    .locator('..')
+    .click();
+  await purchase(page).getByText('Aurora Keys').waitFor();
+}
+
+async function unavailableStates(page, payload) {
+  let release;
+  const pending = new Promise((finish) => {
+    release = finish;
+  });
+  await page.route(
+    '**' + detailApi,
+    async (route) => {
+      await pending;
+      await route.fulfill({ status: 503, json: { error: { code: 'SERVICE_UNAVAILABLE' } } });
+    },
+    { times: 1 },
+  );
+  await page.goto(origin + detailPath);
+  try {
+    await page.getByText('Loading marketplace data…', { exact: true }).waitFor();
+  } finally {
+    release();
+  }
+  await page.getByRole('button', { name: 'Try again', exact: true }).click();
+  await heading(page).waitFor();
+
+  const soldOut = structuredClone(payload);
+  const missingArtwork = '/images/task-007-missing.webp';
+  soldOut.product = {
+    ...soldOut.product,
+    name: 'Long product name '.repeat(12),
+    imagePath: missingArtwork,
+    available: false,
+    price: null,
+    referencePrice: null,
+    discountPercent: null,
+  };
+  soldOut.offers = [
+    {
+      ...soldOut.offers[0],
+      seller: { ...soldOut.offers[0].seller, name: 'X'.repeat(150) },
+      availableQuantity: 0,
+      purchasable: false,
+    },
+  ];
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.route('**' + missingArtwork, brokenArtwork);
+  await page.route('**' + detailApi, (route) => route.fulfill({ json: soldOut }), { times: 1 });
+  await page.goto(origin + detailPath);
+  await page.getByText('All current offers are sold out.').waitFor();
+  await page.locator('main img[src="/images/demo-placeholder.png"]').waitFor();
+  assert.equal(await noOverflow(page), true);
+  assert.equal(
+    await purchase(page)
+      .getByText(/^Other offers from/)
+      .count(),
+    0,
+  );
+  assert.equal(await backdrop(page).count(), 0);
+}
+
+async function artworkFallback(page, payload) {
+  const banner = {
+    id: payload.product.id,
+    path: '/images/demo-placeholder.png',
+    alt: null,
+    type: 'BANNER',
+  };
+  const withBanner = { ...payload, artwork: [banner], hasMoreVariants: true };
+  const showBanner = (route) => route.fulfill({ json: withBanner });
+  const media = (path) => backdrop(page).and(page.locator(`img[src="${path}"]`));
+  await page.route('**' + detailApi, showBanner);
+  try {
+    await page.goto(origin + detailPath);
+    await media(banner.path).evaluate((image) => image.decode());
+    await page.getByRole('link', { name: 'More variants are available in the catalog.' }).waitFor();
+    await page.route('**' + banner.path, brokenArtwork);
+    await page.goto(origin + detailPath);
+    await media(payload.product.imagePath).waitFor();
+  } finally {
+    await page.unroute('**' + banner.path, brokenArtwork);
+    await page.unroute('**' + detailApi, showBanner);
+  }
+}
+
+async function verifySubtypes(page) {
+  await page.goto(origin + detailPath);
+  await page.getByRole('heading', { name: 'Product characteristics' }).waitFor();
+  await page.getByText('Lumen Studio', { exact: true }).waitFor();
+  await page.goto(origin + '/products/neon-harbor-expansion-steam-global');
+  await variant(page).getByText('Standard', { exact: true }).waitFor();
+  assert.equal(await page.getByText('Developer', { exact: true }).count(), 0);
+  await page.goto(origin + '/products/orbit-credit-usd-25');
+  await variant(page).getByText('$25.00', { exact: true }).waitFor();
+  await purchase(page).getByText('€23.00', { exact: true }).waitFor();
+  await page.goto(origin + '/products/cloud-atlas-pass-annual');
+  await variant(page).getByText('1 year', { exact: true }).waitFor();
+  await page.goto(origin + '/products/canvas-workshop-global');
+  await variant(page).getByText('Universal', { exact: true }).waitFor();
+  await page.getByText('There are no active offers for this variant.').waitFor();
+  assert.equal(await page.getByText('Edition', { exact: true }).count(), 0);
+}
+
+async function canceledNavigation(page) {
+  await page.setViewportSize({ width: 768, height: 900 });
+  await page.goto(origin);
+  const card = page.locator(`article a[href="${detailPath}"]`).first();
+  let release;
+  const pending = new Promise((finish) => {
+    release = finish;
+  });
+  await page.route(
+    '**' + detailApi,
+    async (route) => {
+      await pending;
+      await route.continue().catch(() => undefined);
+    },
+    { times: 1 },
+  );
+  const failed = page.waitForEvent('requestfailed', (request) => request.url().endsWith(detailApi));
+  await card.click();
+  try {
+    await page.getByText('Loading marketplace data…', { exact: true }).waitFor();
+    await page
+      .getByRole('navigation', { name: 'Breadcrumb' })
+      .getByRole('link', { name: 'Catalog' })
+      .click();
+    assert.match((await failed).failure()?.errorText, /ERR_ABORTED/);
+    await page.locator('article').first().waitFor();
+    assert.equal(await heading(page).count(), 0);
+  } finally {
+    release();
+  }
+}
+
+const errors = [];
+const failedRequests = [];
+const page = await browser.newPage({
+  viewport: { width: 1440, height: 900 },
+  reducedMotion: 'reduce',
+});
+page.on('pageerror', (error) => errors.push(error.message));
+page.on('console', (message) => {
+  if (message.type() === 'error') {
+    errors.push(message.text());
+  }
+});
+page.on('response', (response) => {
+  if (response.status() >= 400) {
+    failedRequests.push(response.status());
+  }
+});
+
+try {
+  const payload = await navigation(page);
+  await Promise.all(
+    [390, 600, 639, 640, 768, 1024, 1440, 1920].map(async (width) => {
+      const responsive = await browser.newPage({
+        viewport: { width, height: 900 },
+        reducedMotion: 'reduce',
+      });
+      try {
+        await responsive.goto(origin + detailPath);
+        await heading(responsive).waitFor();
+        const breadcrumbs = responsive.getByRole('navigation', { name: 'Breadcrumb' });
+        assert.equal(await breadcrumbs.isVisible(), width >= 640);
+        assert.equal(await noOverflow(responsive), true, `horizontal overflow at ${width}px`);
+        const [title, panel] = await Promise.all([
+          heading(responsive).boundingBox(),
+          purchase(responsive).boundingBox(),
+        ]);
+        assert.equal(panel.x > title.x, width >= 1024);
+        if ([390, 768, 1440, 1920].includes(width)) {
+          await responsive
+            .locator('main img:not([alt=""])')
+            .first()
+            .evaluate((image) => image.decode());
+          await responsive.screenshot({
+            path: resolve(output, `${width}-product-details.png`),
+            fullPage: true,
+          });
+        }
+      } finally {
+        await responsive.close();
+      }
+    }),
+  );
+  await page.evaluate(() => document.documentElement.style.setProperty('zoom', '2'));
+  assert.equal(await noOverflow(page), true);
+  await refreshSelection(page, payload);
+  await artworkFallback(page, payload);
+  await unavailableStates(page, payload);
+  await verifySubtypes(page);
+  await page.goto(origin + '/products/nonexistent-product');
+  await page.getByRole('heading', { name: 'Product unavailable', level: 1 }).waitFor();
+  await page.getByRole('link', { name: 'Browse catalog' }).waitFor();
+  await canceledNavigation(page);
+  assert.deepEqual(failedRequests, [503, 404]);
+  assert.deepEqual(
+    errors.filter(
+      (message) =>
+        !message.includes('404 (Not Found)') && !message.includes('503 (Service Unavailable)'),
+    ),
+    [],
+  );
+  console.log(
+    'Live detail navigation, pricing, keyboard selection, refresh, history, widths and zoom passed.',
+  );
+} finally {
+  await browser.close();
+}

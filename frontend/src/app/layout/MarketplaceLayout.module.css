@@ -21,6 +21,7 @@
     inset-block-start: var(--space-10);
     inset-inline-start: var(--space-20);
     padding: var(--space-10) var(--space-15);
+    border-radius: var(--radius-md);
     translate: 0 calc(-100% - var(--space-20));
     background: var(--color-action-primary);
     color: var(--color-text-on-primary);

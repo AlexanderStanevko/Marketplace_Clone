@@ -39,10 +39,10 @@ func TestWriteJSONConvertsEncodingFailureToPublicError(t *testing.T) {
 	if err := json.Unmarshal(recorder.Body.Bytes(), &response); err != nil {
 		t.Fatal(err)
 	}
-	if recorder.Code != http.StatusInternalServerError || response.Error.Code != internalError {
+	if recorder.Code != http.StatusInternalServerError || response.Error.Code != InternalError {
 		t.Errorf("response = %d %+v", recorder.Code, response.Error)
 	}
-	if response.Error.RequestID != "test-request" || response.Error.Message != errorCatalog[internalError].message {
+	if response.Error.RequestID != "test-request" || response.Error.Message != errorCatalog[InternalError].message {
 		t.Errorf("unexpected public error: %+v", response.Error)
 	}
 }

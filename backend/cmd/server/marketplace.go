@@ -18,7 +18,7 @@ import (
 // Leave time to send the response before the five-second frontend timeout.
 const marketplaceRequestTimeout = 4 * time.Second
 
-func marketplaceRoutes(queries *dbgen.Queries, queryTimeout time.Duration, logger *slog.Logger) func(*http.ServeMux) {
+func marketplaceRoutes(queries *dbgen.Queries, detail productHTTP.DetailReader, queryTimeout time.Duration, logger *slog.Logger) func(*http.ServeMux) {
 	var products productHTTP.Reader
 	var home homeHTTP.Lister
 	if queries != nil {
@@ -34,6 +34,8 @@ func marketplaceRoutes(queries *dbgen.Queries, queryTimeout time.Duration, logge
 			withMarketplaceDeadline(readTimeout, productHTTP.Suggestions(products)))
 		mux.Handle(http.MethodGet+" "+productHTTP.FiltersPath,
 			withMarketplaceDeadline(readTimeout, productHTTP.Filters(products)))
+		mux.Handle(http.MethodGet+" "+productHTTP.ProductPath,
+			withMarketplaceDeadline(readTimeout, productHTTP.Product(detail)))
 		mux.Handle(http.MethodGet+" "+homeHTTP.HomepagePath,
 			withMarketplaceDeadline(marketplaceRequestTimeout, homeHTTP.Homepage(home)))
 	}

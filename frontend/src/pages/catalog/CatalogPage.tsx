@@ -10,7 +10,7 @@ import {
   hasCatalogFilters,
   newCatalogSearch,
 } from '@/entities/product';
-import { CatalogFiltersPanel, CatalogSortControl } from '@/features/catalog-filters';
+import { CatalogFiltersPanel } from '@/features/catalog-filters';
 import { Container, RequestState } from '@/shared/ui';
 
 import { catalogQuery } from './catalog-api';
@@ -39,19 +39,26 @@ export function CatalogPage() {
       <title>{t('documentTitle', { brand: shell('brand') })}</title>
       <header className={styles.intro}>
         <h1 className={styles.title}>
-          {criteria.query ? t('searchTitle', { query: criteria.query }) : t('title')}
+          <span className={styles.desktopTitle}>
+            {criteria.query ? t('searchTitle', { query: criteria.query }) : t('title')}
+          </span>
+          <span className={styles.mobileTitle}>
+            {criteria.query ? t('mobileSearchTitle', { query: criteria.query }) : t('mobileTitle')}
+          </span>
         </h1>
         {!criteria.query && <p>{t('introduction')}</p>}
       </header>
       <div className={styles.catalog}>
-        <CatalogFiltersPanel filters={criteria} revision={revision} onChange={commit} />
+        <CatalogFiltersPanel
+          filters={criteria}
+          revision={revision}
+          sort={criteria.sort}
+          onSortChange={(sort) => commit(() => ({ sort }))}
+          onChange={commit}
+          sidebarClassName={styles.sidebar}
+          controlsClassName={styles.controls}
+        />
         <div className={styles.results}>
-          <div className={styles.toolbar}>
-            <CatalogSortControl
-              sort={criteria.sort}
-              onChange={(sort) => commit(() => ({ sort }))}
-            />
-          </div>
           {query.isPending && <RequestState kind="loading" />}
           {query.isError && (
             <RequestState kind="error" error={query.error} retry={() => void query.refetch()} />

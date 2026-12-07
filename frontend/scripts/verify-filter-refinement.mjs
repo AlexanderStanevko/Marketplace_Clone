@@ -282,7 +282,7 @@ async function verifyPrice(page) {
 async function verifyMobile(page) {
   await fixture(page, 8);
   await page.goto(origin + start);
-  const open = page.getByRole('button', { name: 'Open filters' });
+  const open = page.getByRole('button', { name: /^Filters(?:, \d+ active)?$/ });
   await open.hover();
   assert.equal(await open.evaluate((element) => getComputedStyle(element).cursor), 'pointer');
   await open.click();

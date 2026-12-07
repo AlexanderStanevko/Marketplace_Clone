@@ -39,6 +39,15 @@ Use a role heading and one GitHub Markdown alert per message. Put every line of 
 6. [Sort alignment and cursors](006_6_sort-alignment-and-cursors.md)
 7. [SearchCombobox refactor](006_7_search-combobox-refactor.md)
 
+## Stage 007
+
+1. [Product details and seller offers](007_1_product-details-seller-offers.md)
+2. [Product details visual refinement](007_2_product-details-visual-refinement.md)
+3. [UI radius consistency](007_3_ui-radius-consistency.md)
+4. [Navigation scroll behavior](007_4_navigation-scroll-behavior.md)
+5. [Mobile catalog UX refinement](007_5_mobile-catalog-ux-refinement.md)
+6. [Navigation active state bug fix](007_6_navigation-active-state.md)
+
 ## Export and review
 
 If a prior session is unavailable here, open the original conversation in the client where it took place and export the complete conversation. Save the Markdown export as a separate session file in this directory. If the client supplies only a native transcript or structured export, transfer every user and assistant message verbatim in its original order, including planning and corrections. An original conversation link is also acceptable for assignment submission if reviewers can open it and the author has reviewed it for secrets.

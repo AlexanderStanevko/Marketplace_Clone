@@ -8,6 +8,7 @@
     max-block-size: calc(100dvh - var(--space-20) * 2);
     padding: 0;
     border: var(--border-width-default) solid var(--color-border-default);
+    border-radius: var(--radius-md);
     margin: auto;
     background: var(--color-background-filters);
     color: var(--color-text-primary);
@@ -48,11 +49,8 @@
       align-content: start;
       gap: var(--space-20);
       padding: var(--space-15);
+      border-radius: var(--radius-md);
       background: var(--color-background-filters);
-    }
-
-    .mobileTrigger {
-      display: none;
     }
   }
 }

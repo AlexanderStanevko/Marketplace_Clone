@@ -2,6 +2,7 @@ import {
   availabilityModes,
   catalogParams as keys,
   catalogSorts,
+  defaultCatalogAvailability,
   defaultCatalogPageSize,
   firstCatalogPage,
   maxCatalogFilterValues,
@@ -26,19 +27,22 @@ export function emptyCatalogFilters(): CatalogFilters {
     genres: [],
     minPrice: null,
     maxPrice: null,
-    availability: 'all',
+    availability: defaultCatalogAvailability,
   };
 }
 
 export function hasCatalogFilters(filters: CatalogFilters) {
-  return Boolean(
-    filters.types.length ||
-    filters.platforms.length ||
-    filters.regions.length ||
-    filters.genres.length ||
-    filters.minPrice !== null ||
-    filters.maxPrice !== null ||
-    filters.availability !== 'all',
+  return countCatalogFilters(filters) > 0;
+}
+
+export function countCatalogFilters(filters: CatalogFilters) {
+  return (
+    filters.types.length +
+    filters.platforms.length +
+    filters.regions.length +
+    filters.genres.length +
+    Number(filters.minPrice !== null || filters.maxPrice !== null) +
+    Number(filters.availability !== defaultCatalogAvailability)
   );
 }
 
@@ -80,7 +84,8 @@ export function readCatalogCriteria(params: URLSearchParams): CatalogCriteria {
   const requestedSort = scalar(params, keys.sort);
   const sort = catalogSorts.find((value) => value === requestedSort) ?? defaultSort(query);
   const availability =
-    availabilityModes.find((value) => value === scalar(params, keys.availability)) ?? 'all';
+    availabilityModes.find((value) => value === scalar(params, keys.availability)) ??
+    defaultCatalogAvailability;
   const minPrice = numberInRange(scalar(params, keys.minPrice), 0, maxMoneyMinor);
   const maxPrice = numberInRange(scalar(params, keys.maxPrice), 0, maxMoneyMinor);
   const invalidRange = minPrice !== null && maxPrice !== null && minPrice > maxPrice;
@@ -118,7 +123,7 @@ export function catalogParamsFor(criteria: CatalogCriteria) {
   for (const [key, value, fallback] of [
     [keys.minPrice, criteria.minPrice, null],
     [keys.maxPrice, criteria.maxPrice, null],
-    [keys.availability, criteria.availability, 'all'],
+    [keys.availability, criteria.availability, defaultCatalogAvailability],
     [keys.sort, sort, searchDefault],
     [keys.page, criteria.page, firstCatalogPage],
     [keys.pageSize, criteria.pageSize, defaultCatalogPageSize],

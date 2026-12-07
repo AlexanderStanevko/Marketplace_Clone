@@ -44,18 +44,21 @@ func mapRows[T any](rows []T, err error, summary func(T) dbgen.CatalogProductSum
 	}
 	items := make([]catalog.ProductSummary, 0, len(rows))
 	for _, row := range rows {
-		r := summary(row)
-		image, alt := r.ImageURL, r.AltText
-		if !publicmedia.ValidPath(image) {
-			image, alt = publicmedia.FallbackPath, nil
-		}
-		p := catalog.ProductSummary{
-			ID: r.ID.String(), Slug: r.Slug, CatalogItemID: r.CatalogItemID.String(), CatalogItemSlug: r.CatalogItemSlug, Name: r.Name,
-			Type: catalog.ProductType(r.ProductType), ImagePath: image, ImageAlt: alt,
-			Platform: catalog.Reference{Code: r.PlatformCode, Name: r.PlatformName}, Region: catalog.Reference{Code: r.RegionCode, Name: r.RegionName},
-		}
-		p.SetPricing(r.PriceMinor, r.CurrencyCode, r.ReferenceMinor)
-		items = append(items, p)
+		items = append(items, mapSummary(summary(row)))
 	}
 	return items, nil
+}
+
+func mapSummary(r dbgen.CatalogProductSummary) catalog.ProductSummary {
+	image, alt := r.ImageURL, r.AltText
+	if !publicmedia.ValidPath(image) {
+		image, alt = publicmedia.FallbackPath, nil
+	}
+	p := catalog.ProductSummary{
+		ID: r.ID.String(), Slug: r.Slug, CatalogItemID: r.CatalogItemID.String(), CatalogItemSlug: r.CatalogItemSlug, Name: r.Name,
+		Type: catalog.ProductType(r.ProductType), ImagePath: image, ImageAlt: alt,
+		Platform: catalog.Reference{Code: r.PlatformCode, Name: r.PlatformName}, Region: catalog.Reference{Code: r.RegionCode, Name: r.RegionName},
+	}
+	p.SetPricing(r.PriceMinor, r.CurrencyCode, r.ReferenceMinor)
+	return p
 }

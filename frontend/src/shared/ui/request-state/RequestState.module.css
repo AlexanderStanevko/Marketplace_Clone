@@ -4,6 +4,7 @@
     justify-items: start;
     gap: var(--space-15);
     padding: var(--space-20);
+    border-radius: var(--radius-md);
     background: var(--color-background-card);
     color: var(--color-text-secondary);
   }

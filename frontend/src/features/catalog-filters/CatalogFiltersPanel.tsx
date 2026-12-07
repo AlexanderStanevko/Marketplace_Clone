@@ -2,24 +2,35 @@ import { useQuery } from '@tanstack/react-query';
 import { useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { emptyCatalogFilters, hasCatalogFilters } from '@/entities/product';
+import { countCatalogFilters, emptyCatalogFilters } from '@/entities/product';
 import { Button, RequestState } from '@/shared/ui';
 
+import { ActiveCatalogFilters } from './ActiveCatalogFilters';
 import type { CatalogFiltersPanelProps } from './CatalogControls.types';
 import { CatalogFiltersForm } from './CatalogFiltersForm';
+import { CatalogSortControl } from './CatalogSortControl';
 import { filterOptionsQuery } from './filter-options';
 
 import controls from './CatalogFiltersForm.module.css';
 import styles from './CatalogFiltersPanel.module.css';
+import toolbar from './CatalogToolbar.module.css';
 
-export function CatalogFiltersPanel({ filters, revision, onChange }: CatalogFiltersPanelProps) {
+export function CatalogFiltersPanel({
+  filters,
+  revision,
+  sort,
+  onChange,
+  onSortChange,
+  sidebarClassName,
+  controlsClassName,
+}: CatalogFiltersPanelProps) {
   const { t } = useTranslation('catalog');
   const query = useQuery(filterOptionsQuery);
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const headingId = useId();
   const [dialogId, desktopId] = [`${headingId}-dialog`, `${headingId}-desktop`];
-  const active = hasCatalogFilters(filters);
+  const count = countCatalogFilters(filters);
 
   const options = query.isError ? undefined : query.data;
   const request = query.isError ? (
@@ -34,7 +45,7 @@ export function CatalogFiltersPanel({ filters, revision, onChange }: CatalogFilt
         <h2 id={id} tabIndex={-1}>
           {t('filter.heading')}
         </h2>
-        {active && (
+        {count > 0 && (
           <button
             type="button"
             className={controls.textControl}
@@ -66,19 +77,42 @@ export function CatalogFiltersPanel({ filters, revision, onChange }: CatalogFilt
 
   return (
     <>
-      <aside className={styles.sidebar} aria-labelledby={desktopId}>
+      <aside
+        className={[styles.sidebar, sidebarClassName].filter(Boolean).join(' ')}
+        aria-labelledby={desktopId}
+      >
         {heading(desktopId)}
         {form}
       </aside>
-      <Button
-        ref={trigger}
-        className={styles.mobileTrigger}
-        variant="quiet"
-        aria-haspopup="dialog"
-        onClick={() => dialog.current?.showModal()}
-      >
-        {t('filter.open')}
-      </Button>
+      <div className={controlsClassName}>
+        <div className={toolbar.toolbar}>
+          <button
+            ref={trigger}
+            className={`${toolbar.control} ${toolbar.filter}`}
+            type="button"
+            aria-haspopup="dialog"
+            aria-label={count > 0 ? t('filter.selected', { count }) : undefined}
+            onClick={() => dialog.current?.showModal()}
+          >
+            <span className={toolbar.filterIcon} aria-hidden="true" />
+            {t('filter.heading')}
+            {count > 0 && (
+              <span className={toolbar.count} aria-hidden="true">
+                {count}
+              </span>
+            )}
+          </button>
+          <CatalogSortControl sort={sort} onChange={onSortChange} />
+        </div>
+        {count > 0 && (
+          <ActiveCatalogFilters
+            filters={filters}
+            options={query.data}
+            onChange={onChange}
+            onReturnFocus={() => trigger.current?.focus({ preventScroll: true })}
+          />
+        )}
+      </div>
       <dialog
         ref={dialog}
         className={styles.dialog}

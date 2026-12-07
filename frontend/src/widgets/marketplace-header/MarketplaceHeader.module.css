@@ -76,9 +76,15 @@
     gap: var(--space-15);
   }
 
-  .navigationLink:hover,
   .navigationLink[aria-current='page'] {
     border-block-end-color: var(--color-action-primary);
+  }
+
+  @media (hover: hover) {
+    .navigationLink:not([aria-current='page']):hover {
+      text-decoration: underline;
+      text-underline-offset: var(--space-3);
+    }
   }
 
   .status {

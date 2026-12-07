@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { I18nextProvider } from 'react-i18next';
+import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 
 import { i18n } from '@/shared/i18n';
@@ -28,7 +29,9 @@ const product: ProductSummary = {
 function render(value: ProductSummary) {
   return renderToStaticMarkup(
     <I18nextProvider i18n={i18n}>
-      <ProductCard product={value} />
+      <MemoryRouter>
+        <ProductCard product={value} />
+      </MemoryRouter>
     </I18nextProvider>,
   );
 }
@@ -41,7 +44,7 @@ describe('ProductCard', () => {
     expect(markup).toContain('€20.00');
     expect(markup).toContain('−40%');
     expect(markup).toContain('Steam · Global');
-    expect(markup).not.toContain('href=');
+    expect(markup).toContain('href="/products/variant"');
   });
 
   it('shows an unavailable state and safely falls back from an invalid artwork path', () => {

@@ -15,7 +15,7 @@
     display: grid;
     min-block-size: clamp(17rem, 33vw, 25rem);
     align-items: center;
-    overflow: clip;
+    border-radius: var(--radius-md);
     isolation: isolate;
     background: var(--color-background-card);
   }
@@ -24,6 +24,7 @@
     position: absolute;
     z-index: -1;
     inset: 0;
+    border-radius: inherit;
     background: linear-gradient(
       90deg,
       var(--color-background-card) 8%,
@@ -39,6 +40,7 @@
     inset: 0;
     inline-size: 100%;
     block-size: 100%;
+    border-radius: inherit;
     object-fit: cover;
     object-position: center;
   }
@@ -88,6 +90,8 @@
       position: static;
       block-size: auto;
       aspect-ratio: 16 / 9;
+      border-end-start-radius: var(--radius-none);
+      border-end-end-radius: var(--radius-none);
     }
 
     .banner::after {

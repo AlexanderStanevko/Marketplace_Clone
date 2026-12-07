@@ -47,7 +47,7 @@ export function isProductSummary(value: unknown): value is ProductSummary {
   );
 }
 
-function isMoney(value: unknown): value is Money {
+export function isMoney(value: unknown): value is Money {
   return (
     isRecord(value) &&
     value.currency === settlementCurrency &&
@@ -58,6 +58,6 @@ function isMoney(value: unknown): value is Money {
   );
 }
 
-function isReference(value: unknown): value is Reference {
+export function isReference(value: unknown): value is Reference {
   return isRecord(value) && typeof value.code === 'string' && typeof value.name === 'string';
 }

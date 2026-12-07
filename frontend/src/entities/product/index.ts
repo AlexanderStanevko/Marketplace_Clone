@@ -1,11 +1,14 @@
 export { ProductCard } from './ProductCard';
+export { catalogPath, productPath, productRoute, productSlugParam } from './product-path';
+export { formatMoney } from './format-money';
 export { ProductGrid } from './ProductGrid';
-export type { ProductSummary } from './product.types';
-export { isProductSummary, isProductType } from './product-validation';
+export type { Money, ProductSummary } from './product.types';
+export { isMoney, isProductSummary, isProductType, isReference } from './product-validation';
 export {
   euroFractionDigits,
   maxMoneyMinor,
   minorUnitsPerEuro,
+  percentScale,
   settlementCurrency,
   productTypes,
 } from './product.constants';
@@ -21,6 +24,7 @@ export {
   availabilityModes,
   catalogParams,
   catalogSorts,
+  defaultCatalogAvailability,
   firstCatalogPage,
   isCatalogPage,
   maxCatalogFilterOptions,
@@ -29,6 +33,7 @@ export {
 } from './catalog-policy';
 export {
   catalogParamsFor,
+  countCatalogFilters,
   defaultSort,
   emptyCatalogFilters,
   hasCatalogFilters,

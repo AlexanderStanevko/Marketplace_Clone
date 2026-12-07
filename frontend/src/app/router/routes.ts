@@ -1,5 +1,8 @@
+import { catalogPath, productRoute } from '@/entities/product';
+
 export const routes = {
   home: '/',
-  catalog: '/products',
+  catalog: catalogPath,
+  product: productRoute,
   notFound: '*',
 } as const;

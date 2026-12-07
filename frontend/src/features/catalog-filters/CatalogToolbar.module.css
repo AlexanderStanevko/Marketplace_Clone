@@ -1,0 +1,83 @@
+@layer components {
+  .toolbar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-8);
+  }
+
+  .control {
+    display: flex;
+    min-block-size: var(--size-control-touch);
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-5);
+    padding: var(--space-5) var(--space-8);
+    border: var(--border-width-default) solid var(--color-border-default);
+    border-radius: var(--radius-md);
+    background: var(--color-background-panel);
+    color: var(--color-text-primary);
+    font-size: var(--font-size-15);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-compact);
+  }
+
+  .control:hover {
+    background: var(--color-background-filters);
+  }
+
+  .filterIcon,
+  .sortIcon {
+    flex: none;
+    inline-size: var(--space-15);
+    block-size: var(--space-15);
+    background: currentColor;
+  }
+
+  .filterIcon {
+    clip-path: polygon(0 10%, 100% 10%, 60% 55%, 60% 81%, 40% 94%, 40% 55%);
+  }
+
+  .sortIcon {
+    clip-path: polygon(
+      0 36%,
+      21% 10%,
+      43% 36%,
+      28% 36%,
+      28% 90%,
+      15% 90%,
+      15% 36%,
+      0 36%,
+      100% 64%,
+      79% 90%,
+      57% 64%,
+      72% 64%,
+      72% 10%,
+      85% 10%,
+      85% 64%,
+      100% 64%
+    );
+  }
+
+  .count {
+    display: grid;
+    min-inline-size: var(--space-20);
+    min-block-size: var(--space-20);
+    place-items: center;
+    padding-inline: var(--space-3);
+    border-radius: var(--radius-md);
+    background: var(--color-action-primary);
+    color: var(--color-text-on-primary);
+    font-size: var(--font-size-12);
+  }
+
+  @media (min-width: 64rem) {
+    .toolbar {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .filter {
+      display: none;
+    }
+  }
+}

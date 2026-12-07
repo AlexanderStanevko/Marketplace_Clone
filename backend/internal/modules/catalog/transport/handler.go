@@ -11,7 +11,7 @@ import (
 
 const (
 	ProductsPath    = "/api/v1/products"
-	FiltersPath     = ProductsPath + "/filters"
+	FiltersPath     = ProductsPath + "/" + catalog.FiltersSlug
 	SuggestionsPath = "/api/v1/search/suggestions"
 )
 

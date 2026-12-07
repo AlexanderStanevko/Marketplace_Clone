@@ -4,6 +4,7 @@
     justify-items: start;
     gap: var(--space-15);
     padding: var(--space-40);
+    border-radius: var(--radius-md);
     background: var(--color-background-card);
     color: var(--color-text-secondary);
   }
@@ -19,6 +20,7 @@
     min-block-size: var(--size-control-touch);
     align-items: center;
     padding: var(--space-8) var(--space-15);
+    border-radius: var(--radius-md);
     background: var(--color-action-primary);
     color: var(--color-text-on-primary);
     font-weight: var(--font-weight-bold);

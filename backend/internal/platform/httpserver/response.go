@@ -18,8 +18,8 @@ const (
 func WriteJSON(w http.ResponseWriter, status int, body any) {
 	data, err := json.Marshal(body)
 	if err != nil {
-		status = errorCatalog[internalError].status
-		data, _ = json.Marshal(errorFor(w, internalError))
+		status = errorCatalog[InternalError].status
+		data, _ = json.Marshal(errorFor(w, InternalError))
 	}
 
 	w.Header().Set(contentTypeHeader, jsonContentType)

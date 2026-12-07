@@ -2,7 +2,7 @@
 
 Day numbers are relative to assignment receipt; confirm the actual submission deadline. The audit/planning work is already in progress. Start with a running vertical slice, not a week of infrastructure work. Limit optional refactors and reserve Day 7 for delivery.
 
-Tasks 001 and 002 established the project and domain design. Tasks 003, 003.1 and 003.2 established and verified the data foundation and tooling. Task 004 delivers the responsive marketplace shell and shared UI primitives. Task 005 implements the first backend-driven catalog and homepage slice. Task 006 adds global fuzzy search, suggestions, combinable filters and sorting with URL-based state. Product details and seller comparison are the next milestone, subject to acceptance of Task 006. [Domain implementation roadmap](DOMAIN_DESIGN_ROADMAP.md#14-implementation-roadmap-after-design-approval)
+Tasks 001 and 002 established the project and domain design. Tasks 003, 003.1 and 003.2 established and verified the data foundation and tooling. Task 004 delivers the responsive marketplace shell and shared UI primitives. Task 005 implements the first backend-driven catalog and homepage slice. Task 006 adds global fuzzy search, suggestions, combinable filters and sorting with URL-based state. Task 007 delivers product details, published variant navigation and seller offer selection. Task 008 awaits independent review and acceptance of Task 007. [Domain implementation roadmap](DOMAIN_DESIGN_ROADMAP.md#14-implementation-roadmap-after-design-approval)
 
 | Day | Main work | Exit gate |
 |---|---|---|

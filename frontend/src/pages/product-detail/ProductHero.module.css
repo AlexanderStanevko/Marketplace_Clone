@@ -1,0 +1,112 @@
+@layer components {
+  .backdrop {
+    position: absolute;
+    z-index: -1;
+    inset-block-start: calc(-1 * var(--space-20));
+    inset-inline: 0;
+    block-size: min(100%, 41rem);
+    overflow: hidden;
+    background: var(--color-background-card);
+    mask-image: linear-gradient(var(--color-background-card) 32%, transparent);
+    pointer-events: none;
+  }
+
+  .backdrop img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: center 38%;
+    opacity: 0.35;
+    filter: blur(var(--space-3));
+  }
+
+  .hero {
+    display: grid;
+    min-inline-size: 0;
+    grid-template:
+      'cover identity'
+      'facts facts' / clamp(5.5rem, 27vw, 8rem) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--layout-grid-gap-mobile);
+  }
+
+  .cover {
+    grid-area: cover;
+    inline-size: 100%;
+    aspect-ratio: 4 / 3;
+    align-self: start;
+    border-radius: var(--radius-md);
+    object-fit: cover;
+    background: var(--color-background-card);
+  }
+
+  .identity {
+    display: grid;
+    grid-area: identity;
+    gap: var(--space-5);
+    overflow-wrap: anywhere;
+  }
+
+  .identity h1 {
+    font-size: clamp(var(--font-size-24), 4vw, 2.75rem);
+    font-weight: var(--font-weight-extrabold);
+    line-height: var(--line-height-compact);
+  }
+
+  .type {
+    color: var(--color-action-primary);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .facts {
+    display: flex;
+    grid-area: facts;
+    flex-wrap: wrap;
+    align-self: start;
+    gap: var(--space-7);
+    margin: 0;
+  }
+
+  .facts div {
+    display: grid;
+    min-inline-size: 0;
+    gap: var(--space-3);
+    padding: var(--space-5) var(--space-10);
+    border: var(--border-width-default) solid var(--color-border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--color-background-card);
+    overflow-wrap: anywhere;
+  }
+
+  .facts dt {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-12);
+  }
+
+  .facts dd {
+    margin: 0;
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-bold);
+  }
+
+  @media (min-width: 40rem) {
+    .hero {
+      grid-template:
+        'cover identity'
+        'cover facts' / clamp(10rem, 22vw, 15rem) minmax(0, 1fr);
+      gap: var(--space-10) var(--space-20);
+    }
+
+    .identity {
+      align-self: end;
+    }
+  }
+
+  @media (width > 50rem) {
+    .backdrop {
+      inset-block-start: calc(-1 * var(--space-40));
+    }
+  }
+}

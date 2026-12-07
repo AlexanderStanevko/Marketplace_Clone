@@ -12,7 +12,8 @@ export const catalogParams = {
   pageSize: 'pageSize',
 } as const;
 
-export const availabilityModes = ['all', 'in-stock', 'sold-out'] as const;
+export const defaultCatalogAvailability = 'all';
+export const availabilityModes = [defaultCatalogAvailability, 'in-stock', 'sold-out'] as const;
 export const catalogSorts = [
   'relevance',
   'newest',

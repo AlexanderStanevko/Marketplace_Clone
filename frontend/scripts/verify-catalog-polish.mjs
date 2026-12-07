@@ -159,7 +159,7 @@ async function verifyPrice(page, width) {
       ? page.getByRole('dialog', { name: 'Filters' })
       : page.getByRole('complementary', { name: 'Filters' });
   if (width < 1024) {
-    await page.getByRole('button', { name: 'Open filters' }).click();
+    await page.getByRole('button', { name: /^Filters(?:, \d+ active)?$/ }).click();
   }
   const prices = panel.getByRole('group', { name: 'Price (EUR)' });
   await prices.waitFor();

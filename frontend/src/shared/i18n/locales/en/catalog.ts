@@ -1,8 +1,10 @@
 export const catalog = {
   title: 'Browse the catalog',
+  mobileTitle: 'Catalog',
   documentTitle: 'Catalog | {{brand}}',
   introduction: 'Explore games, gift cards, subscriptions, and software.',
   searchTitle: 'Search results for “{{query}}”',
+  mobileSearchTitle: 'Results for “{{query}}”',
   clearSearch: 'Browse all products',
   noResults: {
     title: 'No matching products',
@@ -27,7 +29,8 @@ export const catalog = {
   discount: '−{{percent}}',
   filter: {
     heading: 'Filters',
-    open: 'Open filters',
+    selected_one: 'Filters, {{count}} active',
+    selected_other: 'Filters, {{count}} active',
     close: 'Close filters',
     type: 'Product type',
     platform: 'Platform',
@@ -47,6 +50,12 @@ export const catalog = {
     showMore_other: '{{count}} more',
     showLess: 'Show less',
     clear: 'Clear all',
+    active: 'Active filters',
+    named: '{{group}}: {{name}}',
+    remove: 'Remove {{filter}}',
+    fromPrice: 'From {{price}}',
+    throughPrice: 'Up to {{price}}',
+    priceBetween: '{{minimum}}–{{maximum}}',
   },
   productType: {
     GAME: 'Games',
@@ -62,6 +71,7 @@ export const catalog = {
   },
   sort: {
     label: 'Sort by',
+    mobileLabel: 'Sort',
     relevance: 'Relevance',
     newest: 'Newest',
     'name-asc': 'Name: A to Z',

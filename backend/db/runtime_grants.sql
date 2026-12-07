@@ -32,6 +32,10 @@ GRANT SELECT ON catalog_items, products, platforms, regions, catalog_item_images
 GRANT SELECT ON catalog_product_summaries TO :"runtime_role";
 GRANT SELECT ON catalog_product_facts, catalog_visible_item_genres TO :"runtime_role";
 GRANT SELECT (id, code, name) ON genres TO :"runtime_role";
+GRANT SELECT (catalog_item_id, developer, publisher, release_date) ON game_details TO :"runtime_role";
+GRANT SELECT (product_id, edition) ON game_variants TO :"runtime_role";
+GRANT SELECT (product_id, face_value_minor, currency_code) ON gift_card_details TO :"runtime_role";
+GRANT SELECT (product_id, duration_value, duration_unit) ON subscription_details TO :"runtime_role";
 GRANT SELECT (id, code, section_type, title_key, items_limit, is_active, sort_order)
     ON homepage_sections TO :"runtime_role";
 GRANT SELECT (id, section_id, title, description, image_url, target_path, is_active, starts_at, ends_at, sort_order)

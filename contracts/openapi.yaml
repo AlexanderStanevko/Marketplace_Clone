@@ -92,6 +92,26 @@ paths:
               schema: {$ref: '#/components/schemas/Suggestions'}
         '400': {$ref: '#/components/responses/InvalidQuery'}
         '503': {$ref: '#/components/responses/Unavailable'}
+  /api/v1/products/{slug}:
+    get:
+      operationId: getProductDetails
+      summary: Get a visible product variant and its seller offers
+      description: No query parameters are accepted. The literal filters is reserved for the filter-options route.
+      parameters:
+        - in: path
+          name: slug
+          required: true
+          schema: {$ref: '#/components/schemas/ProductSlug'}
+      responses:
+        '200':
+          description: A read-time snapshot of product details, variants and offers
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ProductDetails'}
+        '400': {$ref: '#/components/responses/InvalidQuery'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '500': {$ref: '#/components/responses/InternalError'}
+        '503': {$ref: '#/components/responses/Unavailable'}
   /api/v1/homepage:
     get:
       operationId: getHomepage
@@ -115,6 +135,16 @@ components:
       description: Valid UTF-8. Maximum 100 Unicode code points after trimming and collapsing whitespace. Blank values yield no suggestions or ordinary catalog browsing.
       schema: {type: string}
   responses:
+    NotFound:
+      description: Product does not exist or is not visible
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ErrorResponse'}
+    InternalError:
+      description: Unexpected server failure
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ErrorResponse'}
     InvalidQuery:
       description: Invalid, duplicate or unrecognized query parameters
       content:
@@ -128,6 +158,106 @@ components:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
   schemas:
+    ProductSlug:
+      type: string
+      maxLength: 180
+      pattern: '^[a-z0-9]+(-[a-z0-9]+)*$'
+      not: {const: filters}
+    ProductDetails:
+      type: object
+      required: [product, description, characteristics, genres, artwork, variants, hasMoreVariants, offers, hasMoreOffers]
+      properties:
+        product: {$ref: '#/components/schemas/ProductSummary'}
+        description: {type: string, minLength: 1, maxLength: 10000}
+        characteristics:
+          allOf:
+            - $ref: '#/components/schemas/VariantCharacteristics'
+            - type: object
+              required: [game]
+              properties:
+                game:
+                  oneOf:
+                    - type: 'null'
+                    - type: object
+                      required: [developer, publisher, releaseDate]
+                      properties:
+                        developer: {type: string, minLength: 1, maxLength: 150}
+                        publisher: {type: string, minLength: 1, maxLength: 150}
+                        releaseDate: {type: [string, 'null'], format: date}
+        genres:
+          type: array
+          maxItems: 32
+          items: {$ref: '#/components/schemas/Reference'}
+        artwork:
+          type: array
+          maxItems: 8
+          items:
+            type: object
+            required: [id, path, alt, type]
+            properties:
+              id: {type: string, format: uuid}
+              path: {type: string, maxLength: 512}
+              alt: {type: [string, 'null']}
+              type: {enum: [BANNER, SCREENSHOT]}
+        variants:
+          type: array
+          maxItems: 32
+          items: {$ref: '#/components/schemas/DetailVariant'}
+        hasMoreVariants: {type: boolean}
+        offers:
+          type: array
+          maxItems: 32
+          items: {$ref: '#/components/schemas/DetailOffer'}
+        hasMoreOffers: {type: boolean}
+    VariantCharacteristics:
+      type: object
+      required: [edition, giftCard, subscription]
+      properties:
+        edition: {type: [string, 'null'], minLength: 1, maxLength: 100}
+        giftCard:
+          oneOf:
+            - type: 'null'
+            - type: object
+              required: [faceValueMinor, currency]
+              properties:
+                faceValueMinor: {type: integer, minimum: 1, maximum: 1000000000}
+                currency: {enum: [EUR, USD]}
+        subscription:
+          oneOf:
+            - type: 'null'
+            - type: object
+              required: [duration, unit]
+              properties:
+                duration: {type: integer, minimum: 1, maximum: 2147483647}
+                unit: {enum: [DAY, MONTH, YEAR]}
+    DetailVariant:
+      allOf:
+        - $ref: '#/components/schemas/VariantCharacteristics'
+        - type: object
+          required: [id, slug, name, platform, region]
+          properties:
+            id: {type: string, format: uuid}
+            slug: {$ref: '#/components/schemas/ProductSlug'}
+            name: {type: string, minLength: 1, maxLength: 255}
+            platform: {$ref: '#/components/schemas/Reference'}
+            region: {$ref: '#/components/schemas/Reference'}
+    DetailOffer:
+      type: object
+      required: [id, seller, price, availableQuantity, purchasable]
+      properties:
+        id: {type: string, format: uuid}
+        price: {$ref: '#/components/schemas/Money'}
+        availableQuantity: {type: integer, minimum: 0, maximum: 9007199254740991}
+        purchasable: {type: boolean}
+        seller:
+          type: object
+          required: [id, name, positiveFeedback, totalFeedback, positivePercent]
+          properties:
+            id: {type: string, format: uuid}
+            name: {type: string, minLength: 1, maxLength: 150}
+            positiveFeedback: {type: integer, minimum: 0, maximum: 2147483647}
+            totalFeedback: {type: integer, minimum: 0, maximum: 2147483647}
+            positivePercent: {type: [integer, 'null'], minimum: 0, maximum: 100}
     ProductType:
       type: string
       enum: [GAME, DLC, GIFT_CARD, SUBSCRIPTION, SOFTWARE]

@@ -23,7 +23,7 @@ The existing `--shadow-modal` declaration in `tokens/borders.css` retains its or
 | Focus / error / success | #63E3C2 / #EB002E / #23C299 | Observed palette, proposed roles; contrast-test in context |
 | Search backdrop | rgba(0,0,0,.55) | Observed color, overlay mapping to verify |
 
-Keep product cards and main panels square. Use `--radius-md` (5px) as the default for interactive controls, including buttons, icon buttons, inputs and search fields. Enabled links and click controls use a pointer cursor, and editable text fields keep their text cursor. Set the radius in the base shared component style so variants and interaction states inherit it. The audit observed small radii of 2, 3, 5 and 10px on ancillary elements. Use `150ms` as default motion, `100/200/250/300ms` where justified. `prefers-reduced-motion` must be respected. Tokens for shadows and focus are proposed unless linked to evidence.
+Use `--radius-md` (5px) for standalone cards, panels and interactive controls, including buttons, icon buttons, inputs and search fields. Apply it in the owning component's base style. Keep artwork aligned to the enclosing surface's corners without clipping keyboard focus outlines. Full-width backgrounds keep flush edges. Circular controls, icons and decorative shapes keep their intended geometry. Enabled links and click controls use a pointer cursor, and editable text fields keep their text cursor. The audit observed small radii of 2, 3, 5 and 10px on ancillary elements. Use `150ms` as default motion, `100/200/250/300ms` where justified. `prefers-reduced-motion` must be respected. Tokens for shadows and focus are proposed unless linked to evidence.
 
 ## Typography and spacing
 
@@ -52,11 +52,23 @@ Pixel Relay uses the 1240px outer shell, 20px inline gutters, and 1200px content
 
 The wordmark, lightning mark, small control icons and controller illustration are original CSS and localized text. The PNG favicon was rasterized from the same mark and palette. The introductory panel uses the existing card surface, and the buttons and focus treatment use the established semantic colors. The typography keeps the Arial fallback. The enlarged headline and orbit geometry are local styles for the introductory shell. [Task 004 screenshots](screenshots/task-004/README.md)
 
+The header navigation reserves the yellow bottom border for the exact route with `aria-current="page"`. Hover-capable devices use a text underline on inactive links, and keyboard focus uses the shared focus outline.
+
 ## UI primitives and states
 
 Build only as needed: Container, Button, IconButton, Input, Checkbox, Select, Badge, Tabs, Dialog/Drawer, Pagination, Skeleton, ErrorState, EmptyState. Use native HTML and accessible dialog behavior. ProductCard, OfferRow, SearchBox, FilterPanel, CartLine and OrderSummary are domain components, not generic primitives. Buttons support primary/secondary, hover, keyboard focus, disabled and loading; inputs support label, error, disabled, focus. Use actual `<button>`, `<label>`, `<input>`; keyboard escape and focus restore for overlays. Loading must preserve layout; errors must be recoverable. Prefer visible labels over placeholder-only controls.
 
-Product cards: dark surface, cover image, title, platform/region, price, optional discount, sold-out state. Use responsive horizontal mobile variant for store. Seller comparison: proposed rows with seller, rating, price, stock and select action; exact appearance not verified because `seller-offers` captured store and product captured top-up. Do not implement top-up-specific flow. Search panel target 550px desktop, results/suggestions with keyboard support, dimmed page; mobile full-width overlay. Checkout and order-success screens use shared visual language; actual payment/completion were not captured.
+Product cards use a dark surface, cover image, linked title, platform and region, price, optional discount and sold-out state. The product page adapts the 830px information and 350px purchase proportions within the 1200px content area. It stacks information, purchase and seller comparison on narrower screens. Seller rows show feedback, price and stock and use native radios. Their visual treatment is a project decision because the seller audit captured the store and the detail audit captured a top-up page. Search panel target is 550px desktop with keyboard support and responsive width. Checkout and order-success layouts remain planned.
+
+### Product details visual refinement
+
+The hero places the cover beside a larger title and compact platform, region and variant facts. A decorative layer uses the first supplied banner, falls back to the cover, and fades into the page surface. Failed decorative artwork gives way to the theme. The backdrop has no accessible name. The cover retains its own alt text and placeholder handling. The gradient, scale and compact fact layout are Pixel Relay design choices informed by the audit's top-up proportions.
+
+Variant choices name the differentiating edition, gift-card value or subscription term alongside its platform and region. Where no extra characteristic applies, platform and region identify the variant. The current variant has an explicit text marker. Siblings link to their published product URLs. Native seller radios make the whole row selectable with an outline on keyboard focus. Status text identifies selected, selectable and unavailable rows alongside their visual treatments.
+
+Purchase and seller comparison precede the description and technical information in document order. On narrow screens the purchase panel follows the variant choices. It leads with the selected offer price and shows a lower comparison price only when another offer costs less. A reference price must share the selected offer currency and exceed its price. The discount uses that selected price and rounds down. Descriptive copy remains plain text, with optional technical facts and artwork in separate sections. [Visual audit](VISUAL_AUDIT.md)
+
+The product-detail breadcrumb navigation is visible from 40rem (640px at the default font size), matching the existing product hero breakpoint.
 
 ### Catalog and homepage implementation
 
@@ -71,6 +83,8 @@ The header combobox aligns both popup edges to the input and uses the existing 5
 An empty catalog centers a heading and supporting text inside the results column. An empty later page offers a link to the first page with the current criteria. Pagination appears on populated pages when a direction is available. The compact chevrons and yellow current-page indicator sit at the bottom of the flexible results column. [Polished catalog captures](screenshots/task-006-polish/README.md)
 
 The hero uses the database's copy and original Neon Harbor artwork. The renderer links only to available catalog destinations. Omitted successful empty collections and visible failed-provider messages keep the page honest. The banner art and local placeholder are served by Vite. [Task 005 browser screenshots](screenshots/task-005/README.md)
+
+Below the 64rem sidebar breakpoint, Catalog uses a shorter heading and places equal-width Filters and Sort controls on one row. Sort retains the platform's native selection interaction. A yellow filter count shows selected values, with one count for an active price range and one for non-default availability. The active area wraps removable chips below the toolbar and shows a yellow Clear all action only when needed. Reference labels come from the filter-options response. A missing reference still has a removable chip with its localized group name. The desktop sidebar retains its existing clear action.
 
 ## Asset and validation policy
 

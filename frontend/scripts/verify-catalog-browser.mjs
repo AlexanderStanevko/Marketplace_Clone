@@ -28,9 +28,16 @@ async function settledProducts(page) {
   await page.locator('article').first().waitFor();
 }
 
-async function catalogRead(page, action) {
+async function catalogRead(page, action, parameters = {}) {
   const [response] = await Promise.all([
-    page.waitForResponse((candidate) => isRequest(candidate.url(), products) && candidate.ok()),
+    page.waitForResponse((candidate) => {
+      const { pathname, searchParams } = new URL(candidate.url());
+      return (
+        pathname === products &&
+        candidate.ok() &&
+        Object.entries(parameters).every(([key, value]) => searchParams.get(key) === value)
+      );
+    }),
     action(),
   ]);
   const data = await response.json();
@@ -47,6 +54,7 @@ async function catalogRead(page, action) {
 async function verifyCatalog(page) {
   const path = '/products?q=Neon+Harbr&platform=steam&platform=console&genre=adventure&pageSize=3';
   const first = await catalogRead(page, () => page.goto(origin + path));
+  assert.equal(await page.getByRole('region', { name: 'Active filters' }).count(), 0);
   assert.equal(first.page, 1);
   assert.equal(first.items.length, 3);
   assert.ok(first.hasNext);
@@ -85,19 +93,27 @@ async function verifyCatalog(page) {
   const sidebar = page.getByRole('complementary', { name: 'Filters' });
   assert.equal(await sidebar.getByRole('checkbox', { name: 'Steam' }).isChecked(), true);
   assert.equal(await sidebar.getByRole('checkbox', { name: 'Console' }).isChecked(), true);
-  await catalogRead(page, () => sidebar.getByRole('checkbox', { name: 'Global' }).click());
-  await catalogRead(page, async () => {
-    await sidebar.getByLabel('Minimum price').fill('15');
-    await sidebar.getByLabel('Minimum price').press('Enter');
+  await catalogRead(page, () => sidebar.getByRole('checkbox', { name: 'Global' }).click(), {
+    region: 'global',
   });
+  await catalogRead(
+    page,
+    async () => {
+      await sidebar.getByLabel('Minimum price').fill('15');
+      await sidebar.getByLabel('Minimum price').press('Enter');
+    },
+    { minPrice: '1500' },
+  );
   await sidebar.getByLabel('Maximum price').fill('12');
   const urlBeforeInvalid = page.url();
   await sidebar.getByLabel('Maximum price').press('Enter');
   await sidebar.getByText('Maximum price must be at least the minimum price.').waitFor();
   assert.equal(page.url(), urlBeforeInvalid);
   await sidebar.getByLabel('Maximum price').fill('25');
-  const selected = await catalogRead(page, () =>
-    sidebar.getByLabel('Maximum price').press('Enter'),
+  const selected = await catalogRead(
+    page,
+    () => sidebar.getByLabel('Maximum price').press('Enter'),
+    { maxPrice: '2500' },
   );
   assert.ok(
     selected.items.every(
@@ -159,6 +175,12 @@ async function verifySuggestions(page) {
   await Promise.all([page.waitForRequest(canvas), input.fill(delayedQuery)]);
   await page.getByText('Looking for products…').waitFor();
   const canceled = page.waitForEvent('requestfailed', canvas);
+  const typo = page.waitForResponse(
+    (response) =>
+      isRequest(response.url(), suggestions) &&
+      new URL(response.url()).searchParams.get('q') === 'Neon Harbr' &&
+      response.ok(),
+  );
   await input.fill('Neon Harbr');
   try {
     const failed = await canceled;
@@ -170,13 +192,10 @@ async function verifySuggestions(page) {
   assert.match(await options.first().textContent(), /Neon Harbor/);
   await input.press('ArrowDown');
   assert.ok(await input.getAttribute('aria-activedescendant'));
-  const active = await page.getByRole('option', { selected: true }).locator('strong').textContent();
+  const { items: matches } = await (await typo).json();
   await input.press('Enter');
-  await page.waitForURL(
-    (url) => url.pathname === '/products' && url.searchParams.get('q') === active,
-  );
+  await page.waitForURL((url) => url.pathname === '/products/' + matches[0].slug);
   await page.waitForFunction(() => document.activeElement?.tagName === 'MAIN');
-  await settledProducts(page);
   const noMatch = page.waitForResponse(
     (response) =>
       isRequest(response.url(), suggestions) &&
@@ -221,7 +240,7 @@ async function verifyResponsive(page, width) {
     true,
   );
   if (width < 1024) {
-    const opener = page.getByRole('button', { name: 'Open filters' });
+    const opener = page.getByRole('button', { name: /^Filters(?:, \d+ active)?$/ });
     await opener.click();
     const dialog = page.getByRole('dialog', { name: 'Filters' });
     await dialog.getByRole('checkbox', { name: 'Steam' }).waitFor();
@@ -250,6 +269,7 @@ async function verifyResponsive(page, width) {
     assert.equal(requests.filter((path) => path === products).length, 1);
     await page.keyboard.press('Escape');
     await dialog.waitFor({ state: 'hidden' });
+    assert.equal(await opener.evaluate((element) => element === document.activeElement), true);
   } else {
     await page
       .getByRole('complementary', { name: 'Filters' })
@@ -264,8 +284,21 @@ async function verifyResponsive(page, width) {
     );
     await page.screenshot({ path: resolve(output, `${width}-catalog.png`) });
   }
-  await input.fill('Neon Harbr');
-  await options.first().waitFor();
+  await input.click();
+  const [expected] = await Promise.all([
+    width === 768
+      ? page.waitForResponse((response) => isRequest(response.url(), suggestions) && response.ok())
+      : undefined,
+    input.fill('Neon Harbr'),
+  ]);
+  try {
+    await options.first().waitFor({ timeout: 8000 });
+  } catch (error) {
+    throw new Error(
+      `Suggestions did not appear at ${width}px, value ${await input.inputValue()}, expanded ${await input.getAttribute('aria-expanded')}`,
+      { cause: error },
+    );
+  }
   assert.equal(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1,
@@ -275,12 +308,10 @@ async function verifyResponsive(page, width) {
   if (width === 1440 || width === 390) {
     await page.screenshot({ path: resolve(output, `${width}-suggestions.png`) });
   }
-  if (width === 768) {
-    const selectedTitle = await options.first().locator('strong').textContent();
+  if (expected) {
+    const { items: matches } = await expected.json();
     await options.first().click();
-    await page.waitForURL(
-      (url) => url.searchParams.get('q') === selectedTitle && !url.searchParams.has('platform'),
-    );
+    await page.waitForURL((url) => url.pathname === '/products/' + matches[0].slug);
   }
 }
 
@@ -303,7 +334,11 @@ async function visit(width, exercise) {
 try {
   await visit(1440, verifyCatalog);
   await visit(1440, verifySuggestions);
-  await Promise.all(widths.map((width) => visit(width, (page) => verifyResponsive(page, width))));
+  // Keep the focus-sensitive combobox checks in one active Chromium tab at a time.
+  await widths.reduce(
+    (previous, width) => previous.then(() => visit(width, (page) => verifyResponsive(page, width))),
+    Promise.resolve(),
+  );
   assert.deepEqual(errors, []);
   console.log(`Catalog and suggestions browser checks passed at ${widths.join(', ')}px.`);
 } finally {
