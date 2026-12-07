@@ -1,0 +1,33 @@
+@layer components {
+  .footer {
+    border-block-start: var(--border-width-default) solid var(--color-border-subtle);
+    background: var(--color-background-card);
+  }
+
+  .inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-10) var(--space-20);
+    padding-block: var(--space-20);
+  }
+
+  .brand {
+    font-size: var(--font-size-19);
+    font-weight: var(--font-weight-extrabold);
+  }
+
+  .notice {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-14);
+  }
+
+  .link {
+    display: inline-flex;
+    min-block-size: var(--size-control-touch);
+    align-items: center;
+    text-decoration-color: var(--color-action-primary);
+    text-underline-offset: var(--space-5);
+  }
+}

@@ -258,3 +258,51 @@ R14 remains deferred until the first seller logo or platform icon is rendered. R
 Codex implemented and verified the remediation and exported the available user and assistant messages verbatim from the native session archive. The transcript excludes private tool and system metadata. No secret redactions were required. No Git commit was created. [Task 003.2 native transcript](ai-logs/003_3_engineering-standards-tooling.md)
 
 Branch `DEV` has 24 modified tracked files and 77 untracked files, including earlier foundation work. No changes are staged.
+
+## Task 004 — Frontend UI Foundation (2026-12-07)
+
+### Scope and implementation
+
+Pixel Relay has an independent marketplace shell with a responsive header, main landmark and compact educational-demo footer. The home route introduces the shell and shows catalog availability. Its wildcard route shares the same layout, sets a localized page title and offers a keyboard-accessible return link. The primary navigation and footer link point to the available marketplace route. Search, account and cart are native disabled controls with an accessible availability description. The shell performs no marketplace API operations.
+
+### Architecture and design decisions
+
+- `main.tsx` loads the existing cascade layers before component CSS, then mounts the application in StrictMode. `App` composes the existing TanStack Query client, i18next instance and BrowserRouter. `AppRoutes` owns the paths. `MarketplaceLayout` composes the two widgets with a router outlet and a skip link. It focuses main after a pathname change to support keyboard navigation.
+- `pages/marketplace` and `pages/not-found` own route content and localized document titles. Header and footer widgets receive the home path as an explicit prop. `shared/ui` provides Container, Button, IconButton and Input through its public API. The controls retain native semantics, labelled inputs, linked validation messages, visible focus, disabled state and busy state. Named props live in co-located type files.
+- The observed proportions supplied the 1240px outer shell, 1200px inner area, 147px desktop header region and 55px search field. The narrower layouts, the introductory panel, the original Pixel Relay branding and CSS controller artwork are project decisions. The favicon was rasterized from the same original mark. All artwork uses the existing palette and the font continues to fall back to Arial.
+- Native controls and links make a widget framework unnecessary. The unavailable feature controls use real disabled states, avoiding dummy routes or simulated search/account/cart state. Auth and checkout will compose compact headers and search access when their first applicable routes exist.
+- No project dependencies were added. Vitest and the existing architecture checker cover persistent tests. The browser acceptance probe reused the workstation's isolated Playwright 1.65.2 installation. Its test fixture and zoom extension ran only in a temporary copy and browser profile.
+
+### Changed files and evidence
+
+- `frontend/src/app/`, `frontend/src/main.tsx` and `frontend/index.html` contain the route composition, provider wiring, stylesheet entry point and favicon reference.
+- `frontend/src/{pages,widgets,shared/ui}/`, the typed English locale resources, and `frontend/public/favicon.png` implement the shell, primitives and artwork. Vitest files cover control semantics and both route outcomes. CSS lives in co-located modules in the established components layer. The design system tokens, API contract, package manifests, backend and database files retain their accepted baseline.
+- Updated the project and frontend README, architecture, design system, testing, roadmap, project tree and AI index. Added four original browser captures. [Task 004 screenshots](screenshots/task-004/README.md)
+
+### Executed verification
+
+| Command or probe | Actual result |
+|---|---|
+| `npm run format`, `npm run format:check`, `npm run lint`, `npm run typecheck` | All exited 0 on Node 24.23.0 and npm 11.21.3. |
+| `npm run check:architecture` | Two syntax fixtures passed and 70 source files met FSD, component ownership, token and line-limit checks. No new line-limit exceptions. |
+| `npm run test` | Three Vitest files and nine tests passed. Six tests cover the added primitive and routing behavior. |
+| `npm run build` | Exited 0. Vite built 265 modules. Output was approximately 404.20 kB JavaScript and 16.45 kB CSS before gzip. |
+| `npm ci --strict-peer-deps --no-audit --no-fund` and `node node_modules/vite/bin/vite.js --port <ephemeral-port> --strictPort` | A fresh temporary frontend copy installed and started independently. Chromium 159.0.8154.6 verified the four captures, plus widths 320, 351, 352, 353, 600, 735, 736, 737, 800, 863, 864, 865, 1024, 1239, 1240 and 1241px. No horizontal page overflow. The desktop measurements matched the design target. Mobile control bounds were at least 44px in both dimensions. |
+| Chromium keyboard, primitive, contrast and network probes | Verified landmarks, heading hierarchy, accessible names, disabled state, tab order, skip-link focus, the wildcard route and return navigation. Checked input error associations, default button behavior, busy/disabled states and reduced-motion behavior in a temporary fixture. Sampled shell text contrast ranged from 9.62:1 to 17.37:1. Native tab zoom at 200% reflowed the 1440px viewport to 720 CSS px without horizontal overflow. Observed zero API, fetch, XHR or off-origin requests and zero browser warnings, console errors or page errors. |
+| `go test ./...`, `go build ./...`, `git diff --check` | All exited 0. A path-scoped Git diff confirmed the approved CSS foundation, architecture checker, dependency manifests, backend, Compose and contracts were preserved. |
+
+The browser setup initially resolved the Windows temporary directory through a short-path alias and Vite returned 404 for its client module. Using the canonical path fixed the probe. Visual review also found clipped tablet artwork and Chromium exposed a missing favicon. The final captures fit the artwork within the panel and include the original favicon asset.
+
+### Limitations and AI-assisted implementation
+
+Browser evidence is from Chromium. Manual screen-reader testing and additional browser engines are still pending. The current shell has one active marketplace destination. Catalog and homepage data, search, authentication and checkout route layouts follow their planned milestones after UI foundation review.
+
+Codex implemented the shell and ran the recorded checks. The native session export contains the available user and assistant messages in chronological order. System messages and private execution metadata are outside that export. No security redactions were required. [Task 004 transcript](ai-logs/004_1_frontend-ui-foundation.md)
+
+## Task 004 follow-up — Minor UI Polish (2026-12-07)
+
+The base rules in `Button.module.css` and `Input.module.css` now use the existing `--radius-md` token. IconButton composes Button, and the header search uses Input, so both inherit rounding through the same shared rules. The design system documents rounded interactive controls and labels square primary buttons as an observation from the reference. The existing dimensions, focus behavior, colors and responsive layout were preserved. No dependencies were introduced.
+
+`npm run format:check`, `npm run lint`, `npm run typecheck`, `npm run check:architecture`, `npm run test`, and `npm run build` exited 0. Vitest passed nine tests. The isolated Chromium probe confirmed the token on all four corners for primary, secondary, hover, focus, disabled, busy and invalid controls. Search and icon controls inherited it across the four reference viewport widths. The browser probe also verified the existing viewport dimensions and keyboard behavior.
+
+Codex implemented the two shared declarations and verified the polish. The available exchange was exported from the native archive without secret redactions. [Minor UI polish transcript](ai-logs/004_2_minor-ui-polish.md)

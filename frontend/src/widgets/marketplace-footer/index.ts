@@ -1,0 +1,1 @@
+export { MarketplaceFooter } from './MarketplaceFooter';

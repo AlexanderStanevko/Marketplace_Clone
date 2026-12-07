@@ -1,0 +1,121 @@
+@layer components {
+  .art {
+    position: relative;
+    display: grid;
+    inline-size: 100%;
+    min-block-size: 100%;
+    aspect-ratio: 5 / 4;
+    place-items: center;
+    background: radial-gradient(
+      ellipse at center,
+      var(--color-background-filters),
+      transparent 68%
+    );
+  }
+
+  .orbit {
+    position: absolute;
+    inline-size: 92%;
+    aspect-ratio: 1.82;
+    rotate: -26deg;
+    border: var(--border-width-default) solid var(--color-border-default);
+    border-radius: 50%;
+    opacity: 0.48;
+  }
+
+  .orbit::before,
+  .orbit::after {
+    position: absolute;
+    border-radius: inherit;
+    content: '';
+  }
+
+  .orbit::before {
+    inset: 12% 6%;
+    border: var(--border-width-default) solid var(--color-border-default);
+  }
+
+  .orbit::after {
+    inset-block-start: 14%;
+    inset-inline-end: 13%;
+    inline-size: var(--space-10);
+    aspect-ratio: 1;
+    background: var(--color-action-primary);
+  }
+
+  .controller {
+    position: relative;
+    display: flex;
+    inline-size: min(60%, 19rem);
+    aspect-ratio: 2.03;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: 8%;
+    rotate: -16deg;
+    border: var(--border-width-default) solid var(--color-action-primary-hover);
+    border-radius: 28% 28% 41% 41% / 39% 39% 61% 61%;
+    background: linear-gradient(
+      160deg,
+      var(--color-action-primary) 52%,
+      var(--color-action-primary-hover)
+    );
+    box-shadow:
+      var(--space-5) var(--space-10) var(--color-background-panel),
+      var(--space-10) var(--space-20) var(--color-background-input);
+    color: var(--color-background-card);
+  }
+
+  .direction {
+    position: relative;
+    inline-size: 30%;
+    aspect-ratio: 1;
+    background: currentColor;
+    clip-path: polygon(
+      36% 0,
+      64% 0,
+      64% 36%,
+      100% 36%,
+      100% 64%,
+      64% 64%,
+      64% 100%,
+      36% 100%,
+      36% 64%,
+      0 64%,
+      0 36%,
+      36% 36%
+    );
+  }
+
+  .buttons {
+    display: flex;
+    inline-size: 30%;
+    align-items: center;
+    gap: 16%;
+    rotate: -30deg;
+  }
+
+  .buttons::before,
+  .buttons::after {
+    inline-size: 42%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: currentColor;
+    content: '';
+  }
+
+  @media (max-width: 46rem) {
+    .art {
+      min-block-size: 0;
+      aspect-ratio: 2 / 1;
+    }
+
+    .orbit {
+      inline-size: min(75%, 24rem);
+    }
+
+    .controller {
+      inline-size: min(46%, 14rem);
+      padding-inline: 6%;
+    }
+  }
+}

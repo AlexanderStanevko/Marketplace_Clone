@@ -1,7 +1,8 @@
 export const common = {
-  marketplaceTitle: 'Marketplace',
   notFound: {
     title: 'Page not found',
-    back: 'Go to the homepage',
+    documentTitle: 'Page not found | {{brand}}',
+    description: 'This address doesn’t match a page in the marketplace.',
+    back: 'Go to the marketplace',
   },
 } as const;

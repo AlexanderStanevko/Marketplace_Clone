@@ -2,7 +2,7 @@
 
 Day numbers are relative to assignment receipt; confirm the actual submission deadline. The audit/planning work is already in progress. Start with a running vertical slice, not a week of infrastructure work. Limit optional refactors and reserve Day 7 for delivery.
 
-Tasks 001 and 002 established the project and domain design. Task 003 covers the SQL schema and typed access, and Task 003.1 verifies the refactored foundation and Task 003.2 consolidates engineering checks and database workflows. For subsequent milestones, use the [domain implementation roadmap](DOMAIN_DESIGN_ROADMAP.md#14-implementation-roadmap-after-design-approval). Public marketplace endpoints and UI slices follow in later tasks.
+Tasks 001 and 002 established the project and domain design. Tasks 003, 003.1 and 003.2 established and verified the data foundation and tooling. Task 004 delivers the responsive marketplace shell and shared UI primitives for review. Task 005 covers the first backend-driven catalog and homepage slice after UI foundation acceptance. [Domain implementation roadmap](DOMAIN_DESIGN_ROADMAP.md#14-implementation-roadmap-after-design-approval)
 
 | Day | Main work | Exit gate |
 |---|---|---|

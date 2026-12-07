@@ -1,0 +1,18 @@
+export const shell = {
+  brand: 'Pixel Relay',
+  brandHome: '{{brand}} home',
+  marketplace: 'Marketplace',
+  marketplaceDocumentTitle: 'Marketplace | {{brand}}',
+  skipLink: 'Skip to main content',
+  navigationLabel: 'Primary navigation',
+  footerNavigationLabel: 'Footer navigation',
+  searchLabel: 'Search',
+  searchPlaceholder: 'Games, gift cards, and more',
+  account: 'Account',
+  cart: 'Cart',
+  controlsUnavailable: 'Search, account, and cart are unavailable.',
+  heading: 'A marketplace for digital games.',
+  description: 'Games, add-ons, gift cards, subscriptions, and software.',
+  catalogUnavailable: 'Catalog browsing is currently unavailable.',
+  demoNotice: 'Unofficial educational demonstration',
+} as const;

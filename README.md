@@ -1,6 +1,6 @@
 # Eneba-style marketplace
 
-**Status:** Database and data access foundation. The React shell and Go HTTP server run independently of one another. PostgreSQL migrations, seed data and typed internal queries support later marketplace features.
+**Status:** Frontend UI foundation. The Pixel Relay marketplace shell runs independently of the Go HTTP server. PostgreSQL migrations, seed data and typed internal queries support later marketplace features.
 
 ## Local startup
 

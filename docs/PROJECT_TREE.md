@@ -120,6 +120,7 @@ Marketplace_Eneba/
 │   │   ├── 003_1_database-data-access-foundation.md
 │   │   ├── 003_2_foundation-refactoring.md
 │   │   ├── 003_3_engineering-standards-tooling.md
+│   │   ├── 004_1_frontend-ui-foundation.md
 │   │   └── README.md
 │   ├── API.md
 │   ├── ARCHITECTURE.md
@@ -132,6 +133,13 @@ Marketplace_Eneba/
 │   ├── PROJECT_TREE.md
 │   ├── REQUIREMENTS.md
 │   ├── ROADMAP.md
+│   ├── screenshots/
+│   │   └── task-004/
+│   │       ├── marketplace-1440.png
+│   │       ├── marketplace-1920.png
+│   │       ├── marketplace-390.png
+│   │       ├── marketplace-768.png
+│   │       └── README.md
 │   ├── TASK_003_2_ENGINEERING_STANDARDS_TOOLING_PLAN.md
 │   ├── TASK_003_CODE_REVIEW.md
 │   ├── TASK_003_REFACTORING_PLAN.md
@@ -146,6 +154,7 @@ Marketplace_Eneba/
 │   ├── package-lock.json
 │   ├── package.json
 │   ├── public/
+│   │   ├── favicon.png
 │   │   └── images/
 │   │       └── demo-placeholder.png
 │   ├── README.md
@@ -157,49 +166,97 @@ Marketplace_Eneba/
 │   │   ├── app/
 │   │   │   ├── App.tsx
 │   │   │   ├── index.ts
+│   │   │   ├── layout/
+│   │   │   │   ├── MarketplaceLayout.module.css
+│   │   │   │   └── MarketplaceLayout.tsx
 │   │   │   ├── query/
 │   │   │   │   └── query-client.ts
 │   │   │   └── router/
-│   │   │       ├── NotFoundPage.tsx
+│   │   │       ├── AppRoutes.test.tsx
+│   │   │       ├── AppRoutes.tsx
 │   │   │       └── routes.ts
 │   │   ├── main.tsx
-│   │   └── shared/
-│   │       ├── api/
-│   │       │   ├── api-error.test.ts
-│   │       │   ├── api-error.ts
-│   │       │   ├── api-error.types.ts
-│   │       │   ├── error-codes.ts
-│   │       │   ├── http-client.ts
-│   │       │   └── index.ts
-│   │       ├── config/
-│   │       │   ├── http-config.ts
-│   │       │   └── index.ts
-│   │       ├── i18n/
-│   │       │   ├── api-error-key.ts
-│   │       │   ├── i18n.config.ts
-│   │       │   ├── i18n.ts
-│   │       │   ├── i18next.d.ts
+│   │   ├── pages/
+│   │   │   ├── marketplace/
+│   │   │   │   ├── ControllerArt.module.css
+│   │   │   │   ├── ControllerArt.tsx
+│   │   │   │   ├── index.ts
+│   │   │   │   ├── MarketplacePage.module.css
+│   │   │   │   └── MarketplacePage.tsx
+│   │   │   └── not-found/
+│   │   │       ├── index.ts
+│   │   │       ├── NotFoundPage.module.css
+│   │   │       ├── NotFoundPage.tsx
+│   │   │       └── NotFoundPage.types.ts
+│   │   ├── shared/
+│   │   │   ├── api/
+│   │   │   │   ├── api-error.test.ts
+│   │   │   │   ├── api-error.ts
+│   │   │   │   ├── api-error.types.ts
+│   │   │   │   ├── error-codes.ts
+│   │   │   │   ├── http-client.ts
+│   │   │   │   └── index.ts
+│   │   │   ├── config/
+│   │   │   │   ├── http-config.ts
+│   │   │   │   └── index.ts
+│   │   │   ├── i18n/
+│   │   │   │   ├── api-error-key.ts
+│   │   │   │   ├── i18n.config.ts
+│   │   │   │   ├── i18n.ts
+│   │   │   │   ├── i18next.d.ts
+│   │   │   │   ├── index.ts
+│   │   │   │   └── locales/
+│   │   │   │       └── en/
+│   │   │   │           ├── common.ts
+│   │   │   │           ├── errors.ts
+│   │   │   │           ├── index.ts
+│   │   │   │           └── shell.ts
+│   │   │   ├── styles/
+│   │   │   │   ├── base.css
+│   │   │   │   ├── fonts.css
+│   │   │   │   ├── index.css
+│   │   │   │   ├── reset.css
+│   │   │   │   ├── themes/
+│   │   │   │   │   └── eneba.css
+│   │   │   │   └── tokens/
+│   │   │   │       ├── borders.css
+│   │   │   │       ├── layout.css
+│   │   │   │       ├── motion.css
+│   │   │   │       ├── palette.css
+│   │   │   │       ├── sizing.css
+│   │   │   │       ├── spacing.css
+│   │   │   │       └── typography.css
+│   │   │   └── ui/
+│   │   │       ├── button/
+│   │   │       │   ├── Button.module.css
+│   │   │       │   ├── Button.tsx
+│   │   │       │   └── Button.types.ts
+│   │   │       ├── container/
+│   │   │       │   ├── Container.module.css
+│   │   │       │   ├── Container.tsx
+│   │   │       │   └── Container.types.ts
+│   │   │       ├── icon-button/
+│   │   │       │   ├── IconButton.module.css
+│   │   │       │   ├── IconButton.tsx
+│   │   │       │   └── IconButton.types.ts
+│   │   │       ├── index.ts
+│   │   │       ├── input/
+│   │   │       │   ├── Input.module.css
+│   │   │       │   ├── Input.tsx
+│   │   │       │   └── Input.types.ts
+│   │   │       └── ui.test.tsx
+│   │   └── widgets/
+│   │       ├── marketplace-footer/
 │   │       │   ├── index.ts
-│   │       │   └── locales/
-│   │       │       └── en/
-│   │       │           ├── common.ts
-│   │       │           ├── errors.ts
-│   │       │           └── index.ts
-│   │       └── styles/
-│   │           ├── base.css
-│   │           ├── fonts.css
-│   │           ├── index.css
-│   │           ├── reset.css
-│   │           ├── themes/
-│   │           │   └── eneba.css
-│   │           └── tokens/
-│   │               ├── borders.css
-│   │               ├── layout.css
-│   │               ├── motion.css
-│   │               ├── palette.css
-│   │               ├── sizing.css
-│   │               ├── spacing.css
-│   │               └── typography.css
+│   │       │   ├── MarketplaceFooter.module.css
+│   │       │   ├── MarketplaceFooter.tsx
+│   │       │   └── MarketplaceFooter.types.ts
+│   │       └── marketplace-header/
+│   │           ├── HeaderIcons.module.css
+│   │           ├── index.ts
+│   │           ├── MarketplaceHeader.module.css
+│   │           ├── MarketplaceHeader.tsx
+│   │           └── MarketplaceHeader.types.ts
 │   ├── tsconfig.json
 │   └── vite.config.ts
 └── README.md

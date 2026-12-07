@@ -23,7 +23,7 @@ The existing `--shadow-modal` declaration in `tokens/borders.css` retains its or
 | Focus / error / success | #63E3C2 / #EB002E / #23C299 | Observed palette, proposed roles; contrast-test in context |
 | Search backdrop | rgba(0,0,0,.55) | Observed color, overlay mapping to verify |
 
-Prefer no rounded corners for product cards, main panels and buttons; small radii 2/3/5/10px observed for ancillary elements. Use `150ms` as default motion, `100/200/250/300ms` where justified. `prefers-reduced-motion` must be respected. Tokens for shadows and focus are proposed unless linked to evidence.
+Keep product cards and main panels square. Use `--radius-md` (5px) as the default for interactive controls, including buttons, icon buttons, inputs and search fields. Set the radius in the base shared component style so variants and interaction states inherit it. The audit observed small radii of 2, 3, 5 and 10px on ancillary elements. Use `150ms` as default motion, `100/200/250/300ms` where justified. `prefers-reduced-motion` must be respected. Tokens for shadows and focus are proposed unless linked to evidence.
 
 ## Typography and spacing
 
@@ -42,9 +42,15 @@ Spacing values observed include 3, 5, 7, 8, 10, 15, 20, 30 and 40px. Keep a prac
 | Product (top-up reference only) | 830px information + 350px purchase panel + 20px gap; title 26px/700; tabs 50px |
 | Cart | 635px items + 355px summary + 20px gap; 20px panel padding; 18px/800 headings |
 | Auth | 380px form, padding 30px 40px, 300px inner width; 56px input; 88px/800 desktop welcome heading |
-| Primary button | 35px marketplace, 36px auth, 10px inline padding, 15px/800, square |
+| Primary button | 35px marketplace, 36px auth, 10px inline padding, 15px/800, square in the reference |
 
 Use three layouts: MarketplaceLayout, AuthLayout, CheckoutLayout. Preserve compact search access in auth/checkout to satisfy global search requirement. Responsive targets (proposed, not recovered original breakpoints): <600px store list with horizontal cards and filter drawer; 600–1023px adaptive grid with drawer; >=1024px sidebar when sufficient width; >=1200px desktop four store columns and five homepage cards. Mobile homepage may use horizontal overflow within intentional carousels, never whole-page overflow. Mobile cart stacks summary and item panels; auth form fits viewport with reduced welcome text. Provide 44px touch targets on mobile even where reference controls are smaller. Verify at 390, 768, 1440, 1920 and intermediate widths. Use container queries if beneficial, not mandatory.
+
+### Task 004 implementation choices
+
+Pixel Relay uses the 1240px outer shell, 20px inline gutters, and 1200px content area. The desktop header content region follows the measured 147px target and the disabled desktop search field uses the measured 55px height and 19px type. Its visible label and availability text are project decisions. Below 54rem the search field moves onto its own row and uses a 44px height. The compact account and cart labels remain available to assistive technology when the visible labels collapse at 32rem. The header uses a single-column fallback at 22rem, and the introductory artwork stacks below its copy at 46rem. These thresholds were chosen for this implementation.
+
+The wordmark, lightning mark, small control icons and controller illustration are original CSS and localized text. The PNG favicon was rasterized from the same mark and palette. The introductory panel uses the existing card surface, and the buttons and focus treatment use the established semantic colors. The typography keeps the Arial fallback. The enlarged headline and orbit geometry are local styles for the introductory shell. [Task 004 screenshots](screenshots/task-004/README.md)
 
 ## UI primitives and states
 

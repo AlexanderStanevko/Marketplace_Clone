@@ -24,13 +24,10 @@ Prefer same-origin deployment: build SPA into static assets served by Go (or a s
 ```text
 frontend/                 # independent Vite project, package.json + lockfile
   src/
-    app/                  # providers, routing, layouts, global CSS
-    pages/                # route composition
-    widgets/              # header, product grid, seller offers, order summary
-    features/             # user actions and workflows
-    entities/             # domain models and reusable domain UI
-    shared/               # UI, styles, API transport, config, lib, shared types
-  tests/                  # cross-slice / end-to-end tests
+    app/                  # providers, routes and MarketplaceLayout
+    pages/                # marketplace and not-found routes
+    widgets/              # marketplace header and footer
+    shared/               # UI, styles, API transport, configuration and localization
 backend/                  # independent Go module, go.mod + go.sum
   cmd/server/             # composition root and process lifecycle
   cmd/archcheck/          # local Go dependency and line checks
@@ -58,6 +55,12 @@ Each app can install dependencies, run checks, start and build independently. No
 ## Frontend boundaries
 
 FSD direction: app → pages → widgets → features → entities → shared; imports may skip lower layers, but never point upward. Slices expose explicit public APIs (`index.ts`); no external deep imports or same-layer slice imports by default. App and Shared organize technical segments rather than business slices. Keep types, constants, mappers, hooks and helpers in the owning slice; only genuinely cross-domain contracts belong in Shared. `@/` resolves to `frontend/src`; use relative imports within the same slice/module and public alias imports across boundaries. All component props and other named types are declared in dedicated type/model files, never in component implementations. Allow a documented entity cross-reference when unavoidable rather than introducing a cycle. Keep one-use UI local until a real reuse or independent responsibility emerges.
+
+### Marketplace shell
+
+`main.tsx` imports the design system once and mounts the app in StrictMode. App composes the existing QueryClient, i18next instance and BrowserRouter. `AppRoutes` owns the paths. `MarketplaceLayout` wraps home and the wildcard fallback in a single header, focusable main landmark and footer. It provides a native skip link and focuses the main landmark when the pathname changes. Header and footer widgets receive the home destination from the layout. Page and widget imports use public slice entries.
+
+`shared/ui` provides Container, Button, IconButton and Input. The home page describes the educational shell while catalog data is pending. Search, account and cart display native disabled states with a shared explanation. Future AuthLayout and CheckoutLayout can reuse these primitives and compact search access when their first routes are implemented.
 
 ## Frontend cross-cutting infrastructure
 

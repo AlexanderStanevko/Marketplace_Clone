@@ -1,0 +1,66 @@
+@layer components {
+  .magnifier,
+  .person,
+  .cart {
+    position: relative;
+    display: block;
+    color: inherit;
+  }
+
+  .magnifier {
+    inline-size: var(--font-size-15);
+    block-size: var(--font-size-15);
+    border: var(--focus-width) solid currentColor;
+    border-radius: 50%;
+  }
+
+  .magnifier::after {
+    position: absolute;
+    inset-block-end: -0.25rem;
+    inset-inline-end: -0.28rem;
+    inline-size: var(--space-7);
+    block-size: var(--focus-width);
+    rotate: 45deg;
+    background: currentColor;
+    content: '';
+  }
+
+  .person {
+    inline-size: var(--font-size-16);
+    block-size: var(--space-8);
+    margin-block-start: var(--space-10);
+    border: var(--border-width-default) solid currentColor;
+    border-radius: var(--space-8) var(--space-8) var(--radius-none) var(--radius-none);
+  }
+
+  .person::before {
+    position: absolute;
+    inset-block-start: calc(-1 * var(--space-10));
+    inset-inline-start: var(--space-3);
+    inline-size: var(--space-8);
+    block-size: var(--space-8);
+    border: var(--border-width-default) solid currentColor;
+    border-radius: 50%;
+    content: '';
+  }
+
+  .cart {
+    inline-size: var(--font-size-16);
+    block-size: var(--font-size-12);
+    margin-block-end: var(--space-5);
+    border: var(--border-width-default) solid currentColor;
+    border-radius: var(--radius-xs);
+  }
+
+  .cart::after {
+    position: absolute;
+    inset-block-end: calc(-1 * var(--space-5));
+    inset-inline-start: var(--space-3);
+    inline-size: var(--space-3);
+    block-size: var(--space-3);
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: var(--space-8) 0 currentColor;
+    content: '';
+  }
+}

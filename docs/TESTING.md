@@ -12,6 +12,12 @@ The `integration` Go build tag runs under the protected [database verification w
 | Playwright E2E | Homepage content → catalog/search → product → select seller → guest cart → register/sign in → quote → simulate payment → order/key → refresh/history; logout protected route; decline and retry; mobile purchase |
 | Visual/manual | 390/768/1440/1920 CSS px, intermediate breakpoints, keyboard-only, focus, contrast, long titles, broken covers, empty/sold-out/error/loading states |
 
+## Task 004 shell verification
+
+Run the frontend independently with `npm run dev`. Test home and an unknown path in the browser. Confirm that the skip link and return-to-marketplace link move focus to main, that the header and footer expose named navigation, and that search, account and cart are disabled with accessible labels. Verify the 390×844, 768×1024, 1440×900 and 1920×1080 viewports and the widths around the shell breakpoints. Check browser zoom, reduced motion, overflow, the network panel and browser console.
+
+Vitest covers primitive markup and route composition. The Chromium probe additionally exercised keyboard interaction and state behavior with a local-only primitive fixture. [Screenshots and recorded widths](screenshots/task-004/README.md) [Executed checks](IMPLEMENTATION_REPORT.md#task-004--frontend-ui-foundation)
+
 ## Critical scenarios
 
 - Two distinct authenticated accounts with one key left: concurrent checkout succeeds once, other gets a stock conflict. Exactly one assignment references the key and the unsuccessful cart stays intact. Test real PostgreSQL with separate connections and a barrier to align attempts.

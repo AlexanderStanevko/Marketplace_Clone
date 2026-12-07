@@ -1,0 +1,72 @@
+@layer components {
+  .button {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    min-block-size: var(--size-control-touch);
+    padding: var(--space-8) var(--space-15);
+    border: var(--border-width-default) solid transparent;
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-15);
+    font-weight: var(--font-weight-extrabold);
+    line-height: var(--line-height-compact);
+    cursor: pointer;
+    transition:
+      background-color var(--duration-default),
+      border-color var(--duration-default);
+  }
+
+  .primary {
+    background: var(--color-action-primary);
+    color: var(--color-text-on-primary);
+  }
+
+  .primary:enabled:hover {
+    background: var(--color-action-primary-hover);
+  }
+
+  .quiet {
+    border-color: var(--color-border-subtle);
+    background: transparent;
+    color: var(--color-text-primary);
+  }
+
+  .quiet:enabled:hover {
+    border-color: var(--color-border-default);
+    background: var(--color-background-input);
+  }
+
+  .button:disabled {
+    border-color: var(--color-border-subtle);
+    background: var(--color-background-input);
+    color: var(--color-text-secondary);
+    cursor: not-allowed;
+  }
+
+  .button[aria-busy='true'] .label {
+    opacity: 0;
+  }
+
+  .button[aria-busy='true']::after {
+    position: absolute;
+    inline-size: var(--font-size-18);
+    block-size: var(--font-size-18);
+    border: var(--focus-width) solid currentColor;
+    border-inline-end-color: transparent;
+    border-radius: 50%;
+    content: '';
+    animation: spin var(--duration-slow) linear infinite;
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .button[aria-busy='true']::after {
+      animation: none;
+    }
+  }
+}
