@@ -1,6 +1,179 @@
 openapi: 3.1.0
 info:
   title: Marketplace REST API
-  version: 0.1.0
-  description: Task 003 establishes internal PostgreSQL access. The HTTP router has no registered marketplace routes.
-paths: {}
+  version: 1.0.0
+  description: Public catalog and aggregated homepage reads.
+paths:
+  /api/v1/products:
+    get:
+      operationId: listProducts
+      summary: List visible sellable product variants
+      parameters:
+        - name: page
+          in: query
+          schema: {type: integer, minimum: 1, maximum: 10000, default: 1}
+        - name: pageSize
+          in: query
+          schema: {type: integer, minimum: 1, maximum: 48, default: 12}
+      responses:
+        '200':
+          description: A page ordered by creation time and product ID descending
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductPage'
+        '400':
+          $ref: '#/components/responses/InvalidQuery'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /api/v1/homepage:
+    get:
+      operationId: getHomepage
+      summary: Get the database-configured homepage and provider states
+      responses:
+        '200':
+          description: Sections ordered by configured sort order and ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Homepage'
+        '400':
+          $ref: '#/components/responses/InvalidQuery'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+components:
+  responses:
+    InvalidQuery:
+      description: Invalid, duplicate or unrecognized query parameters
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Unavailable:
+      description: Marketplace reads or homepage configuration are temporarily unavailable
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, details, requestId]
+          properties:
+            code:
+              enum: [INVALID_QUERY, SERVICE_UNAVAILABLE, NOT_FOUND, INTERNAL_ERROR]
+            message: {type: string}
+            details: {type: object}
+            requestId: {type: string}
+    Money:
+      type: object
+      required: [amountMinor, currency]
+      properties:
+        amountMinor: {type: integer, minimum: 1, maximum: 1000000000}
+        currency: {const: EUR}
+    Reference:
+      type: object
+      required: [code, name]
+      properties:
+        code: {type: string}
+        name: {type: string}
+    ProductSummary:
+      type: object
+      required: [id, slug, catalogItemId, catalogItemSlug, name, type, imagePath, imageAlt, platform, region, available, price, referencePrice, discountPercent]
+      properties:
+        id: {type: string, format: uuid}
+        slug: {type: string}
+        catalogItemId: {type: string, format: uuid}
+        catalogItemSlug: {type: string}
+        name: {type: string}
+        type:
+          enum: [GAME, DLC, GIFT_CARD, SUBSCRIPTION, SOFTWARE]
+        imagePath: {type: string}
+        imageAlt: {type: [string, 'null']}
+        platform:
+          $ref: '#/components/schemas/Reference'
+        region:
+          $ref: '#/components/schemas/Reference'
+        available: {type: boolean}
+        price:
+          oneOf:
+            - $ref: '#/components/schemas/Money'
+            - type: 'null'
+        referencePrice:
+          oneOf:
+            - $ref: '#/components/schemas/Money'
+            - type: 'null'
+        discountPercent:
+          type: [integer, 'null']
+          minimum: 0
+          maximum: 99
+    ProductPage:
+      type: object
+      required: [items, page, pageSize, hasNext]
+      properties:
+        items:
+          type: array
+          maxItems: 48
+          items:
+            $ref: '#/components/schemas/ProductSummary'
+        page: {type: integer, minimum: 1, maximum: 10000}
+        pageSize: {type: integer, minimum: 1, maximum: 48}
+        hasNext: {type: boolean}
+    Banner:
+      type: object
+      required: [id, title, description, imagePath, targetPath]
+      properties:
+        id: {type: string, format: uuid}
+        title: {type: string}
+        description: {type: [string, 'null']}
+        imagePath: {type: string}
+        targetPath: {type: string, pattern: '^/(products(/[a-z0-9]+(-[a-z0-9]+)*)?)?$'}
+    SectionBase:
+      type: object
+      required: [id, code, type, titleKey, status, items]
+      properties:
+        id: {type: string, format: uuid}
+        code: {type: string}
+        titleKey:
+          enum: [homepage.bestSellers, homepage.deals, homepage.newArrivals, null]
+        status:
+          enum: [ready, unavailable]
+          description: An unavailable provider returns an empty items array. Ready may also have an empty result.
+        items: {type: array, maxItems: 48}
+      if:
+        properties:
+          status: {const: unavailable}
+      then:
+        properties:
+          items: {maxItems: 0}
+    BannerSection:
+      allOf:
+        - $ref: '#/components/schemas/SectionBase'
+        - properties:
+            type: {const: HERO_BANNERS}
+            items:
+              items:
+                $ref: '#/components/schemas/Banner'
+    ProductSection:
+      allOf:
+        - $ref: '#/components/schemas/SectionBase'
+        - properties:
+            type: {enum: [BEST_SELLERS, DEALS, NEW_ARRIVALS]}
+            items:
+              items:
+                $ref: '#/components/schemas/ProductSummary'
+    Homepage:
+      type: object
+      required: [sections]
+      properties:
+        sections:
+          type: array
+          maxItems: 48
+          items:
+            oneOf:
+              - $ref: '#/components/schemas/BannerSection'
+              - $ref: '#/components/schemas/ProductSection'

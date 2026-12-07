@@ -1,0 +1,94 @@
+import { renderToStaticMarkup } from 'react-dom/server';
+import { I18nextProvider } from 'react-i18next';
+import { describe, expect, it } from 'vitest';
+
+import { i18n } from '@/shared/i18n';
+
+import { isProductSummary } from './product-validation';
+import type { ProductSummary } from './product.types';
+import { ProductCard } from './ProductCard';
+
+const product: ProductSummary = {
+  id: '00000005-0000-4000-8000-000000000001',
+  slug: 'variant',
+  catalogItemId: '00000004-0000-4000-8000-000000000001',
+  catalogItemSlug: 'item',
+  name: 'Fictional variant',
+  type: 'GAME',
+  imagePath: '/images/demo-placeholder.png',
+  imageAlt: null,
+  platform: { code: 'steam', name: 'Steam' },
+  region: { code: 'global', name: 'Global' },
+  available: true,
+  price: { amountMinor: 1200, currency: 'EUR' },
+  referencePrice: { amountMinor: 2000, currency: 'EUR' },
+  discountPercent: 40,
+};
+
+function render(value: ProductSummary) {
+  return renderToStaticMarkup(
+    <I18nextProvider i18n={i18n}>
+      <ProductCard product={value} />
+    </I18nextProvider>,
+  );
+}
+
+describe('ProductCard', () => {
+  it('formats the server-provided price, reference and discount', () => {
+    const markup = render(product);
+
+    expect(markup).toContain('€12.00');
+    expect(markup).toContain('€20.00');
+    expect(markup).toContain('−40%');
+    expect(markup).toContain('Steam · Global');
+    expect(markup).not.toContain('href=');
+  });
+
+  it('shows an unavailable state and safely falls back from an invalid artwork path', () => {
+    const unavailable = {
+      ...product,
+      available: false,
+      price: null,
+      referencePrice: null,
+      discountPercent: null,
+      imagePath: '//example.invalid/unsafe.png',
+    };
+
+    const markup = render(unavailable);
+
+    expect(markup).toContain('Unavailable');
+    expect(markup).not.toContain('€');
+    expect(markup).toContain('/images/demo-placeholder.png');
+  });
+
+  it('rejects inconsistent availability, unavailable zero prices, and wrong currencies', () => {
+    expect(isProductSummary(product)).toBe(true);
+    expect(isProductSummary({ ...product, available: false })).toBe(false);
+    expect(isProductSummary({ ...product, price: { amountMinor: 0, currency: 'EUR' } })).toBe(
+      false,
+    );
+    expect(isProductSummary({ ...product, price: { amountMinor: 1200, currency: 'USD' } })).toBe(
+      false,
+    );
+  });
+
+  it('enforces the documented money bound on the price and the reference price', () => {
+    expect(
+      isProductSummary({
+        ...product,
+        price: { ...product.price, currency: 'EUR', amountMinor: 1_000_000_000 },
+        referencePrice: null,
+        discountPercent: null,
+      }),
+    ).toBe(true);
+    for (const field of ['price', 'referencePrice']) {
+      expect(
+        isProductSummary({
+          ...product,
+          [field]: { currency: 'EUR', amountMinor: 1_000_000_001 },
+        }),
+      ).toBe(false);
+    }
+    expect(isProductSummary({ ...product, catalogItemId: 'invalid' })).toBe(false);
+  });
+});

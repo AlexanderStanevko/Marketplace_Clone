@@ -1,27 +1,27 @@
+import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
-import { Container } from '@/shared/ui';
+import { Container, RequestState } from '@/shared/ui';
+import { HomepageSections, homepageQuery } from '@/widgets/homepage-sections';
 
-import { ControllerArt } from './ControllerArt';
+import type { MarketplacePageProps } from './MarketplacePage.types';
 
 import styles from './MarketplacePage.module.css';
 
-export function MarketplacePage() {
+export function MarketplacePage({ catalogTo }: MarketplacePageProps) {
   const { t } = useTranslation('shell');
+  const { t: home } = useTranslation('homepage');
+  const query = useQuery(homepageQuery);
 
   return (
-    <Container>
+    <Container className={styles.page}>
       <title>{t('marketplaceDocumentTitle', { brand: t('brand') })}</title>
-      <section className={styles.hero} aria-labelledby="marketplace-heading">
-        <div className={styles.copy}>
-          <h1 className={styles.title} id="marketplace-heading">
-            {t('heading')}
-          </h1>
-          <p className={styles.description}>{t('description')}</p>
-          <p className={styles.availability}>{t('catalogUnavailable')}</p>
-        </div>
-        <ControllerArt />
-      </section>
+      <h1 className={styles.title}>{home('title')}</h1>
+      {query.isPending && <RequestState kind="loading" />}
+      {query.isError && !query.data && (
+        <RequestState kind="error" error={query.error} retry={() => void query.refetch()} />
+      )}
+      {query.data && <HomepageSections sections={query.data.sections} catalogTo={catalogTo} />}
     </Container>
   );
 }

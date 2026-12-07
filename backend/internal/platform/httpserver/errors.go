@@ -5,8 +5,10 @@ import "net/http"
 type errorCode string
 
 const (
-	notFound      errorCode = "NOT_FOUND"
-	internalError errorCode = "INTERNAL_ERROR"
+	notFound           errorCode = "NOT_FOUND"
+	internalError      errorCode = "INTERNAL_ERROR"
+	InvalidQuery       errorCode = "INVALID_QUERY"
+	ServiceUnavailable errorCode = "SERVICE_UNAVAILABLE"
 )
 
 type errorDefinition struct {
@@ -15,8 +17,10 @@ type errorDefinition struct {
 }
 
 var errorCatalog = map[errorCode]errorDefinition{
-	notFound:      {http.StatusNotFound, "Resource not found."},
-	internalError: {http.StatusInternalServerError, "An unexpected error occurred."},
+	notFound:           {http.StatusNotFound, "Resource not found."},
+	internalError:      {http.StatusInternalServerError, "An unexpected error occurred."},
+	InvalidQuery:       {http.StatusBadRequest, "The query parameters are invalid."},
+	ServiceUnavailable: {http.StatusServiceUnavailable, "Marketplace data is temporarily unavailable."},
 }
 
 type errorResponse struct {
@@ -38,6 +42,6 @@ func errorFor(w http.ResponseWriter, code errorCode) errorResponse {
 	}}
 }
 
-func writeError(w http.ResponseWriter, code errorCode) {
+func WriteError(w http.ResponseWriter, code errorCode) {
 	WriteJSON(w, errorCatalog[code].status, errorFor(w, code))
 }

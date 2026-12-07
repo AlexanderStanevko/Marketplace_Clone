@@ -25,8 +25,9 @@ Prefer same-origin deployment: build SPA into static assets served by Go (or a s
 frontend/                 # independent Vite project, package.json + lockfile
   src/
     app/                  # providers, routes and MarketplaceLayout
-    pages/                # marketplace and not-found routes
-    widgets/              # marketplace header and footer
+    pages/                # marketplace, catalog and not-found routes
+    widgets/              # header, footer and homepage sections
+    entities/             # product summaries, cards and grids
     shared/               # UI, styles, API transport, configuration and localization
 backend/                  # independent Go module, go.mod + go.sum
   cmd/server/             # composition root and process lifecycle
@@ -60,7 +61,7 @@ FSD direction: app → pages → widgets → features → entities → shared; i
 
 `main.tsx` imports the design system once and mounts the app in StrictMode. App composes the existing QueryClient, i18next instance and BrowserRouter. `AppRoutes` owns the paths. `MarketplaceLayout` wraps home and the wildcard fallback in a single header, focusable main landmark and footer. It provides a native skip link and focuses the main landmark when the pathname changes. Header and footer widgets receive the home destination from the layout. Page and widget imports use public slice entries.
 
-`shared/ui` provides Container, Button, IconButton and Input. The home page describes the educational shell while catalog data is pending. Search, account and cart display native disabled states with a shared explanation. Future AuthLayout and CheckoutLayout can reuse these primitives and compact search access when their first routes are implemented.
+`shared/ui` provides Container, Button, IconButton and Input. Home and catalog consume database-backed reads and render localized request states. Search, account and cart display native disabled states with a shared explanation. Future AuthLayout and CheckoutLayout can reuse these primitives and compact search access when their first routes are implemented.
 
 ## Frontend cross-cutting infrastructure
 
@@ -82,7 +83,7 @@ Use Repository for persistence boundaries, Strategy for homepage providers and t
 
 ## Homepage and search
 
-The planned homepage aggregator reads ordered enabled sections with typed settings. BannerProvider filters publication windows, BestSellersProvider ranks quantity from the previous 30 days of completed orders, DealsProvider uses discounts of at least 10% and NewArrivalsProvider orders by variant creation time. Product providers share pricing and eligibility. Empty results and provider failures have distinct outcomes.
+The homepage application service reads and validates enabled configuration in database order and dispatches four provider methods by section type. It keeps successful sections when another provider fails. Go transport maps application read models to the public DTOs. sqlc adapters share catalog eligibility and pricing across homepage and catalog. The frontend fetches one aggregate homepage response per fresh load and shares ProductCard between all collections and catalog results. BannerProvider filters publication windows, BestSellersProvider ranks quantity from the previous 30 days of completed orders, DealsProvider uses discounts of at least 10% and NewArrivalsProvider orders by variant creation time. Product providers share pricing and eligibility. Empty results and provider failures have distinct outcomes.
 
 Planned search ranks case-insensitive catalog-item and variant names by exact, prefix, substring and then fuzzy matches. Use both PostgreSQL `pg_trgm` GIN indexes, bound parameters and escaped LIKE patterns. Short queries (1–2 chars) use prefix only. Bound query length, result count and filters. Filters combine with AND across dimensions and OR within a dimension.
 

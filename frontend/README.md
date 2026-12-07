@@ -4,7 +4,7 @@ Independent React, TypeScript and Vite application. The original styles in `src/
 
 ## Run locally
 
-Use Node.js 24.15+ on the Node 24 release line (or Node 26+) and npm. From this directory, run `npm ci` and `npm run dev`. Open `http://127.0.0.1:5173` to see the Pixel Relay marketplace shell. The home and not-found routes render with shared navigation and footer independently of Go or PostgreSQL. Search, account and cart controls remain visibly unavailable until their workflows are implemented.
+Use Node.js 24.15+ on the Node 24 release line (or Node 26+) and npm. From this directory, run `npm ci` and `npm run dev`. Open `http://127.0.0.1:5173` to see the Pixel Relay marketplace shell. Home, `/products` and not-found share navigation and a footer. The homepage and catalog load data through Axios and TanStack Query. Start the migrated and seeded backend to browse real data, or run the frontend independently to see the localized request error and retry state. Search, account and cart controls remain visibly unavailable.
 
 The Vite development proxy forwards `/api` to `http://127.0.0.1:8080`. To change the target, copy `.env.example` to `.env.local` and edit `API_PROXY_TARGET`. Production assets expect the API at the same origin. `npm run preview` serves the production build locally.
 
@@ -21,4 +21,4 @@ The Vite development proxy forwards `/api` to `http://127.0.0.1:8080`. To change
 | `npm run test:watch`         | Run Vitest in watch mode                                                                      |
 | `npm run build`              | Typecheck and build to `dist/`                                                                |
 
-Use `@/` through module public APIs and relative imports within each module. Shared infrastructure owns the Axios transport and typed English locales. App owns routing and the application QueryClient. The shell composes native controls in `shared/ui`, widgets in `widgets/`, and routes under the marketplace layout in `app/`. Route titles and interface text use typed English resources. See the [engineering standards](../docs/ENGINEERING_STANDARDS.md) and [browser verification](../docs/TESTING.md#task-004-shell-verification).
+Use `@/` through module public APIs and relative imports within each module. Shared infrastructure owns the Axios transport and typed English locales. App owns routing and the application QueryClient. The shell composes native controls in `shared/ui`, widgets in `widgets/`, and routes under the marketplace layout in `app/`. `entities/product` owns the shared ProductCard and ProductGrid. Catalog pagination comes from the URL, and the homepage uses one aggregate query with 60 seconds of freshness. Route titles and interface text use typed English resources. See the [engineering standards](../docs/ENGINEERING_STANDARDS.md) and [browser verification](../docs/TESTING.md#task-005-catalog-and-homepage-verification).

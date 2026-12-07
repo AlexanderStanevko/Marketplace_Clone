@@ -9,7 +9,7 @@ import type { MarketplaceHeaderProps } from './MarketplaceHeader.types';
 import icons from './HeaderIcons.module.css';
 import styles from './MarketplaceHeader.module.css';
 
-export function MarketplaceHeader({ homeTo }: MarketplaceHeaderProps) {
+export function MarketplaceHeader({ homeTo, catalogTo }: MarketplaceHeaderProps) {
   const { t } = useTranslation('shell');
   const statusId = useId();
 
@@ -52,9 +52,12 @@ export function MarketplaceHeader({ homeTo }: MarketplaceHeaderProps) {
           />
         </div>
         <div className={styles.lower}>
-          <nav aria-label={t('navigationLabel')}>
+          <nav className={styles.navigation} aria-label={t('navigationLabel')}>
             <NavLink className={styles.navigationLink ?? ''} to={homeTo} end>
               {t('marketplace')}
+            </NavLink>
+            <NavLink className={styles.navigationLink ?? ''} to={catalogTo} end>
+              {t('catalog')}
             </NavLink>
           </nav>
           <p className={styles.status} id={statusId}>

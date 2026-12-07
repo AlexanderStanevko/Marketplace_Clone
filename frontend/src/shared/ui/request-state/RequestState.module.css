@@ -1,0 +1,10 @@
+@layer components {
+  .state {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-15);
+    padding: var(--space-20);
+    background: var(--color-background-card);
+    color: var(--color-text-secondary);
+  }
+}

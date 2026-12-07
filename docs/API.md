@@ -1,13 +1,24 @@
-# REST API contract (v1 draft)
+# REST API contract (v1)
 
-The following marketplace routes are planned. [OpenAPI](../contracts/openapi.yaml) describes the implemented HTTP surface and has no named marketplace routes in Task 003. Unregistered paths use the existing safe JSON error envelope and server-generated request ID. The [live error registry](../contracts/error-codes.json) includes only implemented codes. Add code, status and localized mapping together when implementing an endpoint.
+[OpenAPI](../contracts/openapi.yaml) describes the implemented HTTP surface. Unregistered paths use the existing safe JSON error envelope and server-generated request ID. The [live error registry](../contracts/error-codes.json) includes only implemented codes. Add code, status and localized mapping together when implementing an endpoint.
 
-All planned paths are relative to `/api/v1`. Use JSON, UUID identifiers, UTC instants and integer minor units with an explicit currency. The error envelope carries a stable code, safe message, structured details and request ID. Client localization uses the code. Authentication derives ownership from the validated session, and authenticated mutations require configured Origin and session-bound CSRF checks.
+## Implemented marketplace reads
+
+- `GET /api/v1/products?page=1&pageSize=12` returns `{items, page, pageSize, hasNext}`. Pages are one-based integers from 1 through 10,000. Page sizes are integers from 1 through 48. Only the two named parameters are accepted, each at most once. Entries sort by variant creation time descending, then ID descending. An out-of-range result within the accepted page bound returns an empty array. `hasNext` uses one lookahead row within the accepted page bound.
+- `GET /api/v1/homepage` returns `{sections}` in database `(sort_order, id)` order. Each section has `id`, `code`, `type`, `titleKey` (nullable), `status` and `items`. For `HERO_BANNERS`, items have `id`, `title`, nullable `description`, `imagePath` and `targetPath`. The three product section types use the same ProductSummary contract as catalog. `ready` means the provider succeeded, including an empty array. `unavailable` means the provider failed and its items array is empty. Invalid or unreadable section configuration fails the endpoint; individual provider failures leave other sections intact.
+
+ProductSummary contains `id`, `slug`, `catalogItemId`, `catalogItemSlug`, `name`, `type`, `imagePath`, nullable `imageAlt`, `platform` and `region` (each with `code` and `name`), `available`, nullable `price`, nullable `referencePrice`, and nullable `discountPercent`. Money has `amountMinor` and `currency` (EUR). For a visible variant without purchasable stock, availability is false and all price and discount fields are null. A positive, matching reference is comparable only when it exceeds the current price. Discounts display the integer floor. The Deals threshold uses integer arithmetic and ranking compares the unrounded ratio, with ascending product ID as the tie-breaker.
+
+Catalog work takes at most the lesser of `DATABASE_QUERY_TIMEOUT` and four seconds. Homepage has a four-second total deadline. Its configuration and providers each receive the earlier of the configured database deadline and the remaining request deadline, including connection pool acquisition. A provider timeout preserves completed sections, and sections that cannot start within the budget are unavailable.
+
+The public error envelope uses `INVALID_QUERY` (400) for invalid query strings and `SERVICE_UNAVAILABLE` (503) for an unconfigured database or an unavailable catalog/configuration read. Existing internal and unknown-resource errors retain their contracts.
+
+## Planned endpoints
+
+Paths are relative to `/api/v1`. Use JSON, UUID identifiers, UTC instants and integer minor units with an explicit currency. The error envelope carries a stable code, safe message, structured details and request ID. Client localization uses the code. Authentication derives ownership from the validated session, and authenticated mutations require configured Origin and session-bound CSRF checks.
 
 | Method | Path | Planned behavior |
 |---|---|---|
-| GET | /homepage | Ordered configuration and independently supplied Hero Banners, Best Sellers, Deals and New Arrivals, with explicit provider failures |
-| GET | /products | Paginated published variants and catalog-item metadata with shared price and availability |
 | GET | /products/{slug} | Variant and active seller offers, including sold-out offers |
 | GET | /search/suggestions | Bounded suggestions under the same name-search rules as catalog results |
 | POST | /auth/register, /auth/login | Validate Origin, start an opaque session and return safe user and CSRF data |

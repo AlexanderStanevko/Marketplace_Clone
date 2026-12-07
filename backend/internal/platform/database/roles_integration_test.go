@@ -51,11 +51,30 @@ func TestRestrictedRuntimeReadsAndEffectivePermissions(t *testing.T) {
 	}
 	assertTypedCatalogAndOfferReads(t, dbgen.New(runtime))
 
+	var historicalExists, publicCanExecute, runtimeCanExecute bool
+	err = runtime.QueryRow(t.Context(), `
+		SELECT to_regprocedure('public.marketplace_completed_units(timestamptz,timestamptz)') IS NOT NULL,
+		       EXISTS (
+		           SELECT FROM pg_proc p, aclexplode(p.proacl) acl
+		           WHERE p.oid = 'public.marketplace_completed_units()'::regprocedure
+		             AND acl.grantee = 0 AND acl.privilege_type = 'EXECUTE'
+		       ),
+		       has_function_privilege('public.marketplace_completed_units()', 'EXECUTE')
+	`).Scan(&historicalExists, &publicCanExecute, &runtimeCanExecute)
+	if err != nil || historicalExists || publicCanExecute || !runtimeCanExecute {
+		t.Fatalf("unexpected sales function privileges: historical=%t public=%t runtime=%t, %v",
+			historicalExists, publicCanExecute, runtimeCanExecute, err)
+	}
+
 	for _, tt := range []struct{ name, statement string }{
 		{"raw keys", "SELECT key_value FROM digital_keys WHERE false"},
 		{"password hashes", "SELECT password_hash FROM users WHERE false"},
 		{"session hashes", "SELECT token_hash FROM sessions WHERE false"},
 		{"CSRF hashes", "SELECT csrf_token_hash FROM sessions WHERE false"},
+		{"buyer order ownership", "SELECT user_id FROM orders WHERE false"},
+		{"raw order lines", "SELECT order_id FROM order_items WHERE false"},
+		{"payment history", "SELECT order_id FROM payments WHERE false"},
+		{"historical sales clock", "SELECT * FROM public.marketplace_completed_units_at('2026-12-04T00:00:00Z'::timestamptz)"},
 		{"insert", "INSERT INTO genres (name, code) VALUES ('Probe', 'verify-permissions')"},
 		{"update", "UPDATE products SET name = name WHERE false"},
 		{"delete", "DELETE FROM products WHERE false"},

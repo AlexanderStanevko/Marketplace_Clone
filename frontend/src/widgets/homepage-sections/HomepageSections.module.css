@@ -1,0 +1,97 @@
+@layer components {
+  .sections {
+    display: grid;
+    gap: var(--space-40);
+  }
+
+  .section {
+    display: grid;
+    gap: var(--space-15);
+    min-inline-size: 0;
+  }
+
+  .banner {
+    position: relative;
+    display: grid;
+    min-block-size: clamp(17rem, 33vw, 25rem);
+    align-items: center;
+    overflow: clip;
+    isolation: isolate;
+    background: var(--color-background-card);
+  }
+
+  .banner::after {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      var(--color-background-card) 8%,
+      var(--color-background-card) 28%,
+      transparent 85%
+    );
+    content: '';
+  }
+
+  .bannerImage {
+    position: absolute;
+    z-index: -2;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .bannerCopy {
+    display: grid;
+    max-inline-size: 37rem;
+    justify-items: start;
+    gap: var(--space-15);
+    padding: clamp(var(--space-20), 5vw, 4rem);
+    overflow-wrap: anywhere;
+  }
+
+  .bannerTitle {
+    font-size: clamp(var(--font-size-26), 5vw, 3.5rem);
+    line-height: var(--line-height-heading);
+    text-wrap: balance;
+  }
+
+  .bannerCopy p {
+    color: var(--color-text-secondary);
+  }
+
+  .browse {
+    display: inline-flex;
+    min-block-size: var(--size-control-touch);
+    align-items: center;
+    padding-inline: var(--space-20);
+    border-radius: var(--radius-md);
+    background: var(--color-action-primary);
+    color: var(--color-text-on-primary);
+    font-weight: var(--font-weight-bold);
+    text-decoration: none;
+  }
+
+  .browse:hover {
+    background: var(--color-action-primary-hover);
+  }
+
+  @media (max-width: 37.5rem) {
+    .banner {
+      min-block-size: unset;
+      align-items: end;
+    }
+
+    .bannerImage {
+      position: static;
+      block-size: auto;
+      aspect-ratio: 16 / 9;
+    }
+
+    .banner::after {
+      display: none;
+    }
+  }
+}

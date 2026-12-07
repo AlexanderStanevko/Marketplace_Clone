@@ -1,0 +1,42 @@
+@layer components {
+  .page {
+    display: grid;
+    gap: var(--space-20);
+  }
+
+  .intro {
+    display: grid;
+    gap: var(--space-8);
+  }
+
+  .intro p {
+    color: var(--color-text-secondary);
+  }
+
+  .title {
+    font-size: var(--font-size-30);
+    line-height: var(--line-height-heading);
+  }
+
+  .pagination {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-15);
+  }
+
+  .link {
+    display: inline-flex;
+    min-block-size: var(--size-control-touch);
+    align-items: center;
+    padding-inline: var(--space-15);
+    border-radius: var(--radius-md);
+    background: var(--color-background-card);
+    text-underline-offset: var(--space-3);
+  }
+
+  .link:hover {
+    background: var(--color-background-panel);
+  }
+}

@@ -18,3 +18,10 @@ sql:
             go_type:
               type: string
               pointer: true
+          # sqlc 1.31.1 does not propagate nullability through this lateral view.
+          - column: catalog_product_summaries.price_minor
+            go_type: {type: int64, pointer: true}
+          - column: catalog_product_summaries.currency_code
+            go_type: {type: string, pointer: true}
+          - column: catalog_product_summaries.reference_minor
+            go_type: {type: int64, pointer: true}

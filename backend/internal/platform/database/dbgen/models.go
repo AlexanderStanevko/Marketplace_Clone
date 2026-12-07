@@ -7,7 +7,53 @@ package dbgen
 import (
 	"database/sql/driver"
 	"fmt"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
+
+type HomepageSectionType string
+
+const (
+	HomepageSectionTypeHEROBANNERS HomepageSectionType = "HERO_BANNERS"
+	HomepageSectionTypeBESTSELLERS HomepageSectionType = "BEST_SELLERS"
+	HomepageSectionTypeDEALS       HomepageSectionType = "DEALS"
+	HomepageSectionTypeNEWARRIVALS HomepageSectionType = "NEW_ARRIVALS"
+)
+
+func (e *HomepageSectionType) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = HomepageSectionType(s)
+	case string:
+		*e = HomepageSectionType(s)
+	default:
+		return fmt.Errorf("unsupported scan type for HomepageSectionType: %T", src)
+	}
+	return nil
+}
+
+type NullHomepageSectionType struct {
+	HomepageSectionType HomepageSectionType
+	Valid               bool // Valid is true if HomepageSectionType is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullHomepageSectionType) Scan(value interface{}) error {
+	if value == nil {
+		ns.HomepageSectionType, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.HomepageSectionType.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullHomepageSectionType) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.HomepageSectionType), nil
+}
 
 type ProductType string
 
@@ -52,4 +98,23 @@ func (ns NullProductType) Value() (driver.Value, error) {
 		return nil, nil
 	}
 	return string(ns.ProductType), nil
+}
+
+type CatalogProductSummary struct {
+	ID              pgtype.UUID
+	Slug            string
+	Name            string
+	CreatedAt       pgtype.Timestamptz
+	CatalogItemID   pgtype.UUID
+	CatalogItemSlug string
+	ProductType     ProductType
+	ImageURL        string
+	AltText         *string
+	PlatformCode    string
+	PlatformName    string
+	RegionCode      string
+	RegionName      string
+	PriceMinor      *int64
+	CurrencyCode    *string
+	ReferenceMinor  *int64
 }

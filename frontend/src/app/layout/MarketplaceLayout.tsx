@@ -13,23 +13,24 @@ const mainContentId = 'main-content';
 
 export function MarketplaceLayout() {
   const { t } = useTranslation('shell');
-  const { pathname } = useLocation();
-  const previous = useRef(pathname);
+  const { pathname, search } = useLocation();
+  const location = pathname + search;
+  const previous = useRef(location);
   const main = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    if (previous.current !== pathname) {
-      previous.current = pathname;
+    if (previous.current !== location) {
+      previous.current = location;
       main.current?.focus();
     }
-  }, [pathname]);
+  }, [location]);
 
   return (
     <div className={styles.shell}>
       <a className={styles.skipLink} href={`#${mainContentId}`}>
         {t('skipLink')}
       </a>
-      <MarketplaceHeader homeTo={routes.home} />
+      <MarketplaceHeader homeTo={routes.home} catalogTo={routes.catalog} />
       <main className={styles.main} id={mainContentId} ref={main} tabIndex={-1}>
         <Outlet />
       </main>

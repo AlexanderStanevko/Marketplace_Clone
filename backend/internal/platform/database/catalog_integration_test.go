@@ -37,8 +37,9 @@ func TestPostgreSQLSchemaMatchesApprovedTablesAndTypes(t *testing.T) {
 	if major != 18 || !trgm || !reflect.DeepEqual(actualTables, tables) || !reflect.DeepEqual(actualEnums, enums) {
 		t.Errorf("PostgreSQL %d, pg_trgm=%t; found tables %v and enums %v", major, trgm, actualTables, actualEnums)
 	}
-	if version != 7 || !orderNumberIdentity || !reflect.DeepEqual(actualViews, []string{
-		"catalog_variant_facts", "catalog_visible_items", "catalog_visible_products", "marketplace_offer_availability",
+	if version != 9 || !orderNumberIdentity || !reflect.DeepEqual(actualViews, []string{
+		"catalog_product_summaries", "catalog_variant_facts", "catalog_visible_items", "catalog_visible_products",
+		"marketplace_active_offers", "marketplace_available_keys", "marketplace_offer_availability",
 	}) {
 		t.Errorf("migration version = %d, non-null order identity = %t, views = %v", version, orderNumberIdentity, actualViews)
 	}
@@ -77,10 +78,10 @@ func assertTypedCatalogAndOfferReads(t *testing.T, queries *dbgen.Queries) {
 	}
 	count, err := queries.GetEligibleOfferAvailableKeyCount(ctx, minimum.OfferID)
 
-	if item.ProductType != dbgen.ProductTypeGAME || item.ImageURL != "/images/demo-placeholder.png" ||
+	if item.ProductType != dbgen.ProductTypeGAME || item.ImageURL != "/images/neon-harbor.webp" ||
 		product.CatalogItemID != item.ID || product.PlatformCode != "steam" || product.RegionCode != "global" ||
 		product.ReferencePriceMinor == nil || *product.ReferencePriceMinor != 2400 ||
-		len(variants) != 2 || variants[0].Slug != "neon-harbor-console-europe" {
+		len(variants) != 6 || variants[0].Slug != "neon-harbor-console-europe" {
 		t.Error("catalog query did not return the expected variant and reference relationships")
 	}
 	if len(offers) != 3 || offers[0].OfferID != minimum.OfferID || offers[2].AvailableQuantity != 0 ||

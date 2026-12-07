@@ -13,6 +13,7 @@ import (
 
 	"github.com/AlexanderStanevko/Marketplace_Clone/backend/internal/platform/config"
 	"github.com/AlexanderStanevko/Marketplace_Clone/backend/internal/platform/database"
+	"github.com/AlexanderStanevko/Marketplace_Clone/backend/internal/platform/database/dbgen"
 	"github.com/AlexanderStanevko/Marketplace_Clone/backend/internal/platform/httpserver"
 )
 
@@ -40,12 +41,14 @@ func run() error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
+	var queries *dbgen.Queries
 	if settings.Database.Configured() {
 		pool, err := database.Open(ctx, settings.Database)
 		if err != nil {
 			return err
 		}
 		defer pool.Close()
+		queries = dbgen.New(pool)
 		logger.Info("database connected")
 	}
 
@@ -54,7 +57,7 @@ func run() error {
 		return fmt.Errorf("listen: %w", err)
 	}
 	server := &http.Server{
-		Handler:           httpserver.NewRouter(logger),
+		Handler:           httpserver.NewRouter(logger, marketplaceRoutes(queries, settings.Database.QueryTimeout, logger)),
 		ReadHeaderTimeout: readHeaderTimeout,
 		ReadTimeout:       readTimeout,
 		WriteTimeout:      writeTimeout,

@@ -20,6 +20,14 @@ A CatalogItem owns shared identity, artwork and genres. Products represent sella
 
 Offers own seller-specific sale prices. Keys use AVAILABLE, SOLD and INVALID, with a sale timestamp exactly when SOLD. The shared SQL read path checks publication, active references, subtype compatibility, covers and semantic uniqueness before exposing a variant. `GetEligibleOfferAvailableKeyCount` returns zero for an eligible sold-out offer and no row for an ineligible or absent offer. A missing minimum-price row is an absent price. Future cart diagnostics need their own unavailable-reason read model. Catalog and seller reads never select key values.
 
+## Task 005 public reads
+
+Migration 008 adds read projections and a scoped aggregate routine. The 25 application tables and migrations 001–007 are preserved. `catalog_product_summaries` reuses `catalog_visible_products`. Marketplace activity and key availability use shared views. The existing point view keeps its stock-count semantics, while batched summaries aggregate minimum prices once per statement. No new index or stored summary data is required.
+
+Migration 009 replaces the two-date sales function with zero-argument `marketplace_completed_units()`. Its fixed `pg_catalog` search path and database statement clock constrain the result to completed sales in the preceding 30 days UTC, including the lower bound and excluding the clock instant. It returns IDs and quantities only for currently visible, purchasable variants. The clock-injected `marketplace_completed_units_at(timestamptz)` is a security-invoker helper with public execution revoked. A migration owner can use it for deterministic verification. The restricted runtime role receives only the zero-argument function and has no direct access to orders, order items, buyer identity, payments or keys. Reapply `db/runtime_grants.sql` after migrating to 009.
+
+The insert-only fixture has 20 visible variants, two original historical purchases and 29 synthetic keys. Newly initialized fixtures use original Neon Harbor banner and cover artwork. Reseeding an existing enrolled database preserves its current purchases, sold keys and existing banner/cover records. The fixed fixture clock is 2026-12-04 UTC. Live Best Sellers uses the current time and becomes empty as those historical orders leave the 30-day window.
+
 ## Constraints and audit
 
 The schema enforces canonical unique email, 32-byte session and CSRF digests, timestamp order, natural identifiers, one offer per seller/product, valid feedback counts, amounts, cart quantities and version bounds, valid order line totals, one payment per order, unique key assignment, replay scope and payload pairing, and banner windows. Replay data uses bounded BYTEA for a future versioned safe response format. It shares one table across CART_ADD, CART_MERGE and CHECKOUT.

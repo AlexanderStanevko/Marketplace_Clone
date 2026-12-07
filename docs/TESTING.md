@@ -18,6 +18,12 @@ Run the frontend independently with `npm run dev`. Test home and an unknown path
 
 Vitest covers primitive markup and route composition. The Chromium probe additionally exercised keyboard interaction and state behavior with a local-only primitive fixture. [Screenshots and recorded widths](screenshots/task-004/README.md) [Executed checks](IMPLEMENTATION_REPORT.md#task-004--frontend-ui-foundation)
 
+## Task 005 catalog and homepage verification
+
+Use `dbverify verify --confirm-disposable` for the PostgreSQL suite and add `--race` for Linux race detection. The tagged suite tests catalog ordering, pagination, null pricing, eligibility, the four providers, restricted reads and denied buyer data access. Run the existing frontend gates for parser, ProductCard and section rendering checks.
+
+For browser verification, enroll a fresh Compose database, apply migrations, seed it, grant the runtime role and run the Go API. Point Vite at that server through `API_PROXY_TARGET`. Compare rendered content to the API, verify one fresh homepage request and one catalog request per page, and test keyboard navigation, loading, failure/retry and empty results. [Task 005 screenshots](screenshots/task-005/README.md) [Executed results](IMPLEMENTATION_REPORT.md#task-005--catalog--homepage-vertical-slice)
+
 ## Critical scenarios
 
 - Two distinct authenticated accounts with one key left: concurrent checkout succeeds once, other gets a stock conflict. Exactly one assignment references the key and the unsuccessful cart stays intact. Test real PostgreSQL with separate connections and a barrier to align attempts.

@@ -19,6 +19,7 @@ Marketplace_Eneba/
 │   │   │   └── main.go
 │   │   └── server/
 │   │       ├── main.go
+│   │       ├── marketplace.go
 │   │       ├── serve_test.go
 │   │       └── serve.go
 │   ├── db/
@@ -30,10 +31,13 @@ Marketplace_Eneba/
 │   │   │   ├── 004_identity.sql
 │   │   │   ├── 005_cart.sql
 │   │   │   ├── 006_orders_payments_idempotency.sql
-│   │   │   └── 007_homepage.sql
+│   │   │   ├── 007_homepage.sql
+│   │   │   └── 008_catalog_homepage_reads.sql
 │   │   ├── queries/
 │   │   │   ├── catalog.sql
-│   │   │   └── marketplace.sql
+│   │   │   ├── homepage.sql
+│   │   │   ├── marketplace.sql
+│   │   │   └── product_summaries.sql
 │   │   ├── runtime_grants.sql
 │   │   ├── safety/
 │   │   │   ├── assertion_development.sql
@@ -61,6 +65,26 @@ Marketplace_Eneba/
 │   ├── go.mod
 │   ├── go.sum
 │   ├── internal/
+│   │   ├── modules/
+│   │   │   ├── catalog/
+│   │   │   │   ├── application/
+│   │   │   │   │   └── catalog.go
+│   │   │   │   ├── infrastructure/
+│   │   │   │   │   └── summaries.go
+│   │   │   │   ├── summary.go
+│   │   │   │   └── transport/
+│   │   │   │       ├── dto.go
+│   │   │   │       ├── handler_test.go
+│   │   │   │       └── handler.go
+│   │   │   └── homepage/
+│   │   │       ├── application/
+│   │   │       │   ├── homepage_test.go
+│   │   │       │   └── homepage.go
+│   │   │       ├── infrastructure/
+│   │   │       │   └── content.go
+│   │   │       ├── section.go
+│   │   │       └── transport/
+│   │   │           └── handler.go
 │   │   ├── platform/
 │   │   │   ├── config/
 │   │   │   │   ├── config_test.go
@@ -73,8 +97,12 @@ Marketplace_Eneba/
 │   │   │   │   ├── dbgen/
 │   │   │   │   │   ├── catalog.sql.go
 │   │   │   │   │   ├── db.go
+│   │   │   │   │   ├── homepage.sql.go
 │   │   │   │   │   ├── marketplace.sql.go
-│   │   │   │   │   └── models.go
+│   │   │   │   │   ├── models.go
+│   │   │   │   │   └── product_summaries.sql.go
+│   │   │   │   ├── marketplace_integration_test.go
+│   │   │   │   ├── marketplace_ranking_integration_test.go
 │   │   │   │   ├── policy_test.go
 │   │   │   │   ├── pool_test.go
 │   │   │   │   ├── pool.go
@@ -82,12 +110,14 @@ Marketplace_Eneba/
 │   │   │   │   ├── roles_integration_test.go
 │   │   │   │   ├── transaction_integration_test.go
 │   │   │   │   └── transaction.go
-│   │   │   └── httpserver/
-│   │   │       ├── errors_test.go
-│   │   │       ├── errors.go
-│   │   │       ├── response.go
-│   │   │       ├── router_test.go
-│   │   │       └── router.go
+│   │   │   ├── httpserver/
+│   │   │   │   ├── errors_test.go
+│   │   │   │   ├── errors.go
+│   │   │   │   ├── response.go
+│   │   │   │   ├── router_test.go
+│   │   │   │   └── router.go
+│   │   │   └── publicmedia/
+│   │   │       └── path.go
 │   │   └── tooling/
 │   │       ├── dbverify/
 │   │       │   ├── cli.go
@@ -121,6 +151,8 @@ Marketplace_Eneba/
 │   │   ├── 003_2_foundation-refactoring.md
 │   │   ├── 003_3_engineering-standards-tooling.md
 │   │   ├── 004_1_frontend-ui-foundation.md
+│   │   ├── 004_2_minor-ui-polish.md
+│   │   ├── 005_1_catalog-homepage.md
 │   │   └── README.md
 │   ├── API.md
 │   ├── ARCHITECTURE.md
@@ -134,11 +166,21 @@ Marketplace_Eneba/
 │   ├── REQUIREMENTS.md
 │   ├── ROADMAP.md
 │   ├── screenshots/
-│   │   └── task-004/
-│   │       ├── marketplace-1440.png
-│   │       ├── marketplace-1920.png
-│   │       ├── marketplace-390.png
-│   │       ├── marketplace-768.png
+│   │   ├── task-004/
+│   │   │   ├── marketplace-1440.png
+│   │   │   ├── marketplace-1920.png
+│   │   │   ├── marketplace-390.png
+│   │   │   ├── marketplace-768.png
+│   │   │   └── README.md
+│   │   └── task-005/
+│   │       ├── catalog-1440.png
+│   │       ├── catalog-1920.png
+│   │       ├── catalog-390.png
+│   │       ├── catalog-768.png
+│   │       ├── homepage-1440.png
+│   │       ├── homepage-1920.png
+│   │       ├── homepage-390.png
+│   │       ├── homepage-768.png
 │   │       └── README.md
 │   ├── TASK_003_2_ENGINEERING_STANDARDS_TOOLING_PLAN.md
 │   ├── TASK_003_CODE_REVIEW.md
@@ -156,7 +198,8 @@ Marketplace_Eneba/
 │   ├── public/
 │   │   ├── favicon.png
 │   │   └── images/
-│   │       └── demo-placeholder.png
+│   │       ├── demo-placeholder.png
+│   │       └── neon-harbor.webp
 │   ├── README.md
 │   ├── scripts/
 │   │   ├── check-architecture.mjs
@@ -175,14 +218,30 @@ Marketplace_Eneba/
 │   │   │       ├── AppRoutes.test.tsx
 │   │   │       ├── AppRoutes.tsx
 │   │   │       └── routes.ts
+│   │   ├── entities/
+│   │   │   └── product/
+│   │   │       ├── index.ts
+│   │   │       ├── product-validation.ts
+│   │   │       ├── product.types.ts
+│   │   │       ├── ProductCard.module.css
+│   │   │       ├── ProductCard.test.tsx
+│   │   │       ├── ProductCard.tsx
+│   │   │       ├── ProductGrid.module.css
+│   │   │       └── ProductGrid.tsx
 │   │   ├── main.tsx
 │   │   ├── pages/
+│   │   │   ├── catalog/
+│   │   │   │   ├── catalog-api.test.ts
+│   │   │   │   ├── catalog-api.ts
+│   │   │   │   ├── catalog.types.ts
+│   │   │   │   ├── CatalogPage.module.css
+│   │   │   │   ├── CatalogPage.tsx
+│   │   │   │   └── index.ts
 │   │   │   ├── marketplace/
-│   │   │   │   ├── ControllerArt.module.css
-│   │   │   │   ├── ControllerArt.tsx
 │   │   │   │   ├── index.ts
 │   │   │   │   ├── MarketplacePage.module.css
-│   │   │   │   └── MarketplacePage.tsx
+│   │   │   │   ├── MarketplacePage.tsx
+│   │   │   │   └── MarketplacePage.types.ts
 │   │   │   └── not-found/
 │   │   │       ├── index.ts
 │   │   │       ├── NotFoundPage.module.css
@@ -195,7 +254,8 @@ Marketplace_Eneba/
 │   │   │   │   ├── api-error.types.ts
 │   │   │   │   ├── error-codes.ts
 │   │   │   │   ├── http-client.ts
-│   │   │   │   └── index.ts
+│   │   │   │   ├── index.ts
+│   │   │   │   └── json.ts
 │   │   │   ├── config/
 │   │   │   │   ├── http-config.ts
 │   │   │   │   └── index.ts
@@ -207,8 +267,10 @@ Marketplace_Eneba/
 │   │   │   │   ├── index.ts
 │   │   │   │   └── locales/
 │   │   │   │       └── en/
+│   │   │   │           ├── catalog.ts
 │   │   │   │           ├── common.ts
 │   │   │   │           ├── errors.ts
+│   │   │   │           ├── homepage.ts
 │   │   │   │           ├── index.ts
 │   │   │   │           └── shell.ts
 │   │   │   ├── styles/
@@ -227,6 +289,9 @@ Marketplace_Eneba/
 │   │   │   │       ├── spacing.css
 │   │   │   │       └── typography.css
 │   │   │   └── ui/
+│   │   │       ├── artwork/
+│   │   │       │   ├── Artwork.tsx
+│   │   │       │   └── Artwork.types.ts
 │   │   │       ├── button/
 │   │   │       │   ├── Button.module.css
 │   │   │       │   ├── Button.tsx
@@ -244,8 +309,19 @@ Marketplace_Eneba/
 │   │   │       │   ├── Input.module.css
 │   │   │       │   ├── Input.tsx
 │   │   │       │   └── Input.types.ts
+│   │   │       ├── request-state/
+│   │   │       │   ├── RequestState.module.css
+│   │   │       │   ├── RequestState.tsx
+│   │   │       │   └── RequestState.types.ts
 │   │   │       └── ui.test.tsx
 │   │   └── widgets/
+│   │       ├── homepage-sections/
+│   │       │   ├── homepage-api.ts
+│   │       │   ├── homepage.types.ts
+│   │       │   ├── HomepageSections.module.css
+│   │       │   ├── HomepageSections.test.tsx
+│   │       │   ├── HomepageSections.tsx
+│   │       │   └── index.ts
 │   │       ├── marketplace-footer/
 │   │       │   ├── index.ts
 │   │       │   ├── MarketplaceFooter.module.css

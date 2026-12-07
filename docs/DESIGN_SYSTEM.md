@@ -58,6 +58,12 @@ Build only as needed: Container, Button, IconButton, Input, Checkbox, Select, Ba
 
 Product cards: dark surface, cover image, title, platform/region, price, optional discount, sold-out state. Use responsive horizontal mobile variant for store. Seller comparison: proposed rows with seller, rating, price, stock and select action; exact appearance not verified because `seller-offers` captured store and product captured top-up. Do not implement top-up-specific flow. Search panel target 550px desktop, results/suggestions with keyboard support, dimmed page; mobile full-width overlay. Checkout and order-success screens use shared visual language; actual payment/completion were not captured.
 
+### Catalog and homepage implementation
+
+ProductCard uses the same cover, metadata and price layout in every collection. It displays the server's price, comparable reference and discount, with a price-free unavailable state. Collections scroll horizontally on narrow screens and use an adaptive grid at larger widths. The catalog displays horizontal cards on mobile and four columns from 75rem. The current catalog uses the full content area until filters arrive. Existing rounding, color and layout tokens still apply.
+
+The hero uses the database's copy and original Neon Harbor artwork. The renderer links only to available catalog destinations. Omitted successful empty collections and visible failed-provider messages keep the page honest. The banner art and local placeholder are served by Vite. [Task 005 browser screenshots](screenshots/task-005/README.md)
+
 ## Asset and validation policy
 
 Use original or permissively licensed demo art and icons; document attribution and font license. Do not embed original Eneba assets or screenshots in deployed UI without permission. Clearly identify educational demo. Screenshot baseline comes from our implementation; compare against reference audit locally. Test layout, keyboard/focus, zoom, reduced motion and text contrast. Exact breakpoints, hover/focus/disabled reference styles, standard game-key offers and payment/order pages are open reference checks, not blockers to building a documented MVP.

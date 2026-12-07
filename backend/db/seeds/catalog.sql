@@ -89,10 +89,53 @@ ON CONFLICT (catalog_item_id, genre_id) DO NOTHING;
 
 INSERT INTO catalog_item_images (id, catalog_item_id, image_url, image_type)
 VALUES
-    ('00000006-0000-4000-8000-000000000001', '00000004-0000-4000-8000-000000000001', '/images/demo-placeholder.png', 'COVER'),
-    ('00000006-0000-4000-8000-000000000002', '00000004-0000-4000-8000-000000000002', '/images/demo-placeholder.png', 'COVER'),
+    ('00000006-0000-4000-8000-000000000001', '00000004-0000-4000-8000-000000000001', '/images/neon-harbor.webp', 'COVER'),
+    ('00000006-0000-4000-8000-000000000002', '00000004-0000-4000-8000-000000000002', '/images/neon-harbor.webp', 'COVER'),
     ('00000006-0000-4000-8000-000000000003', '00000004-0000-4000-8000-000000000003', '/images/demo-placeholder.png', 'COVER'),
     ('00000006-0000-4000-8000-000000000004', '00000004-0000-4000-8000-000000000004', '/images/demo-placeholder.png', 'COVER'),
     ('00000006-0000-4000-8000-000000000005', '00000004-0000-4000-8000-000000000005', '/images/demo-placeholder.png', 'COVER'),
     ('00000006-0000-4000-8000-000000000006', '00000004-0000-4000-8000-000000000006', '/images/demo-placeholder.png', 'COVER')
 ON CONFLICT (id) DO NOTHING;
+
+-- Additional synthetic variants provide two catalog pages without new buyer activity.
+INSERT INTO products (id, catalog_item_id, platform_id, region_id, name, slug, sku, created_at, updated_at, status)
+SELECT fixture.id::uuid, fixture.item::uuid, fixture.platform::uuid, fixture.region::uuid, fixture.name,
+       fixture.slug, replace(fixture.slug, '-', '_'),
+       current_setting('marketplace.seed_clock')::timestamptz - interval '20 days',
+       current_setting('marketplace.seed_clock')::timestamptz - interval '20 days', 'PUBLISHED'
+FROM (VALUES
+    ('00000005-0000-4000-8000-000000000101', '00000004-0000-4000-8000-000000000001', '00000001-0000-4000-8000-000000000001', '00000002-0000-4000-8000-000000000002', 'Neon Harbor Standard', 'neon-harbor-steam-europe'),
+    ('00000005-0000-4000-8000-000000000102', '00000004-0000-4000-8000-000000000001', '00000001-0000-4000-8000-000000000001', '00000002-0000-4000-8000-000000000003', 'Neon Harbor Deluxe', 'neon-harbor-steam-north-america'),
+    ('00000005-0000-4000-8000-000000000103', '00000004-0000-4000-8000-000000000001', '00000001-0000-4000-8000-000000000002', '00000002-0000-4000-8000-000000000001', 'Neon Harbor Standard', 'neon-harbor-console-global'),
+    ('00000005-0000-4000-8000-000000000104', '00000004-0000-4000-8000-000000000001', '00000001-0000-4000-8000-000000000002', '00000002-0000-4000-8000-000000000003', 'Neon Harbor Deluxe', 'neon-harbor-console-north-america'),
+    ('00000005-0000-4000-8000-000000000105', '00000004-0000-4000-8000-000000000002', '00000001-0000-4000-8000-000000000001', '00000002-0000-4000-8000-000000000002', 'Neon Harbor Expansion Standard', 'neon-expansion-steam-europe'),
+    ('00000005-0000-4000-8000-000000000106', '00000004-0000-4000-8000-000000000002', '00000001-0000-4000-8000-000000000002', '00000002-0000-4000-8000-000000000001', 'Neon Harbor Expansion Standard', 'neon-expansion-console-global'),
+    ('00000005-0000-4000-8000-000000000107', '00000004-0000-4000-8000-000000000002', '00000001-0000-4000-8000-000000000002', '00000002-0000-4000-8000-000000000003', 'Neon Harbor Expansion Deluxe', 'neon-expansion-console-north-america'),
+    ('00000005-0000-4000-8000-000000000108', '00000004-0000-4000-8000-000000000003', '00000001-0000-4000-8000-000000000003', '00000002-0000-4000-8000-000000000001', 'Orbit Store Credit EUR 10', 'orbit-eur-10-global'),
+    ('00000005-0000-4000-8000-000000000109', '00000004-0000-4000-8000-000000000003', '00000001-0000-4000-8000-000000000003', '00000002-0000-4000-8000-000000000003', 'Orbit Store Credit USD 50', 'orbit-usd-50-north-america'),
+    ('00000005-0000-4000-8000-000000000110', '00000004-0000-4000-8000-000000000004', '00000001-0000-4000-8000-000000000003', '00000002-0000-4000-8000-000000000002', 'Cloud Atlas Pass 3 Months', 'cloud-atlas-pass-three-months'),
+    ('00000005-0000-4000-8000-000000000111', '00000004-0000-4000-8000-000000000004', '00000001-0000-4000-8000-000000000003', '00000002-0000-4000-8000-000000000003', 'Cloud Atlas Pass Monthly', 'cloud-atlas-pass-monthly'),
+    ('00000005-0000-4000-8000-000000000112', '00000004-0000-4000-8000-000000000005', '00000001-0000-4000-8000-000000000003', '00000002-0000-4000-8000-000000000002', 'Canvas Workshop Europe', 'canvas-workshop-europe'),
+    ('00000005-0000-4000-8000-000000000113', '00000004-0000-4000-8000-000000000005', '00000001-0000-4000-8000-000000000003', '00000002-0000-4000-8000-000000000003', 'Canvas Workshop North America', 'canvas-workshop-north-america')
+) AS fixture(id, item, platform, region, name, slug)
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO game_variants (product_id, edition) VALUES
+    ('00000005-0000-4000-8000-000000000101', 'Standard'),
+    ('00000005-0000-4000-8000-000000000102', 'Deluxe'),
+    ('00000005-0000-4000-8000-000000000103', 'Standard'),
+    ('00000005-0000-4000-8000-000000000104', 'Deluxe'),
+    ('00000005-0000-4000-8000-000000000105', 'Standard'),
+    ('00000005-0000-4000-8000-000000000106', 'Standard'),
+    ('00000005-0000-4000-8000-000000000107', 'Deluxe')
+ON CONFLICT (product_id) DO NOTHING;
+
+INSERT INTO gift_card_details (product_id, face_value_minor, currency_code) VALUES
+    ('00000005-0000-4000-8000-000000000108', 1000, 'EUR'),
+    ('00000005-0000-4000-8000-000000000109', 5000, 'USD')
+ON CONFLICT (product_id) DO NOTHING;
+
+INSERT INTO subscription_details (product_id, duration_value, duration_unit) VALUES
+    ('00000005-0000-4000-8000-000000000110', 3, 'MONTH'),
+    ('00000005-0000-4000-8000-000000000111', 1, 'MONTH')
+ON CONFLICT (product_id) DO NOTHING;

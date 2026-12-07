@@ -16,11 +16,14 @@ const (
 	logDurationMS   = "duration_ms"
 )
 
-func NewRouter(logger *slog.Logger) http.Handler {
+func NewRouter(logger *slog.Logger, register ...func(*http.ServeMux)) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc(fallbackRoute, func(w http.ResponseWriter, _ *http.Request) {
-		writeError(w, notFound)
+		WriteError(w, notFound)
 	})
+	for _, routes := range register {
+		routes(mux)
+	}
 	return logRequests(logger, mux)
 }
 

@@ -1,0 +1,42 @@
+@layer components {
+  .catalog,
+  .collection {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+    gap: var(--layout-grid-gap);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .catalog > li,
+  .collection > li {
+    min-inline-size: 0;
+  }
+
+  @media (min-width: 75rem) {
+    .catalog {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 37.5rem) {
+    .catalog {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .collection {
+      grid-template-columns: none;
+      grid-auto-columns: min(72vw, 14rem);
+      grid-auto-flow: column;
+      gap: var(--layout-grid-gap-mobile);
+      padding-block-end: var(--space-10);
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+    }
+
+    .collection > li {
+      scroll-snap-align: start;
+    }
+  }
+}

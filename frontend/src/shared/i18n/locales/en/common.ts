@@ -1,4 +1,8 @@
 export const common = {
+  requests: {
+    loading: 'Loading marketplace data…',
+    retry: 'Try again',
+  },
   notFound: {
     title: 'Page not found',
     documentTitle: 'Page not found | {{brand}}',

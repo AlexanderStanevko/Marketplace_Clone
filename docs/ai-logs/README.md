@@ -24,6 +24,11 @@ Use a role heading and one GitHub Markdown alert per message. Put every line of 
 1. [Frontend UI foundation](004_1_frontend-ui-foundation.md)
 2. [Minor UI polish](004_2_minor-ui-polish.md)
 
+## Stage 005
+
+1. [Catalog and homepage vertical slice](005_1_catalog-homepage.md)
+2. [Final review corrections](005_2_final-review-corrections.md)
+
 ## Export and review
 
 If a prior session is unavailable here, open the original conversation in the client where it took place and export the complete conversation. Save the Markdown export as a separate session file in this directory. If the client supplies only a native transcript or structured export, transfer every user and assistant message verbatim in its original order, including planning and corrections. An original conversation link is also acceptable for assignment submission if reviewers can open it and the author has reviewed it for secrets.
