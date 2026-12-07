@@ -1,0 +1,20 @@
+version: "2"
+sql:
+  - engine: postgresql
+    schema: db/migrations
+    queries: db/queries
+    gen:
+      go:
+        package: dbgen
+        out: internal/platform/database/dbgen
+        sql_package: pgx/v5
+        emit_empty_slices: true
+        omit_unused_structs: true
+        emit_pointers_for_null_types: true
+        initialisms: [id, url, sku, csrf]
+        overrides:
+          # sqlc 1.31.1 infers a cast CASE in a view as NOT NULL.
+          - column: catalog_variant_facts.variant_key
+            go_type:
+              type: string
+              pointer: true

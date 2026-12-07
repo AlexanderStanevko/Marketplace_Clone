@@ -6,8 +6,13 @@ import (
 )
 
 const (
-	jsonContentType = "application/json; charset=utf-8"
-	requestIDHeader = "X-Request-ID"
+	jsonContentType          = "application/json; charset=utf-8"
+	requestIDHeader          = "X-Request-ID"
+	contentTypeHeader        = "Content-Type"
+	cacheControlHeader       = "Cache-Control"
+	contentTypeOptionsHeader = "X-Content-Type-Options"
+	cacheNoStore             = "no-store"
+	noSniff                  = "nosniff"
 )
 
 func WriteJSON(w http.ResponseWriter, status int, body any) {
@@ -17,9 +22,9 @@ func WriteJSON(w http.ResponseWriter, status int, body any) {
 		data, _ = json.Marshal(errorFor(w, internalError))
 	}
 
-	w.Header().Set("Content-Type", jsonContentType)
-	w.Header().Set("Cache-Control", "no-store")
-	w.Header().Set("X-Content-Type-Options", "nosniff")
+	w.Header().Set(contentTypeHeader, jsonContentType)
+	w.Header().Set(cacheControlHeader, cacheNoStore)
+	w.Header().Set(contentTypeOptionsHeader, noSniff)
 	w.WriteHeader(status)
 	_, _ = w.Write(data)
 }

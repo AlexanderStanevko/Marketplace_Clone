@@ -18,6 +18,7 @@ const (
 type Settings struct {
 	HTTPAddr string
 	LogLevel slog.Level
+	Database Database
 }
 
 func Load() (Settings, error) {
@@ -42,5 +43,10 @@ func load(lookup func(string) (string, bool)) (Settings, error) {
 		}
 	}
 
+	database, err := loadDatabase(lookup)
+	if err != nil {
+		return Settings{}, err
+	}
+	settings.Database = database
 	return settings, nil
 }

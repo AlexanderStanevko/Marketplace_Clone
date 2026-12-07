@@ -2,4 +2,5 @@ openapi: 3.1.0
 info:
   title: Marketplace REST API
   version: 0.1.0
+  description: Task 003 establishes internal PostgreSQL access. The HTTP router has no registered marketplace routes.
 paths: {}

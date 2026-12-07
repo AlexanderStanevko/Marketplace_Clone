@@ -11,7 +11,7 @@
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "typecheck": "tsc --noEmit",
-    "check:architecture": "node scripts/check-architecture.mjs",
+    "check:architecture": "node --test scripts/ts-architecture-syntax.fixtures.mjs && node scripts/check-architecture.mjs",
     "test": "vitest run",
     "test:watch": "vitest"
   },

@@ -2,13 +2,15 @@
 
 Day numbers are relative to assignment receipt; confirm the actual submission deadline. The audit/planning work is already in progress. Start with a running vertical slice, not a week of infrastructure work. Limit optional refactors and reserve Day 7 for delivery.
 
+Tasks 001 and 002 established the project and domain design. Task 003 covers the SQL schema and typed access, and Task 003.1 verifies the refactored foundation and Task 003.2 consolidates engineering checks and database workflows. For subsequent milestones, use the [domain implementation roadmap](DOMAIN_DESIGN_ROADMAP.md#14-implementation-roadmap-after-design-approval). Public marketplace endpoints and UI slices follow in later tasks.
+
 | Day | Main work | Exit gate |
 |---|---|---|
 | 1 | Review spec, initialize monorepo and Git; set up Vite + Go + PostgreSQL; migrations, local Oxc checks, alias setup, i18n/error contracts, shared QueryClient, import CSS; check free-tier persistent DB and public deployment | Clean clone runs; local startup verified; public hello page/API; AI logs preserved |
 | 2 | Seed products/offers/keys; catalog API, filtering/pagination, fuzzy search and homepage providers | Seeded data served via API, query integration tests pass |
 | 3 | UI primitives, layout, homepage, catalog, debounced search, desktop/mobile | Browser can browse/search backend-driven products; visual smoke |
 | 4 | Product detail + offers, auth/session, guest cart + merge | Select seller, register/login, cart preserved; auth tests |
-| 5 | Quote, simulated checkout, transactional inventory, orders and history | Full purchase returns key; decline, race, idempotency and ownership tests |
+| 5 | Quote, simulated checkout, transactional inventory, orders and history | Purchase followed by protected key retrieval; decline, race, idempotency and ownership tests |
 | 6 | Integration/E2E, responsiveness, accessibility, network/render review, localization and error parity, deployment polish, code review | Local checks/build and core E2E green; public full-flow verified |
 | 7 | README, submission links, full AI logs, final smoke and buffer | GitHub URL + public URL + complete history/link ready to email |
 

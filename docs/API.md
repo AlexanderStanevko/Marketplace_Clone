@@ -1,65 +1,36 @@
 # REST API contract (v1 draft)
 
-All endpoints below are relative to `/api/v1`. JSON requests and responses; ISO UTC dates; UUID strings; EUR amounts in integer cents. Success returns resource JSON (204 for successful logout). Errors return `{ "error": { "code": "OUT_OF_STOCK", "message": "Review your cart", "details": {}, "requestId": "..." } }`. `code` is a stable machine identifier from the `contracts/error-codes.json` registry, which grows as endpoints are implemented. The API `message` is a safe centrally defined English fallback, not the frontend UI source; frontend maps `code` to its localized error namespace and ignores arbitrary server text. Structured field errors carry stable codes and safe interpolation parameters. Unknown/transport-only errors use a generic localized client fallback. Never expose internal SQL or stack traces. Use 400 for malformed input, 401 missing/expired authentication, 403 CSRF failures, 404 missing or non-owned order, 409 conflicts, 422 invalid fields, 429 throttling, 503 temporary unavailability. Authenticated mutations require CSRF header and valid Origin. See architecture for session issuance.
+The following marketplace routes are planned. [OpenAPI](../contracts/openapi.yaml) describes the implemented HTTP surface and has no named marketplace routes in Task 003. Unregistered paths use the existing safe JSON error envelope and server-generated request ID. The [live error registry](../contracts/error-codes.json) includes only implemented codes. Add code, status and localized mapping together when implementing an endpoint.
 
-| Method | Path | Access / request | Response |
-|---|---|---|---|
-| GET | /homepage | Public | `{ sections: HomepageSection[] }` |
-| GET | /products | Public; filters below | `{ items, page, pageSize, total, facets }` |
-| GET | /products/{slug} | Public | Product detail with available and sold-out offers |
-| GET | /search/suggestions | Public; q, limit (max 10) | Product summaries, ranked |
-| POST | /auth/register | Public; email, password | 201 `{ user, csrfToken }`, sets session cookie |
-| POST | /auth/login | Public; email, password | `{ user, csrfToken }`, sets session cookie |
-| GET | /auth/me | Auth | `{ user, csrfToken }` |
-| POST | /auth/logout | Auth | 204; revokes session |
-| POST | /cart/preview | Public; offerId/quantity array | Guest cart quote, current price, availability, issue flags; no persisted cart |
-| GET | /cart | Auth | Cart with current prices and version |
-| POST | /cart/merge | Auth; items, Idempotency-Key | Updated cart + adjustment/rejection details |
-| PUT | /cart/items/{offerId} | Auth; quantity 1–10 | Updated cart; set absolute quantity |
-| DELETE | /cart/items/{offerId} | Auth | Updated cart |
-| POST | /checkout/quote | Auth | `{ quoteToken, expiresAt, cart, totalCents, currency }` |
-| POST | /checkout | Auth; `{ quoteToken, simulation: "success" \| "decline" }`, Idempotency-Key | 201 `{ orderId, status: "paid" }`; successful replay returns same order, 409 stale quote/stock/changed request or simulated decline |
-| GET | /orders | Auth; page, pageSize | Own order metadata, no keys |
-| GET | /orders/{id} | Auth | Own order detail including purchased keys |
+All planned paths are relative to `/api/v1`. Use JSON, UUID identifiers, UTC instants and integer minor units with an explicit currency. The error envelope carries a stable code, safe message, structured details and request ID. Client localization uses the code. Authentication derives ownership from the validated session, and authenticated mutations require configured Origin and session-bound CSRF checks.
 
-The table describes planned marketplace endpoints. The foundation router returns a safe JSON `NOT_FOUND` response for unregistered paths, with `Cache-Control: no-store` and a server-generated `X-Request-ID`. See the [OpenAPI document](../contracts/openapi.yaml) and [current error registry](../contracts/error-codes.json). Database readiness is planned when the backend connects to PostgreSQL. Auth routes don't accept arbitrary redirect URLs; validate internal paths. Public cart preview is bounded (e.g. maximum 20 distinct offers), computes no reservation; reject oversized input. Guest carts use same limits as account carts.
+| Method | Path | Planned behavior |
+|---|---|---|
+| GET | /homepage | Ordered configuration and independently supplied Hero Banners, Best Sellers, Deals and New Arrivals, with explicit provider failures |
+| GET | /products | Paginated published variants and catalog-item metadata with shared price and availability |
+| GET | /products/{slug} | Variant and active seller offers, including sold-out offers |
+| GET | /search/suggestions | Bounded suggestions under the same name-search rules as catalog results |
+| POST | /auth/register, /auth/login | Validate Origin, start an opaque session and return safe user and CSRF data |
+| GET | /auth/me | Restore the session and its stable CSRF token |
+| POST | /auth/logout | Revoke the current session |
+| POST | /cart/preview | Read-only batched preview of guest offer IDs and quantities |
+| GET | /cart | Owner's current cart, or a logical empty cart without a write |
+| POST | /cart/items | Add quantities with a UUID Idempotency-Key |
+| PATCH | /cart/items/{offerId} | Set an absolute positive quantity |
+| DELETE | /cart/items/{offerId} | Remove one offer line |
+| DELETE | /cart/items | Clear the cart |
+| POST | /cart/merge | Idempotent additive guest merge with accepted and rejected quantities |
+| POST | /checkout/quote | Authoritative five-minute signed quote bound to buyer, cart version and exact line facts |
+| POST | /checkout/confirm | Confirm `quoteToken` with `paymentSimulation` set to `SUCCESS` or `DECLINE` and a UUID Idempotency-Key. Return safe order metadata on success. |
+| GET | /orders, /orders/{orderId} | Owner-scoped history and snapshots without key contents |
+| GET | /orders/{orderId}/keys | Separate owner-checked key retrieval with `Cache-Control: no-store` |
 
-## Catalog query
+## Pricing and availability
 
-`GET /products?q=cyberpnk&platform=steam&region=global&minPriceCents=1000&maxPriceCents=5000&sort=relevance&page=1&pageSize=24`
+Products are catalog-item variants. Filter by type, platform, region, genre and lowest currently purchasable price. An unavailable variant has a null minimum price. Catalog search matches catalog and variant names, prioritizes exact/prefix/substring before bounded fuzzy matching, and uses prefix only for 1–2 character queries.
 
-Allow repeat parameters for platforms and regions. Sort values `relevance`, `price_asc`, `price_desc`, `name_asc`, `newest`. Default relevance with query, newest without. Stable secondary ID sort; unavailable products last for price sort; exclude unavailable from price range filtering. Apply filters to minimum available offer price. Page size 1–48, max query length 100, validate enums and range. Facets may be static supported values initially. Catalog products remain distinct per platform and region.
+Cart read models show current offer price, selected quantity, available quantity and price changes from the account line's initial price snapshot. Exclude unavailable lines from the purchasable subtotal and block confirmation while any line is invalid. The issue precedence is missing offer, unpublished/inactive-reference product, inactive seller, inactive offer, no stock, insufficient stock, then available. Keep unavailable lines editable for reductions or removal. Limits are 1–10 per offer, 50 distinct offers and 100 total units.
 
-## Shapes (illustrative contracts)
+## Checkout and replay
 
-```ts
-type ProductSummary = {
-  id: string; slug: string; title: string; coverUrl: string;
-  platform: string; region: string;
-  minPriceCents: number | null; referencePriceCents: number | null;
-  currency: 'EUR'; available: boolean;
-};
-type Offer = {
-  id: string; seller: { id: string; name: string; ratingPercent: number };
-  priceCents: number; currency: 'EUR'; availableQuantity: number;
-};
-type ProductDetail = ProductSummary & {
-  description: string; activationInstructions: string; offers: Offer[];
-};
-type HomepageSection =
-  | { id: string; type: 'hero_banner'; title: string; status: 'ok'; items: { id: string; title: string; imageUrl: string; targetPath: string }[] }
-  | { id: string; type: 'best_sellers' | 'deals'; title: string; status: 'ok'; items: ProductSummary[] }
-  | { id: string; type: string; title: string; status: 'unavailable'; items: [] };
-type CartLine = {
-  offerId: string; product: ProductSummary; sellerName: string;
-  quantity: number; unitPriceCents: number | null; availableQuantity: number;
-  lineTotalCents: number | null; issue: 'unavailable' | 'insufficient_stock' | null;
-};
-type Cart = { version: number; items: CartLine[]; totalCents: number; currency: 'EUR'; canCheckout: boolean };
-```
-
-Quote token is opaque to client; server binds user, cart version, offer prices/quantities and expiry. It is not a stock hold. Idempotency-Key is required for checkout and cart merge; random UUID generated per intended operation and reused on uncertain network outcome; changing payload with the same key returns conflict. On `PRICE_CHANGED`, `STALE_QUOTE` or `OUT_OF_STOCK`, refresh cart and quote and require explicit confirmation before new attempt. On `PAYMENT_DECLINED` retain cart and show clear demo failure; a new attempt gets a new key. API responses containing session, cart, quote or key data use `Cache-Control: no-store`.
-
-Order detail: `{ id, createdAt, totalCents, currency, items: [{ id, productTitle, platform, region, sellerName, unitPriceCents, digitalKey }] }`. One item per unit. Never expose raw inventory keys in catalog, cart or order list.
-
-Maintain an OpenAPI contract and public error-code catalog during implementation; verify parity between backend mapping, frontend types and English translation keys; this draft is the baseline, not a generated client or a live endpoint verification.
+Quote confirmation rechecks every line, including price decreases, under the shared lock protocol. Successful checkout commits a COMPLETED order, immutable quantity-based snapshots, a simulated successful payment and SOLD key assignments in one transaction. Decline preserves cart and inventory. The same canonical request and UUID retry key replay the recorded result within its retention window. The same key with changed input conflicts. Shared replay scoping is buyer, operation and key, with 24 hours for cart operations and seven days for checkout. Key values never appear in ordinary order responses, replay payloads or public catalog/offer queries.

@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { posix, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import ts from 'typescript';
+import { inspectTypeScript } from './ts-architecture-syntax.mjs';
 
 const sourceRoot = fileURLToPath(new URL('../src/', import.meta.url));
 const layers = ['shared', 'entities', 'features', 'widgets', 'pages', 'app', 'main.tsx'];
@@ -54,46 +54,6 @@ function checkImport(file, specifier) {
   }
 }
 
-function checkTypeScript(file, source) {
-  const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
-  for (const statement of tree.statements) {
-    if (ts.isImportDeclaration(statement) || ts.isExportDeclaration(statement)) {
-      const { moduleSpecifier } = statement;
-      if (moduleSpecifier && ts.isStringLiteral(moduleSpecifier)) {
-        checkImport(file, moduleSpecifier.text);
-      }
-    }
-  }
-
-  function visit(node) {
-    if (
-      ts.isCallExpression(node) &&
-      node.expression.kind === ts.SyntaxKind.ImportKeyword &&
-      node.arguments[0] &&
-      ts.isStringLiteral(node.arguments[0])
-    ) {
-      checkImport(file, node.arguments[0].text);
-    }
-    if (file.endsWith('.tsx')) {
-      if (ts.isTypeAliasDeclaration(node) || ts.isInterfaceDeclaration(node)) {
-        failures.push(`${file}: move named types into the owning type or model file`);
-      }
-      if (
-        (ts.isJsxText(node) && node.text.trim()) ||
-        (ts.isJsxAttribute(node) &&
-          /^(alt|aria-label|placeholder|title)$/.test(node.name.getText(tree)) &&
-          node.initializer &&
-          ts.isStringLiteral(node.initializer) &&
-          node.initializer.text.trim())
-      ) {
-        failures.push(`${file}: translate static JSX copy through the shared locale`);
-      }
-    }
-    ts.forEachChild(node, visit);
-  }
-  visit(tree);
-}
-
 const customProperties = new Set(
   [...sourceFiles]
     .filter(([file]) => file.startsWith('shared/styles/'))
@@ -106,7 +66,13 @@ for (const [file, source] of sourceFiles) {
     failures.push(`${file}: exceeds ${lineLimit} physical lines`);
   }
   if (/\.tsx?$/.test(file)) {
-    checkTypeScript(file, source);
+    const { imports, violations } = inspectTypeScript(file, source);
+    for (const specifier of imports) {
+      checkImport(file, specifier);
+    }
+    for (const violation of violations) {
+      failures.push(`${file}: ${violation}`);
+    }
   } else if (!/^shared\/styles\/(themes\/|tokens\/palette\.css$)/.test(file)) {
     let css = source.replace(/\/\*[\s\S]*?\*\//g, '');
     if (file === 'shared/styles/tokens/borders.css') {

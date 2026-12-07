@@ -1,6 +1,8 @@
 # Verification strategy
 
-The scenarios below describe planned marketplace coverage. See the [implementation report](IMPLEMENTATION_REPORT.md) for Task 001 checks and actual results. Prioritize a small number of high-value checks over arbitrary coverage percentages.
+The scenarios below describe planned marketplace coverage. See the [implementation report](IMPLEMENTATION_REPORT.md) for the executed checks and actual results. Prioritize a small number of high-value checks over arbitrary coverage percentages.
+
+The `integration` Go build tag runs under the protected [database verification workflow](../backend/README.md). The runner provisions its own PostgreSQL 18 environment and checks the actual identity before seeding, diagnostic writes, test writes and down migrations. It verifies database constraints, audited invariants, purchase-preserving seed replay, transaction cleanup under independent connections, restricted login privileges and representative query plans. The Go CLI also checks persistent development reseed after restart and detects same-version schema drift using a read-only comparison. Race verification runs in Go's Linux container. These checks are independent of future checkout and browser purchase flows.
 
 | Level | Cases |
 |---|---|
@@ -12,7 +14,7 @@ The scenarios below describe planned marketplace coverage. See the [implementati
 
 ## Critical scenarios
 
-- Two distinct authenticated accounts with one key left: concurrent checkout succeeds once, other gets a stock conflict; exactly one order item references the key; unsuccessful cart intact. Test real PostgreSQL, separate connections, barrier to align attempts; repeat several times.
+- Two distinct authenticated accounts with one key left: concurrent checkout succeeds once, other gets a stock conflict. Exactly one assignment references the key and the unsuccessful cart stays intact. Test real PostgreSQL with separate connections and a barrier to align attempts.
 - Same account, same checkout key/payload sent concurrently: one order, same ID returned by both; successful retry after cart clear or quote expiry still replays. Same key/different request returns 409. Forced DB error mid-transaction leaves no orphan order, no allocation, cart unchanged.
 - Quote old price/stock: reject stale quote and display current data; no order created. Declined simulation leaves cart/stock unchanged. Retry only after explicit user action with new idempotency key.
 - Account B requests account A order: 404, never key data. Anonymous checkout/history returns 401; missing/invalid CSRF mutation returns 403. No real credentials or keys in logs.
@@ -21,7 +23,7 @@ The scenarios below describe planned marketplace coverage. See the [implementati
 
 ## Local quality and release gate
 
-Define and document actual commands after scaffold: frontend Oxfmt/Oxlint/typecheck/design-token and import-boundary checks/unit/build; Go fmt/vet/test, integration against migrated PostgreSQL; sqlc generation drift check; E2E smoke on local stack. Run locally before merging. GitHub workflows are deferred. Public deployment smoke: clean browser signup/login, search, one purchase, key/history, mobile. Verify startup, persistent DB after service restart, production cookie flags and no secret leakage. Attach actual test results and known limitations to README. Pin versions and commit lockfiles. Do not claim passing tests until run.
+Run the documented [frontend](../frontend/README.md) Oxc, type, architecture, test and build checks and the [backend](../backend/README.md) Go, sqlc and protected PostgreSQL workflows. Use scratch databases for rollback, reseed and drift probes. Run E2E smoke when a public vertical slice exists. Run locally before merging. GitHub workflows are deferred. Public deployment smoke: clean browser signup/login, search, one purchase, key/history, mobile. Verify startup, persistent DB after service restart, production cookie flags and no secret leakage. Attach actual test results and known limitations to README. Pin versions and commit lockfiles. Do not claim passing tests until run.
 
 Follow [engineering standards](ENGINEERING_STANDARDS.md) for AAA, behavior-driven names, meaningful assertions and local code-quality checks. Use Go subtests/nonfatal checks instead of porting C# AssertionScope. Keep tests close to the owning package/slice; cross-module integration and E2E may live in app-level tests folders.
 

@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/AlexanderStanevko/Marketplace_Clone/backend/internal/platform/config"
+	"github.com/AlexanderStanevko/Marketplace_Clone/backend/internal/platform/database"
 	"github.com/AlexanderStanevko/Marketplace_Clone/backend/internal/platform/httpserver"
 )
 
@@ -38,6 +39,15 @@ func run() error {
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: settings.LogLevel}))
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+
+	if settings.Database.Configured() {
+		pool, err := database.Open(ctx, settings.Database)
+		if err != nil {
+			return err
+		}
+		defer pool.Close()
+		logger.Info("database connected")
+	}
 
 	listener, err := net.Listen("tcp", settings.HTTPAddr)
 	if err != nil {

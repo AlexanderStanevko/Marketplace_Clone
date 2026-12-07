@@ -1,22 +1,22 @@
 # Eneba-style marketplace
 
-**Status:** Project Foundation. The React app opens to a minimal marketplace shell, and the Go HTTP server starts independently. The marketplace specification and visual baseline remain in the documents below.
+**Status:** Database and data access foundation. The React shell and Go HTTP server run independently of one another. PostgreSQL migrations, seed data and typed internal queries support later marketplace features.
 
 ## Local startup
 
 Use Node.js 24.15+ on the Node 24 release line (or Node 26+), npm, Go 1.26+ and Docker Compose.
 
-1. In `backend/`, run `go run ./cmd/server`. By default, the API listens on `http://127.0.0.1:8080`.
+1. In `backend/`, run `go run ./cmd/server`. By default, the API listens on `http://127.0.0.1:8080`. Set `DATABASE_URL` to enable the PostgreSQL pool.
 2. In `frontend/`, run `npm ci` and `npm run dev`. Open `http://127.0.0.1:5173`. Vite forwards requests under `/api` to the Go server.
-3. For PostgreSQL, copy the root `.env.example` to `.env` and set `POSTGRES_USER` and `POSTGRES_PASSWORD` to local development values. From the repository root, run `docker compose up -d --wait` and `docker compose ps`. Use `docker compose stop` to stop the service and keep its volume.
+3. For PostgreSQL, copy the root `.env.example` to `.env` and set `POSTGRES_USER` and `POSTGRES_PASSWORD` to local Compose administrator values. From the repository root, run `docker compose up -d --wait` and `docker compose ps`. Use `docker compose stop` to stop the service and keep its volume.
 
-The React and Go applications run independently of PostgreSQL at this stage. See the [frontend commands](frontend/README.md), [backend commands](backend/README.md), and [engineering report](docs/IMPLEMENTATION_REPORT.md).
+Apply migrations explicitly before using the database. Use explicit enrollment and seeding for a persistent development database. The verification CLI starts its own disposable databases. See the [frontend commands](frontend/README.md), [backend and database commands](backend/README.md), and [engineering report](docs/IMPLEMENTATION_REPORT.md).
 
 Read in this order:
 
 1. [Requirements](docs/REQUIREMENTS.md) — assignment scope and acceptance criteria.
 2. [Design system](docs/DESIGN_SYSTEM.md) and [audit evidence](docs/VISUAL_AUDIT.md) — observed reference styles, design choices and outstanding checks.
-3. [Architecture](docs/ARCHITECTURE.md), [database](docs/DATABASE.md), [API](docs/API.md) — implementation contracts.
+3. [Domain design roadmap](docs/DOMAIN_DESIGN_ROADMAP.md), [architecture](docs/ARCHITECTURE.md), [database](docs/DATABASE.md), [API](docs/API.md) — implementation contracts.
 4. [Testing](docs/TESTING.md), [roadmap](docs/ROADMAP.md), [decisions](docs/DECISIONS.md).
 5. [Engineering standards](docs/ENGINEERING_STANDARDS.md) — review rules, Go adaptations, Oxc tooling, import/type ownership, localization, error contracts, React performance and file budgets.
 6. [AGENTS.md](AGENTS.md) — mandatory working conventions for coding agents.

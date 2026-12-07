@@ -4,6 +4,14 @@ Status: revised v3, 2026-12-03. Project conventions below apply to this assignme
 
 ## General quality gate
 
+### Semantic constants, configuration and source ownership
+
+- Name unexplained or repeated semantic values by meaning. Use typed statuses, operation identifiers, currencies and limits where they help. Reuse standard HTTP and time constants. Preserve conventional literals, local arithmetic, syntax and obvious zero values. Equal spellings alone do not imply shared ownership.
+- Keep environment settings in one validated configuration boundary and supply them explicitly. Keep fixed technical defaults and protocol vocabulary in their owning packages. Prefer a concrete options structure for a cohesive policy. Never use secrets as defaults, machine-specific paths, mutable global options or a universal constants package.
+- Keep one authoritative definition per rule, including routes, headers, stable log fields, environment keys and frontend cache/storage keys. Local diagnostic prose may remain local. If an invariant requires independent SQL and application enforcement, preserve both and verify parity at the boundary.
+- Use validated roots and native path utilities for filesystem paths. Use sqlc from `backend/db/queries/` for application SQL. Keep migrations, seeds, guards and reusable diagnostics with their SQL sources. Bind values and quote trusted or validated identifiers. Short, clear technical or test probes can stay local.
+- Prefer standard-library tools with explicit inputs, bounded execution, safe diagnostics and focused fixtures. Use objective local checks and manual semantic review. Over-budget handwritten code needs a named, documented exception. Generated files remain generated and exempt.
+
 - Single responsibility, clear dependency direction, high cohesion and low coupling. Prefer composition and explicit dependencies over global state or speculative abstractions.
 - Maximum 150 physical lines (including imports, comments and blank lines) for handwritten components, hooks, handlers, services, repositories, mappers and other abstractions. Keep component CSS modules similarly focused. Cohesive utility functions, tests/fixtures, SQL migrations and generated files may exceed the limit when justified. Do not hide violations with minification or split a cohesive unit just to satisfy the counter. Record exceptions and review them.
 - Use meaningful names, eliminate unused code/imports and repeated business logic. Name domain constants, status values, API paths and configuration thresholds; obvious local values such as zero, array indices or simple layout expressions need not become constants.
@@ -44,6 +52,10 @@ Status: revised v3, 2026-12-03. Project conventions below apply to this assignme
 - Verify with network traces and tests: multiple consumers of the same fresh resource share one request, changing unrelated UI does not fetch again, stale search responses do not win, invalidation only refreshes affected data, double-click checkout does not duplicate orders. Measure production-like behavior; no promise of zero renders or zero repeated requests.
 
 ## Backend: Go adaptation
+
+- Use the approved Section 17 schema and keep Goose migrations as the sole input schema for sqlc. Run migrations and audit explicitly, use disposable databases for integration tests, regenerate generated code, and pass request contexts and the shared transaction-scoped query handle through future use cases.
+- Run `go run ./cmd/archcheck` from `backend/`. Module roots and domain, application and transport packages cannot import SQL/pgx, the database platform or concrete module infrastructure. Adapters, the composition root and justified test imports may use infrastructure. The checker counts handwritten physical lines and exempts generated sqlc files. Oversized handwritten files require a documented narrow exception in the checker. The checker uses AST rules for direct dependency, recognizable inline application SQL, machine-specific paths and HTTP literals. Run `go run ./cmd/dbverify verify --confirm-disposable` for database-mutating verification.
+- Bound external inputs and reject unexpected, duplicate and ambiguous fields where applicable. Normalize only by field policy. Preserve password and key contents and use safe errors and parameterized SQL.
 
 - Supported Go release and compatible pinned dependencies. `gofmt`, `go vet`, tests and static analysis locally; one `go.mod`, one composition root, multiple coherent packages under `internal/`. No .sln, C# namespace rules, primary constructors or `Async` suffix convention. Go functions use descriptive verbs, propagate `context.Context` for I/O and return errors; goroutines only where concurrency is needed and owned/cancelled.
 - Handlers handle transport: parse bounded requests, authenticate/authorize, validate DTO shape, delegate to services and map results/errors to HTTP. Domain rules and transactions belong to application/domain, not controllers or SQL response serializers.

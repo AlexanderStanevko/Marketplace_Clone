@@ -5,6 +5,7 @@
 - Work in small, reviewable increments. State the intended change, relevant constraints and verification plan; inspect existing code first. Do not re-scaffold, rewrite unrelated files or add dependencies without a concrete reason. Update docs/decisions when a design changes; ask for approval for materially different scope or architecture.
 - Native first: use standard browser/Go/PostgreSQL capabilities where sufficient. React + TS, Vite, CSS Modules and native CSS; Go modular monolith, REST, PostgreSQL. No Sass, Tailwind, CSS-in-JS, microservices, Redis or external search engine by default.
 - Prefer understandable code over elaborate abstractions. Avoid premature generic repositories, service locators and needless layers. Keep generated sqlc output separate and regenerate rather than hand-editing it.
+- Follow Semantic Constants, Configuration and Source Ownership in `docs/ENGINEERING_STANDARDS.md`. Name semantic values in their owning modules, centralize validated settings and protocol identifiers, use portable paths, and keep application and reusable verification SQL in their respective SQL sources. Preserve clear local literals and document narrow exceptions.
 
 ## Frontend
 - Strict TypeScript; no unjustified `any`, unsafe casts, or duplicated API models. Local UI state stays local; TanStack Query owns server state; URL owns catalog filters. Add global state only if justified.
@@ -13,10 +14,13 @@
 - No hardcoded homepage content or product inventory in UI. Static UI copy belongs exclusively to centralized typed i18n resources; section renderers may be local; content arrives from backend. Use only approved assets and clearly mark demo checkout.
 
 ## Backend and data
+- Use Section 17 of `docs/DOMAIN_DESIGN_ROADMAP.md` for the domain schema. Goose migrations are the source for sqlc. Keep migrations explicit. Use a deliberately enrolled persistent local database for development fixtures and fresh disposable databases for destructive verification. The retired application health routes stay retired.
+- Use the documented `go run ./cmd/dbverify` workflows for forward migrations, development seed, disposable rollback/verification and read-only drift inspection. Keep generated persistence types inside adapters and database infrastructure. Run `go run ./cmd/archcheck` from `backend/`.
+- Validate and bound external inputs, reject unexpected and ambiguous fields where applicable, and normalize only according to field policy. Preserve passwords and activation key contents.
 - HTTP handlers decode/validate/authenticate and delegate; application services enforce business rules and own transaction boundaries. SQL is parameterized; use migrations, constraints and explicit transactions.
 - Store EUR amounts in integer cents. Never trust client prices, ownership, totals, payment status or inventory. Allocate each key once under database locks and unique constraints; retry with the same idempotency key after uncertain checkout outcomes.
 - Use opaque server-side sessions and secure cookie settings, CSRF defenses, password hashing, bounded input/rate limiting and resource ownership checks. Never expose inventory keys outside authenticated owned order details. Do not log secrets, passwords, session identifiers or key values.
-- Never run destructive database or Git commands against user data without explicit authorization. Seed/reset only disposable development databases. Never commit secrets, browser profiles, production data or unlicensed assets.
+- Never run destructive database or Git commands against user data without explicit authorization. Seed only enrolled local development or run-owned disposable databases. Reset only authorized disposable targets. Never commit secrets, browser profiles, production data or unlicensed assets.
 
 ## Verification and delivery
 - Run applicable formatter, lint, typecheck, unit and integration checks; run production build and relevant E2E tests before completing a vertical slice. Report exactly which commands ran and failures or skipped checks. Do not fabricate results.

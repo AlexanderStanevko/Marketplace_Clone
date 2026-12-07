@@ -7,9 +7,18 @@ import (
 	"time"
 )
 
+const (
+	fallbackRoute   = "/"
+	requestLogEvent = "http request"
+	logRequestID    = "request_id"
+	logRoute        = "route"
+	logStatus       = "status"
+	logDurationMS   = "duration_ms"
+)
+
 func NewRouter(logger *slog.Logger) http.Handler {
 	mux := http.NewServeMux()
-	mux.HandleFunc("/", func(w http.ResponseWriter, _ *http.Request) {
+	mux.HandleFunc(fallbackRoute, func(w http.ResponseWriter, _ *http.Request) {
 		writeError(w, notFound)
 	})
 	return logRequests(logger, mux)
@@ -49,11 +58,11 @@ func logRequests(logger *slog.Logger, next *http.ServeMux) http.Handler {
 		if status == 0 {
 			status = http.StatusOK
 		}
-		logger.InfoContext(r.Context(), "http request",
-			"request_id", requestID,
-			"route", r.Pattern,
-			"status", status,
-			"duration_ms", time.Since(start).Milliseconds(),
+		logger.InfoContext(r.Context(), requestLogEvent,
+			logRequestID, requestID,
+			logRoute, r.Pattern,
+			logStatus, status,
+			logDurationMS, time.Since(start).Milliseconds(),
 		)
 	})
 }

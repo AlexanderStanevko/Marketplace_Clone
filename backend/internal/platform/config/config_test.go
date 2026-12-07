@@ -4,6 +4,7 @@ import (
 	"log/slog"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestLoadUsesDefaultsAndValidOverrides(t *testing.T) {
@@ -22,6 +23,7 @@ func TestLoadUsesDefaultsAndValidOverrides(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			tt.want.Database = Database{ConnectTimeout: 5 * time.Second, QueryTimeout: 3 * time.Second, MaxConns: 8}
 			lookup := func(key string) (string, bool) {
 				value, exists := tt.env[key]
 				return value, exists
@@ -46,6 +48,12 @@ func TestLoadRejectsInvalidSettings(t *testing.T) {
 		{"port out of range", "HTTP_ADDR", "localhost:65536"},
 		{"ephemeral port", "HTTP_ADDR", "localhost:0"},
 		{"invalid log level", "LOG_LEVEL", "verbose-without-a-level"},
+		{"empty database URL", "DATABASE_URL", ""},
+		{"invalid database URL", "DATABASE_URL", "https://127.0.0.1/db"},
+		{"missing database name", "DATABASE_URL", "postgres://127.0.0.1/"},
+		{"excessive connection timeout", "DATABASE_CONNECT_TIMEOUT", "61s"},
+		{"zero query timeout", "DATABASE_QUERY_TIMEOUT", "0s"},
+		{"invalid pool size", "DATABASE_MAX_CONNS", "65"},
 	}
 
 	for _, tt := range tests {

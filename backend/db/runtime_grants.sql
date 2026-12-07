@@ -1,0 +1,31 @@
+-- The runtime_role is an existing login created by the operator.
+\set ON_ERROR_STOP on
+\if :{?runtime_role}
+\else
+DO $$ BEGIN RAISE EXCEPTION 'runtime_role is required'; END $$;
+\endif
+\if :{?target_database}
+\else
+DO $$ BEGIN RAISE EXCEPTION 'target_database is required'; END $$;
+\endif
+SELECT current_database() = :'target_database' AND session_user = current_user
+   AND EXISTS (SELECT FROM pg_database WHERE datname = current_database() AND pg_get_userbyid(datdba) = current_user)
+   AND EXISTS (
+       SELECT FROM pg_roles role
+       WHERE rolname = :'runtime_role' AND rolname <> current_user AND rolcanlogin AND NOT rolinherit
+         AND NOT rolsuper AND NOT rolcreatedb AND NOT rolcreaterole AND NOT rolreplication AND NOT rolbypassrls
+         AND NOT EXISTS (SELECT FROM pg_auth_members membership WHERE member = role.oid)
+         AND NOT EXISTS (
+             SELECT FROM pg_class relation
+             WHERE relnamespace = 'public'::regnamespace AND relowner = role.oid
+         )
+   ) AS valid_target \gset
+\if :valid_target
+\else
+DO $$ BEGIN RAISE EXCEPTION 'runtime grants refused the database, owner or login'; END $$;
+\endif
+
+GRANT CONNECT ON DATABASE :"target_database" TO :"runtime_role";
+GRANT USAGE ON SCHEMA public TO :"runtime_role";
+GRANT SELECT ON catalog_items, products, platforms, regions, catalog_item_images,
+    catalog_visible_items, catalog_visible_products, marketplace_offer_availability TO :"runtime_role";
