@@ -11,7 +11,7 @@ import {
   publicErrorCodes,
 } from '@/shared/api';
 
-import { accountQueryNamespace, sessionQueryPolicy } from './session-policy';
+import { accountQueryNamespace, csrfHeader, sessionQueryPolicy } from './session-policy';
 import type { Login, Registration, Session } from './session.types';
 
 const endpoints = {
@@ -20,7 +20,6 @@ const endpoints = {
   register: '/auth/register',
   logout: '/auth/logout',
 } as const;
-const csrfHeader = 'X-CSRF-Token';
 const sessionKey = ['identity', 'session'] as const;
 const sessionFilter = { queryKey: sessionKey, exact: true };
 const sessionChannelName = 'marketplace-session';

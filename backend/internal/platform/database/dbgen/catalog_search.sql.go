@@ -7,6 +7,8 @@ package dbgen
 
 import (
 	"context"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const listCatalogFilterOptions = `-- name: ListCatalogFilterOptions :many
@@ -101,12 +103,12 @@ candidates AS MATERIALIZED (
       ))
 ),
 candidate_prices AS MATERIALIZED (
-    SELECT price.product_id, price.amount, price.currency
-    FROM catalog_current_prices(ARRAY(SELECT id FROM candidates)) AS price(product_id, amount, currency)
+    SELECT price.product_id, price.amount, price.currency, price.offer_id
+    FROM catalog_current_offers(ARRAY(SELECT id FROM candidates)) AS price(product_id, amount, currency, offer_id)
     WHERE $6::boolean AND EXISTS (SELECT FROM candidates)
 ),
 selected AS MATERIALIZED (
-    SELECT candidate.id, candidate.name, candidate.created_at, candidate.score, price.amount, price.currency,
+    SELECT candidate.id, candidate.name, candidate.created_at, candidate.score, price.amount, price.currency, price.offer_id,
            row_number() OVER (ORDER BY
                CASE WHEN $7::text = 'relevance' THEN candidate.score END DESC,
                CASE WHEN $7::text = 'newest' THEN candidate.created_at END DESC,
@@ -128,14 +130,14 @@ selected AS MATERIALIZED (
     LIMIT $12::integer OFFSET $11::integer
 ),
 page_prices AS (
-    SELECT id AS product_id, amount, currency FROM selected WHERE $6::boolean
+    SELECT id AS product_id, amount, currency, offer_id FROM selected WHERE $6::boolean
     UNION ALL
-    SELECT price.product_id, price.amount, price.currency
-    FROM catalog_current_prices(ARRAY(SELECT id FROM selected)) AS price(product_id, amount, currency)
+    SELECT price.product_id, price.amount, price.currency, price.offer_id
+    FROM catalog_current_offers(ARRAY(SELECT id FROM selected)) AS price(product_id, amount, currency, offer_id)
     WHERE NOT $6::boolean AND EXISTS (SELECT FROM selected)
 )
 SELECT facts.id, facts.slug, facts.name, facts.created_at, facts.catalog_item_id, facts.catalog_item_slug, facts.product_type, facts.image_url, facts.alt_text, facts.platform_code, facts.platform_name, facts.region_code, facts.region_name, facts.reference_price_minor, facts.reference_currency, coalesce(price.amount, 0)::bigint AS price_minor,
-       coalesce(price.currency, '')::text AS currency_code
+       coalesce(price.currency, '')::text AS currency_code, price.offer_id::uuid AS lowest_priced_offer_id
 FROM selected page
 JOIN catalog_product_facts facts ON facts.id = page.id
 LEFT JOIN page_prices price ON price.product_id = page.id
@@ -158,9 +160,10 @@ type SearchCatalogParams struct {
 }
 
 type SearchCatalogRow struct {
-	CatalogProductFact CatalogProductFact
-	PriceMinor         int64
-	CurrencyCode       string
+	CatalogProductFact  CatalogProductFact
+	PriceMinor          int64
+	CurrencyCode        string
+	LowestPricedOfferID pgtype.UUID
 }
 
 // Typed zero/empty values represent an absent price only at the sqlc boundary.
@@ -204,6 +207,7 @@ func (q *Queries) SearchCatalog(ctx context.Context, arg SearchCatalogParams) ([
 			&i.CatalogProductFact.ReferenceCurrency,
 			&i.PriceMinor,
 			&i.CurrencyCode,
+			&i.LowestPricedOfferID,
 		); err != nil {
 			return nil, err
 		}

@@ -22,6 +22,7 @@ const product: ProductSummary = {
   region: { code: 'global', name: 'Global' },
   available: true,
   price: { amountMinor: 1200, currency: 'EUR' },
+  lowestPricedOfferId: '00000008-0000-4000-8000-000000000001',
   referencePrice: { amountMinor: 2000, currency: 'EUR' },
   discountPercent: 40,
 };
@@ -52,6 +53,7 @@ describe('ProductCard', () => {
       ...product,
       available: false,
       price: null,
+      lowestPricedOfferId: null,
       referencePrice: null,
       discountPercent: null,
       imagePath: '//example.invalid/unsafe.png',
@@ -73,6 +75,47 @@ describe('ProductCard', () => {
     expect(isProductSummary({ ...product, price: { amountMinor: 1200, currency: 'USD' } })).toBe(
       false,
     );
+  });
+
+  it('keeps the artwork action outside the product link and validates the displayed offer', () => {
+    const markup = renderToStaticMarkup(
+      <I18nextProvider i18n={i18n}>
+        <MemoryRouter>
+          <ProductCard
+            product={product}
+            artworkAction={<button type="button" aria-label={i18n.t('add', { ns: 'cart' })} />}
+          />
+        </MemoryRouter>
+      </I18nextProvider>,
+    );
+    expect(markup).toMatch(/<button[^>]*><\/button>.*<a[^>]*href="\/products\/variant"/);
+    expect(isProductSummary({ ...product, lowestPricedOfferId: null })).toBe(false);
+    expect(isProductSummary({ ...product, lowestPricedOfferId: 'invalid' })).toBe(false);
+    const soldOut = {
+      ...product,
+      available: false,
+      price: null,
+      referencePrice: null,
+      discountPercent: null,
+    };
+    expect(isProductSummary(soldOut)).toBe(false);
+    expect(isProductSummary({ ...soldOut, lowestPricedOfferId: null })).toBe(true);
+  });
+
+  it('accepts priced and sold-out summaries served before the offer ID was added', () => {
+    const { lowestPricedOfferId, ...legacy } = product;
+    expect(lowestPricedOfferId).toBeDefined();
+    expect(isProductSummary(legacy)).toBe(true);
+    expect(render(legacy)).toContain('href="/products/variant"');
+    expect(
+      isProductSummary({
+        ...legacy,
+        available: false,
+        price: null,
+        referencePrice: null,
+        discountPercent: null,
+      }),
+    ).toBe(true);
   });
 
   it('enforces the documented money bound on the price and the reference price', () => {

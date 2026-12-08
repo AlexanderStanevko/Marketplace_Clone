@@ -17,10 +17,20 @@ export type ProductSummary = {
   region: Reference;
   available: boolean;
   price: Money | null;
+  lowestPricedOfferId?: string | null;
   referencePrice: Money | null;
   discountPercent: number | null;
 };
 
 type ProductLayout = 'catalog' | 'collection';
-export type ProductCardProps = { product: ProductSummary; layout?: ProductLayout };
-export type ProductGridProps = { products: ProductSummary[]; layout: ProductLayout };
+export type ProductCardProps = {
+  product: ProductSummary;
+  layout?: ProductLayout;
+  artworkAction?: ReactNode;
+};
+export type ProductGridProps = {
+  products: ProductSummary[];
+  layout: ProductLayout;
+  renderArtworkAction?: (product: ProductSummary) => ReactNode;
+};
+import type { ReactNode } from 'react';

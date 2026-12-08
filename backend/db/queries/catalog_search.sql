@@ -44,12 +44,12 @@ candidates AS MATERIALIZED (
       ))
 ),
 candidate_prices AS MATERIALIZED (
-    SELECT price.product_id, price.amount, price.currency
-    FROM catalog_current_prices(ARRAY(SELECT id FROM candidates)) AS price(product_id, amount, currency)
+    SELECT price.product_id, price.amount, price.currency, price.offer_id
+    FROM catalog_current_offers(ARRAY(SELECT id FROM candidates)) AS price(product_id, amount, currency, offer_id)
     WHERE sqlc.arg(prices_first)::boolean AND EXISTS (SELECT FROM candidates)
 ),
 selected AS MATERIALIZED (
-    SELECT candidate.*, price.amount, price.currency,
+    SELECT candidate.*, price.amount, price.currency, price.offer_id,
            row_number() OVER (ORDER BY
                CASE WHEN sqlc.arg(sort_mode)::text = 'relevance' THEN candidate.score END DESC,
                CASE WHEN sqlc.arg(sort_mode)::text = 'newest' THEN candidate.created_at END DESC,
@@ -71,15 +71,15 @@ selected AS MATERIALIZED (
     LIMIT sqlc.arg(page_limit)::integer OFFSET sqlc.arg(page_offset)::integer
 ),
 page_prices AS (
-    SELECT id AS product_id, amount, currency FROM selected WHERE sqlc.arg(prices_first)::boolean
+    SELECT id AS product_id, amount, currency, offer_id FROM selected WHERE sqlc.arg(prices_first)::boolean
     UNION ALL
-    SELECT price.product_id, price.amount, price.currency
-    FROM catalog_current_prices(ARRAY(SELECT id FROM selected)) AS price(product_id, amount, currency)
+    SELECT price.product_id, price.amount, price.currency, price.offer_id
+    FROM catalog_current_offers(ARRAY(SELECT id FROM selected)) AS price(product_id, amount, currency, offer_id)
     WHERE NOT sqlc.arg(prices_first)::boolean AND EXISTS (SELECT FROM selected)
 )
 -- Typed zero/empty values represent an absent price only at the sqlc boundary.
 SELECT sqlc.embed(facts), coalesce(price.amount, 0)::bigint AS price_minor,
-       coalesce(price.currency, '')::text AS currency_code
+       coalesce(price.currency, '')::text AS currency_code, price.offer_id::uuid AS lowest_priced_offer_id
 FROM selected page
 JOIN catalog_product_facts facts ON facts.id = page.id
 LEFT JOIN page_prices price ON price.product_id = page.id

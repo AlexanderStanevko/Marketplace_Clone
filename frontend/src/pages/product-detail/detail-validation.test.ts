@@ -19,6 +19,7 @@ const fixture: ProductDetails = {
     platform: { code: 'example', name: 'Example' },
     region: { code: 'global', name: 'Global' },
     price: { amountMinor: 2300, currency: 'EUR' },
+    lowestPricedOfferId: '00000008-0000-4000-8000-000000000001',
     available: true,
     referencePrice: null,
     discountPercent: null,

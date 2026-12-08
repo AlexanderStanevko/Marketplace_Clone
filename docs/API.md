@@ -64,19 +64,30 @@ The user projection contains `id`, canonical `email` and `displayName`. POST req
 
 The public [error registry](../contracts/error-codes.json) distinguishes malformed input, generic invalid credentials, missing or invalid sessions, failed Origin or CSRF verification, unavailable registration, rate limits and service failures. Expired, revoked and inactive-account sessions all return `AUTHENTICATION_REQUIRED`.
 
+## Shopping cart
+
+| Method | Path | Request | Successful response |
+|---|---|---|---|
+| POST | `/api/v1/cart/preview` | `{items: [{offerId, quantity}]}` | 200 with a public cart projection |
+| GET | `/api/v1/cart` | Authenticated session | 200 with current owner cart |
+| POST | `/api/v1/cart/items` | `{offerId, quantity}` and `Idempotency-Key` | 200 with operation outcome and current owner cart |
+| PATCH | `/api/v1/cart/items/{offerId}` | `{quantity}` | 200 with current owner cart |
+| DELETE | `/api/v1/cart/items/{offerId}` | Empty body | 200 with current owner cart |
+| DELETE | `/api/v1/cart/items` | Empty body | 200 with current owner cart |
+| POST | `/api/v1/cart/merge` | Nonempty `{items: [{offerId, quantity}]}` and `Idempotency-Key` | 200 with per-offer results and current owner cart |
+
+Cart endpoints accept no query parameters. JSON must use UTF-8, fit within 8,192 bytes and contain exactly the documented fields with integral quantities. UUIDs are case-insensitive on input and normalized before duplicate checks and hashing. Arrays allow up to 50 distinct offers and 100 total units. Every account mutation requires the exact trusted Origin, an authenticated session and its CSRF header. No payload supplies buyer identity or pricing.
+
+The cart projection includes `ownerId`, `items`, `quantity`, `version`, `currency` and `subtotalMinor`. Public preview uses null owner and initial price, with version zero. Account GET returns a logical empty version-zero cart if absent. Each line contains its offer, quantity, nullable public product and seller data, nullable current and initial unit prices, a nullable line total, a price-change flag, stock and availability. Nonpublic product metadata is withheld. Prices are EUR minor units. A purchasable subtotal includes only lines fully available at their selected quantities.
+
+Both idempotent operations return `{cart, appliedVersion, merge, replayed}`. The stored result preserves the original applied version and merge decisions, including per-offer accepted and rejected quantities and a reason when partially or wholly rejected. On replay, the separately read cart is the current state and may have advanced beyond the operation version. A different payload conflicts. An expired record refuses replay. A missing line on PATCH returns 404. Limit and unavailable additions, replay conflicts and expired replays return 409 with distinct codes. See the [exact OpenAPI schemas](../contracts/openapi.yaml).
+
 ## Planned endpoints
 
 Paths are relative to `/api/v1`. Use JSON, UUID identifiers, UTC instants and integer minor units with an explicit currency. The error envelope carries a stable code, safe message, structured details and request ID. Client localization uses the code. Authentication derives ownership from the validated session, and authenticated mutations require configured Origin and session-bound CSRF checks.
 
 | Method | Path | Planned behavior |
 |---|---|---|
-| POST | /cart/preview | Read-only batched preview of guest offer IDs and quantities |
-| GET | /cart | Owner's current cart, or a logical empty cart without a write |
-| POST | /cart/items | Add quantities with a UUID Idempotency-Key |
-| PATCH | /cart/items/{offerId} | Set an absolute positive quantity |
-| DELETE | /cart/items/{offerId} | Remove one offer line |
-| DELETE | /cart/items | Clear the cart |
-| POST | /cart/merge | Idempotent additive guest merge with accepted and rejected quantities |
 | POST | /checkout/quote | Authoritative five-minute signed quote bound to buyer, cart version and exact line facts |
 | POST | /checkout/confirm | Confirm `quoteToken` with `paymentSimulation` set to `SUCCESS` or `DECLINE` and a UUID Idempotency-Key. Return safe order metadata on success. |
 | GET | /orders, /orders/{orderId} | Owner-scoped history and snapshots without key contents |
@@ -85,6 +96,10 @@ Paths are relative to `/api/v1`. Use JSON, UUID identifiers, UTC instants and in
 ## Pricing and availability
 
 Products are catalog-item variants. Filter by type, platform, region, genre and lowest currently purchasable price. An unavailable variant has a null minimum price. Catalog search matches catalog and variant names, prioritizes exact/prefix/substring before bounded fuzzy matching, and uses prefix only for 1–2 character queries.
+
+Product summaries carry `lowestPricedOfferId` alongside the minimum price. Both come from the same active, in-stock offer for the visible variant. Equal prices use the lowest offer UUID. Both fields are null when there is no purchasable offer. Homepage, catalog, search suggestions and product details share that projection. Product-card quick add sends the displayed offer ID through the existing cart flow. The cart revalidates the specific offer at submission time.
+
+A frontend served alongside an older API can render summaries that omit `lowestPricedOfferId`. Those cards remain navigable and omit Quick Add. When the property is present, the frontend checks its type and consistency with availability.
 
 Cart read models show current offer price, selected quantity, available quantity and price changes from the account line's initial price snapshot. Exclude unavailable lines from the purchasable subtotal and block confirmation while any line is invalid. The issue precedence is missing offer, unpublished/inactive-reference product, inactive seller, inactive offer, no stock, insufficient stock, then available. Keep unavailable lines editable for reductions or removal. Limits are 1–10 per offer, 50 distinct offers and 100 total units.
 

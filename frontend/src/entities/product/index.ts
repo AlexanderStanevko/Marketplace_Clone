@@ -2,7 +2,7 @@ export { ProductCard } from './ProductCard';
 export { catalogPath, productPath, productRoute, productSlugParam } from './product-path';
 export { formatMoney } from './format-money';
 export { ProductGrid } from './ProductGrid';
-export type { Money, ProductSummary } from './product.types';
+export type { Money, ProductGridProps, ProductSummary } from './product.types';
 export { isMoney, isProductSummary, isProductType, isReference } from './product-validation';
 export {
   euroFractionDigits,

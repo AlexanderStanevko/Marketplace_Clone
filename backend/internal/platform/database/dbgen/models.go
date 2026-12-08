@@ -98,6 +98,49 @@ func (ns NullHomepageSectionType) Value() (driver.Value, error) {
 	return string(ns.HomepageSectionType), nil
 }
 
+type IdempotencyOperation string
+
+const (
+	IdempotencyOperationCARTADD   IdempotencyOperation = "CART_ADD"
+	IdempotencyOperationCARTMERGE IdempotencyOperation = "CART_MERGE"
+	IdempotencyOperationCHECKOUT  IdempotencyOperation = "CHECKOUT"
+)
+
+func (e *IdempotencyOperation) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = IdempotencyOperation(s)
+	case string:
+		*e = IdempotencyOperation(s)
+	default:
+		return fmt.Errorf("unsupported scan type for IdempotencyOperation: %T", src)
+	}
+	return nil
+}
+
+type NullIdempotencyOperation struct {
+	IdempotencyOperation IdempotencyOperation
+	Valid                bool // Valid is true if IdempotencyOperation is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullIdempotencyOperation) Scan(value interface{}) error {
+	if value == nil {
+		ns.IdempotencyOperation, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.IdempotencyOperation.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullIdempotencyOperation) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.IdempotencyOperation), nil
+}
+
 type ProductType string
 
 const (
@@ -143,6 +186,26 @@ func (ns NullProductType) Value() (driver.Value, error) {
 	return string(ns.ProductType), nil
 }
 
+type CatalogPricedSummary struct {
+	ID                  pgtype.UUID
+	Slug                string
+	Name                string
+	CreatedAt           pgtype.Timestamptz
+	CatalogItemID       pgtype.UUID
+	CatalogItemSlug     string
+	ProductType         ProductType
+	ImageURL            string
+	AltText             *string
+	PlatformCode        string
+	PlatformName        string
+	RegionCode          string
+	RegionName          string
+	PriceMinor          *int64
+	CurrencyCode        *string
+	ReferenceMinor      *int64
+	LowestPricedOfferID pgtype.UUID
+}
+
 type CatalogProductFact struct {
 	ID                  pgtype.UUID
 	Slug                string
@@ -159,23 +222,4 @@ type CatalogProductFact struct {
 	RegionName          string
 	ReferencePriceMinor *int64
 	ReferenceCurrency   *string
-}
-
-type CatalogProductSummary struct {
-	ID              pgtype.UUID
-	Slug            string
-	Name            string
-	CreatedAt       pgtype.Timestamptz
-	CatalogItemID   pgtype.UUID
-	CatalogItemSlug string
-	ProductType     ProductType
-	ImageURL        string
-	AltText         *string
-	PlatformCode    string
-	PlatformName    string
-	RegionCode      string
-	RegionName      string
-	PriceMinor      *int64
-	CurrencyCode    *string
-	ReferenceMinor  *int64
 }

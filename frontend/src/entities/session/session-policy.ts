@@ -5,6 +5,7 @@ export const identityLimits = {
   maxPassword: 128,
 } as const;
 export const accountQueryNamespace = 'account';
+export const csrfHeader = 'X-CSRF-Token';
 export const sessionQueryPolicy = {
   staleTime: 30_000,
   gcTime: 10 * 60_000,

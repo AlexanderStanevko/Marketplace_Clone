@@ -14,8 +14,14 @@ const errorKeys = {
   [publicErrorCodes.csrfValidationFailed]: 'csrfValidationFailed',
   [publicErrorCodes.registrationFailed]: 'registrationFailed',
   [publicErrorCodes.rateLimited]: 'rateLimited',
+  [publicErrorCodes.idempotencyConflict]: 'idempotencyConflict',
+  [publicErrorCodes.idempotencyExpired]: 'idempotencyExpired',
+  [publicErrorCodes.cartLimitExceeded]: 'cartLimitExceeded',
+  [publicErrorCodes.cartOfferUnavailable]: 'cartOfferUnavailable',
   [clientErrorCodes.network]: 'network',
   [clientErrorCodes.unexpected]: 'unexpected',
+  [clientErrorCodes.cartStorage]: 'cartStorage',
+  [clientErrorCodes.cartBusy]: 'cartBusy',
 } satisfies Record<ApiErrorCode, keyof typeof errors>;
 
 export function getApiErrorKey(error: unknown) {

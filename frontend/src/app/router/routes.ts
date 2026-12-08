@@ -1,5 +1,6 @@
 import { catalogPath, productRoute } from '@/entities/product';
 import { signInPath, signUpPath } from '@/entities/session';
+import { cartPath } from '@/features/cart';
 
 export const routes = {
   home: '/',
@@ -7,5 +8,6 @@ export const routes = {
   product: productRoute,
   signIn: signInPath,
   signUp: signUpPath,
+  cart: cartPath,
   notFound: '*',
 } as const;

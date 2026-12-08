@@ -120,12 +120,12 @@ async function verify(width) {
 
   try {
     await page.goto(origin + catalog);
-    const cart = page.getByRole('button', { name: 'Cart' });
+    const cart = page.getByRole('link', { name: 'Cart', exact: true });
     const signIn = page.getByRole('link', { name: 'Sign in' });
     await signIn.waitFor();
     firstReads.take([401], 'cold signed-out load');
     let startupCancellations = firstReads.checkStartup('cold signed-out load cancellation');
-    assert.equal(await cart.isDisabled(), true);
+    assert.equal(await cart.getAttribute('href'), '/cart');
     assert.ok((await cart.boundingBox()).x < (await signIn.boundingBox()).x);
     await signIn.click();
     await page.getByRole('link', { name: 'Create account' }).click();

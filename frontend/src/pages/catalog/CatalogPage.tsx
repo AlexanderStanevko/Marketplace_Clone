@@ -4,12 +4,12 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 
 import {
-  ProductGrid,
   catalogParamsFor,
   firstCatalogPage,
   hasCatalogFilters,
   newCatalogSearch,
 } from '@/entities/product';
+import { ShoppableProductGrid } from '@/features/cart';
 import { CatalogFiltersPanel } from '@/features/catalog-filters';
 import { Container, RequestState } from '@/shared/ui';
 
@@ -66,7 +66,7 @@ export function CatalogPage() {
           {query.data &&
             (query.data.items.length > 0 ? (
               <>
-                <ProductGrid products={query.data.items} layout="catalog" />
+                <ShoppableProductGrid products={query.data.items} layout="catalog" />
                 <CatalogPagination
                   page={page}
                   hasNext={query.data.hasNext}

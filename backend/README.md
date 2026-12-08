@@ -69,3 +69,7 @@ Set `AUTH_MODE=development` for loopback HTTP, or `AUTH_MODE=production` for HTT
 The defaults are 60 attempts per peer IP and 12 per canonical email over a 15-minute window, with at most four concurrent Argon2id operations. Override with `AUTH_IP_LIMIT`, `AUTH_ACCOUNT_LIMIT` and `AUTH_HASH_CONCURRENCY`. Rate limits are process-local and use the direct network peer. A reverse proxy shares a peer bucket until a trusted forwarding policy is implemented. An unconfigured instance keeps the public marketplace available with authentication disabled. An enabled instance requires PostgreSQL, a valid origin, a CSRF secret and working identity grants before it listens.
 
 Production uses `__Host-session` with Secure, HttpOnly, SameSite=Lax and Path=/. Loopback HTTP uses a separate development cookie. Accounts have no email ownership verification or password recovery. Session cleanup of expired or revoked records remains an operator concern.
+
+### Shopping cart upgrade
+
+Run `go run ./cmd/dbverify migrate-up` with the authorized migration connection to apply cart migration 012 and quick-add pricing migration 013. Reapply `db/runtime_grants.sql` as the database owner using the expected database and restricted runtime login. Cart uses the same authentication environment variables. Guest preview requires only the configured database. The optional [expired replay cleanup](db/maintenance/expired_cart_replays.sql) is an owner-operated bounded batch for completed cart replay records.

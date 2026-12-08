@@ -25,11 +25,22 @@ export function isProductSummary(value: unknown): value is ProductSummary {
     return false;
   }
 
+  const offerId = value.lowestPricedOfferId;
   if (value.available === false) {
-    return value.price === null && value.referencePrice === null && value.discountPercent === null;
+    return (
+      value.price === null &&
+      (offerId === undefined || offerId === null) &&
+      value.referencePrice === null &&
+      value.discountPercent === null
+    );
   }
 
-  if (value.available !== true || !isMoney(value.price)) {
+  // An older API can omit the offer ID while still serving valid catalog data.
+  if (
+    value.available !== true ||
+    !isMoney(value.price) ||
+    (offerId !== undefined && !isUuid(offerId))
+  ) {
     return false;
   }
 

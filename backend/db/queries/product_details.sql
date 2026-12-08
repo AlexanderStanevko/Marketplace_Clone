@@ -1,6 +1,7 @@
 -- name: GetProductDetails :one
 SELECT sqlc.embed(facts), item.description,
        coalesce(price.amount, 0)::bigint AS price_minor, coalesce(price.currency, '')::text AS currency_code,
+       price.offer_id::uuid AS lowest_priced_offer_id,
        coalesce(game.developer, '')::text AS developer, coalesce(game.publisher, '')::text AS publisher,
        game.release_date, coalesce(edition.edition, '')::text AS edition,
        coalesce(gift.face_value_minor, 0)::bigint AS face_value_minor,
@@ -9,7 +10,7 @@ SELECT sqlc.embed(facts), item.description,
        coalesce(subscription.duration_unit::text, '')::text AS duration_unit
 FROM catalog_product_facts facts
 JOIN catalog_items item ON item.id = facts.catalog_item_id
-LEFT JOIN catalog_current_prices(ARRAY[facts.id]) AS price(product_id, amount, currency) ON price.product_id = facts.id
+LEFT JOIN catalog_current_offers(ARRAY[facts.id]) AS price(product_id, amount, currency, offer_id) ON price.product_id = facts.id
 LEFT JOIN game_details game ON game.catalog_item_id = item.id
 LEFT JOIN game_variants edition ON edition.product_id = facts.id
 LEFT JOIN gift_card_details gift ON gift.product_id = facts.id

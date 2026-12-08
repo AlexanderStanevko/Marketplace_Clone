@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
-import { ProductGrid } from '@/entities/product';
+import { ShoppableProductGrid } from '@/features/cart';
 import { Artwork, RequestState } from '@/shared/ui';
 
 import {
@@ -71,7 +71,7 @@ export function HomepageSections({ sections, catalogTo }: HomepageSectionsProps)
         return (
           <section className={styles.section} key={section.id} aria-labelledby={headingId}>
             <h2 id={headingId}>{heading}</h2>
-            <ProductGrid products={section.items} layout="collection" />
+            <ShoppableProductGrid products={section.items} layout="collection" />
           </section>
         );
       })}

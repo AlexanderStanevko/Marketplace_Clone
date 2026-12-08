@@ -16,7 +16,7 @@ export function Button({
       {...props}
       type={type}
       disabled={disabled || loading}
-      aria-busy={loading || undefined}
+      aria-busy={loading || props['aria-busy']}
       className={[styles.button, styles[variant], className].filter(Boolean).join(' ')}
     >
       <span className={styles.label}>{children}</span>

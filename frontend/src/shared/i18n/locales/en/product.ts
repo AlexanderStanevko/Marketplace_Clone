@@ -52,6 +52,4 @@ export const product = {
   chooseSeller: 'Choose an available seller offer.',
   selectionLost: 'The offer you selected is no longer available. Choose another offer to continue.',
   priceUnavailable: 'No purchasable offers right now.',
-  addToCart: 'Add to cart',
-  cartUnavailable: 'Cart is currently unavailable.',
 } as const;

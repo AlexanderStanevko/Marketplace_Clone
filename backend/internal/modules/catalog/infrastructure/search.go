@@ -6,6 +6,7 @@ import (
 
 	"github.com/AlexanderStanevko/Marketplace_Clone/backend/internal/modules/catalog"
 	"github.com/AlexanderStanevko/Marketplace_Clone/backend/internal/platform/database/dbgen"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 func (s *Summaries) Page(ctx context.Context, criteria catalog.Criteria, offset, limit int32) ([]catalog.ProductSummary, error) {
@@ -32,11 +33,11 @@ func array(values []string) []string {
 	return values
 }
 
-func searchedSummary(row dbgen.SearchCatalogRow) dbgen.CatalogProductSummary {
-	return pricedFact(row.CatalogProductFact, row.PriceMinor, row.CurrencyCode)
+func searchedSummary(row dbgen.SearchCatalogRow) dbgen.CatalogPricedSummary {
+	return pricedFact(row.CatalogProductFact, row.PriceMinor, row.CurrencyCode, row.LowestPricedOfferID)
 }
 
-func pricedFact(f dbgen.CatalogProductFact, amount int64, currencyCode string) dbgen.CatalogProductSummary {
+func pricedFact(f dbgen.CatalogProductFact, amount int64, currencyCode string, offerID pgtype.UUID) dbgen.CatalogPricedSummary {
 	var price *int64
 	var currency *string
 	var reference *int64
@@ -46,11 +47,11 @@ func pricedFact(f dbgen.CatalogProductFact, amount int64, currencyCode string) d
 			reference = f.ReferencePriceMinor
 		}
 	}
-	return dbgen.CatalogProductSummary{
+	return dbgen.CatalogPricedSummary{
 		ID: f.ID, Slug: f.Slug, Name: f.Name, CatalogItemID: f.CatalogItemID, CatalogItemSlug: f.CatalogItemSlug,
 		ProductType: f.ProductType, ImageURL: f.ImageURL, AltText: f.AltText, PlatformCode: f.PlatformCode,
 		PlatformName: f.PlatformName, RegionCode: f.RegionCode, RegionName: f.RegionName,
-		PriceMinor: price, CurrencyCode: currency, ReferenceMinor: reference,
+		PriceMinor: price, CurrencyCode: currency, ReferenceMinor: reference, LowestPricedOfferID: offerID,
 	}
 }
 

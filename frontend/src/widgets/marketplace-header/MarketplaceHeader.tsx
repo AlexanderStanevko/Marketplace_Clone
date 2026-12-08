@@ -1,11 +1,11 @@
-import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink } from 'react-router';
 
 import { ProductSearch } from '@/features/product-search';
-import { Container, IconButton } from '@/shared/ui';
+import { Container } from '@/shared/ui';
 
 import { AccountControl } from './AccountControl';
+import { CartControl } from './CartControl';
 import type { MarketplaceHeaderProps } from './MarketplaceHeader.types';
 
 import icons from './HeaderIcons.module.css';
@@ -13,7 +13,6 @@ import styles from './MarketplaceHeader.module.css';
 
 export function MarketplaceHeader({ homeTo, catalogTo }: MarketplaceHeaderProps) {
   const { t } = useTranslation('shell');
-  const statusId = useId();
 
   return (
     <header className={styles.header}>
@@ -30,27 +29,7 @@ export function MarketplaceHeader({ homeTo, catalogTo }: MarketplaceHeaderProps)
           <ProductSearch catalogTo={catalogTo} icon={<span className={icons.magnifier} />} />
         </div>
         <div className={styles.actions}>
-          <IconButton
-            label={t('cart')}
-            icon={
-              <svg
-                className={icons.cart}
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M2 3h3l3 13h11l3-9H6" />
-                <circle cx="9" cy="21" r="1" />
-                <circle cx="18" cy="21" r="1" />
-              </svg>
-            }
-            aria-describedby={statusId}
-            collapseLabelOnNarrowViewport
-            disabled
-          />
+          <CartControl />
           <AccountControl />
         </div>
         <div className={styles.lower}>
@@ -62,9 +41,6 @@ export function MarketplaceHeader({ homeTo, catalogTo }: MarketplaceHeaderProps)
               {t('catalog')}
             </NavLink>
           </nav>
-          <p className={styles.status} id={statusId}>
-            {t('controlsUnavailable')}
-          </p>
         </div>
       </Container>
     </header>

@@ -14,6 +14,7 @@ import (
 const getProductDetails = `-- name: GetProductDetails :one
 SELECT facts.id, facts.slug, facts.name, facts.created_at, facts.catalog_item_id, facts.catalog_item_slug, facts.product_type, facts.image_url, facts.alt_text, facts.platform_code, facts.platform_name, facts.region_code, facts.region_name, facts.reference_price_minor, facts.reference_currency, item.description,
        coalesce(price.amount, 0)::bigint AS price_minor, coalesce(price.currency, '')::text AS currency_code,
+       price.offer_id::uuid AS lowest_priced_offer_id,
        coalesce(game.developer, '')::text AS developer, coalesce(game.publisher, '')::text AS publisher,
        game.release_date, coalesce(edition.edition, '')::text AS edition,
        coalesce(gift.face_value_minor, 0)::bigint AS face_value_minor,
@@ -22,7 +23,7 @@ SELECT facts.id, facts.slug, facts.name, facts.created_at, facts.catalog_item_id
        coalesce(subscription.duration_unit::text, '')::text AS duration_unit
 FROM catalog_product_facts facts
 JOIN catalog_items item ON item.id = facts.catalog_item_id
-LEFT JOIN catalog_current_prices(ARRAY[facts.id]) AS price(product_id, amount, currency) ON price.product_id = facts.id
+LEFT JOIN catalog_current_offers(ARRAY[facts.id]) AS price(product_id, amount, currency, offer_id) ON price.product_id = facts.id
 LEFT JOIN game_details game ON game.catalog_item_id = item.id
 LEFT JOIN game_variants edition ON edition.product_id = facts.id
 LEFT JOIN gift_card_details gift ON gift.product_id = facts.id
@@ -31,18 +32,19 @@ WHERE facts.id = (SELECT requested.id FROM products requested WHERE requested.sl
 `
 
 type GetProductDetailsRow struct {
-	CatalogProductFact CatalogProductFact
-	Description        string
-	PriceMinor         int64
-	CurrencyCode       string
-	Developer          string
-	Publisher          string
-	ReleaseDate        pgtype.Date
-	Edition            string
-	FaceValueMinor     int64
-	FaceCurrency       string
-	Duration           int32
-	DurationUnit       string
+	CatalogProductFact  CatalogProductFact
+	Description         string
+	PriceMinor          int64
+	CurrencyCode        string
+	LowestPricedOfferID pgtype.UUID
+	Developer           string
+	Publisher           string
+	ReleaseDate         pgtype.Date
+	Edition             string
+	FaceValueMinor      int64
+	FaceCurrency        string
+	Duration            int32
+	DurationUnit        string
 }
 
 func (q *Queries) GetProductDetails(ctx context.Context, slug string) (GetProductDetailsRow, error) {
@@ -67,6 +69,7 @@ func (q *Queries) GetProductDetails(ctx context.Context, slug string) (GetProduc
 		&i.Description,
 		&i.PriceMinor,
 		&i.CurrencyCode,
+		&i.LowestPricedOfferID,
 		&i.Developer,
 		&i.Publisher,
 		&i.ReleaseDate,

@@ -9,6 +9,12 @@ export const errors = {
   csrfValidationFailed: 'The request could not be verified. Reload the page and try again.',
   registrationFailed: 'We could not create the account with those details.',
   rateLimited: 'Too many attempts. Try again later.',
+  idempotencyConflict: 'This retry conflicts with the original cart change. Review your cart.',
+  idempotencyExpired: 'The retry window expired. Review your current cart.',
+  cartLimitExceeded: 'This quantity would exceed a cart limit.',
+  cartOfferUnavailable: 'The selected offer or quantity is no longer available.',
   network: 'The backend could not be reached. Check the connection and try again.',
   unexpected: 'The request could not be completed. Try again.',
+  cartStorage: 'Cart changes require browser storage and a secure connection.',
+  cartBusy: 'Another tab is changing this cart. Wait for it to finish and try again.',
 } as const;

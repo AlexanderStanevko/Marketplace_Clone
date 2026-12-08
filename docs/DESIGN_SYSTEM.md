@@ -86,6 +86,12 @@ The hero uses the database's copy and original Neon Harbor artwork. The renderer
 
 Below the 64rem sidebar breakpoint, Catalog uses a shorter heading and places equal-width Filters and Sort controls on one row. Sort retains the platform's native selection interaction. A yellow filter count shows selected values, with one count for an active price range and one for non-default availability. The active area wraps removable chips below the toolbar and shows a yellow Clear all action only when needed. Reference labels come from the filter-options response. A missing reference still has a removable chip with its localized group name. The desktop sidebar retains its existing clear action.
 
+### Shopping cart
+
+The cart uses the measured 635px items and 355px summary proportions with a 20px gap where the viewport allows. Below 62rem it stacks the panels in reading order. Offer rows place artwork, product and seller details above compact quantity actions on narrow screens. Rows and summary reuse the panel surface and 5px radius. The yellow header badge counts selected units, and localized status text explains availability and price changes independently of color. Checkout remains visibly unavailable during the cart milestone.
+
+Purchasable cards place the shared cart icon over the upper-right of the artwork in both card layouts. The action uses the yellow primary surface, existing 5px rounding and the 44px touch target. Confirmation briefly changes the icon to a checkmark and announces success. Errors appear next to the button. The button is independently keyboard-focusable from the product link.
+
 ## Asset and validation policy
 
 Use original or permissively licensed demo art and icons; document attribution and font license. Do not embed original Eneba assets or screenshots in deployed UI without permission. Clearly identify educational demo. Screenshot baseline comes from our implementation; compare against reference audit locally. Test layout, keyboard/focus, zoom, reduced motion and text contrast. Exact breakpoints, hover/focus/disabled reference styles, standard game-key offers and payment/order pages are open reference checks, not blockers to building a documented MVP.

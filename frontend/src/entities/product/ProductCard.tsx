@@ -10,7 +10,7 @@ import type { ProductCardProps } from './product.types';
 
 import styles from './ProductCard.module.css';
 
-export function ProductCard({ product, layout = 'collection' }: ProductCardProps) {
+export function ProductCard({ product, layout = 'collection', artworkAction }: ProductCardProps) {
   const { t, i18n } = useTranslation('catalog');
   const language = i18n.language;
   const discount = product.discountPercent
@@ -24,13 +24,16 @@ export function ProductCard({ product, layout = 'collection' }: ProductCardProps
 
   return (
     <article className={styles.card} data-layout={layout}>
-      <Artwork
-        className={styles.cover}
-        path={product.imagePath}
-        alt={product.imageAlt ?? t('coverAlt', { name: product.name })}
-        loading="lazy"
-        decoding="async"
-      />
+      <div className={styles.artwork}>
+        <Artwork
+          className={styles.cover}
+          path={product.imagePath}
+          alt={product.imageAlt ?? t('coverAlt', { name: product.name })}
+          loading="lazy"
+          decoding="async"
+        />
+        {artworkAction && <div className={styles.artworkAction}>{artworkAction}</div>}
+      </div>
       <div className={styles.body}>
         <Heading className={styles.name}>
           {to ? (

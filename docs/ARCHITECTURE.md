@@ -61,7 +61,7 @@ FSD direction: app → pages → widgets → features → entities → shared; i
 
 `main.tsx` imports the design system once and mounts the app in StrictMode. App composes the existing QueryClient, i18next instance and BrowserRouter. `AppRoutes` owns the paths. `MarketplaceLayout` wraps the marketplace routes in a single header, focusable main landmark and footer. New paths open at the top and the main landmark can receive focus without scrolling. Same-path query updates leave scroll and focus to the current controls. Back and Forward retain native scroll restoration, and the native skip link remains available. Header and footer widgets receive the home destination from the layout. Page and widget imports use public slice entries.
 
-`shared/ui` provides Container, Button, IconButton and Input. Home and catalog consume database-backed reads and render localized request states. The MarketplaceHeader composes global product search and an account control that reads the buyer session. Cart remains disabled. AuthLayout provides compact navigation to the marketplace and the searchable catalog. CheckoutLayout remains planned.
+`shared/ui` provides Container, Button, IconButton and Input. Home and catalog consume database-backed reads and render localized request states. The MarketplaceHeader composes global product search, the cart link with its unit count, and an account control that reads the buyer session. AuthLayout provides compact navigation to the marketplace and the searchable catalog. CheckoutLayout remains planned.
 
 ## Frontend cross-cutting infrastructure
 
@@ -101,7 +101,11 @@ The frontend composes the login and registration pages under AuthLayout. The hea
 
 ## Cart / checkout
 
-Guests keep offer IDs and quantities in localStorage. Account carts use live eligibility and price, with informational initial-price snapshots. Cart add, cart merge and checkout share a scoped idempotency table. Checkout binds a signed quote to exact line facts, revalidates under the lock order in Section 17.4 and writes history, payment and key assignments in a single transaction. Order reads use snapshots and a separate protected key retrieval path. See [database constraints](DATABASE.md) and the [draft API](API.md).
+The Cart module owns pricing and quantity decisions for guest preview and the authenticated persistent cart. It uses the catalog's offer eligibility projection and computes a subtotal from purchasable lines. Account add and merge use the shared scoped replay table. The frontend cart feature owns guest storage and account queries. Guest data contains offer IDs and quantities only. A separate bounded pending record holds an account identifier, retry key and canonical intent. Web Locks serialize changes across same-origin tabs, and a credential-free notification revalidates active account cart observers. Auth identity and CSRF remain server-derived. The app preserves unresolved snapshots across reload and checks account identity before retrying.
+
+The cart feature composes a quick-add button into the product grid's artwork slot. The product entity owns the card layout and navigation, while homepage and catalog compose the shoppable grid through the feature's public API. The button uses the summary's displayed offer ID and the existing cart mutation. It needs no per-card session or product-detail query.
+
+Checkout remains planned. It will bind a signed quote to exact line facts and revalidate under the lock order in Section 17.4. [Database constraints](DATABASE.md#task-009-shopping-cart) · [Cart API](API.md#shopping-cart)
 
 ## Operations
 

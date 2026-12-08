@@ -32,7 +32,8 @@ describe('marketplace routes', () => {
     expect(markup).toContain('<footer');
     expect(markup).toContain('aria-current="page"');
     expect(markup).toContain('role="combobox"');
-    expect(markup.match(/disabled=""/g)).toHaveLength(2);
+    expect(markup).toContain(`href="${routes.cart}"`);
+    expect(markup.match(/disabled=""/g)).toHaveLength(1);
   });
 
   it('renders the localized not-found state inside the shell and links back home', () => {

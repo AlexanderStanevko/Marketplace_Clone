@@ -9,9 +9,15 @@ export const publicErrorCodes = {
   csrfValidationFailed: 'CSRF_VALIDATION_FAILED',
   registrationFailed: 'REGISTRATION_FAILED',
   rateLimited: 'RATE_LIMIT_EXCEEDED',
+  idempotencyConflict: 'IDEMPOTENCY_CONFLICT',
+  idempotencyExpired: 'IDEMPOTENCY_EXPIRED',
+  cartLimitExceeded: 'CART_LIMIT_EXCEEDED',
+  cartOfferUnavailable: 'CART_OFFER_UNAVAILABLE',
 } as const;
 
 export const clientErrorCodes = {
   network: 'NETWORK_ERROR',
   unexpected: 'UNEXPECTED_RESPONSE',
+  cartStorage: 'CART_STORAGE_UNAVAILABLE',
+  cartBusy: 'CART_BUSY',
 } as const;

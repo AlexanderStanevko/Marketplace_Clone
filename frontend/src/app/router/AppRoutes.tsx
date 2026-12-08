@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router';
 
 import { AuthPage } from '@/pages/auth';
+import { CartPage } from '@/pages/cart';
 import { CatalogPage } from '@/pages/catalog';
 import { MarketplacePage } from '@/pages/marketplace';
 import { NotFoundPage } from '@/pages/not-found';
@@ -21,6 +22,7 @@ export function AppRoutes() {
         <Route path={routes.home} element={<MarketplacePage catalogTo={routes.catalog} />} />
         <Route path={routes.catalog} element={<CatalogPage />} />
         <Route path={routes.product} element={<ProductDetailPage homeTo={routes.home} />} />
+        <Route path={routes.cart} element={<CartPage />} />
         <Route path={routes.notFound} element={<NotFoundPage homeTo={routes.home} />} />
       </Route>
     </Routes>

@@ -1,0 +1,38 @@
+@layer components {
+  .quickAdd {
+    display: grid;
+    justify-items: end;
+    gap: var(--space-5);
+  }
+
+  .button {
+    inline-size: var(--size-control-touch);
+    padding: var(--space-0);
+    pointer-events: auto;
+  }
+
+  .icon {
+    display: block;
+    inline-size: var(--font-size-21);
+    block-size: var(--font-size-21);
+  }
+
+  .announcement {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  .feedback {
+    max-inline-size: 100%;
+    padding: var(--space-5);
+    border-radius: var(--radius-md);
+    background: var(--color-background-card);
+    color: var(--color-text-primary);
+    font-size: var(--font-size-12);
+    overflow-wrap: anywhere;
+  }
+
+  .feedback a {
+    pointer-events: auto;
+  }
+}

@@ -4,6 +4,7 @@ import { I18nextProvider } from 'react-i18next';
 import { BrowserRouter } from 'react-router';
 
 import { watchSessionChanges } from '@/entities/session';
+import { useCartReconciliation } from '@/features/cart';
 import { i18n } from '@/shared/i18n';
 
 import { queryClient } from './query/query-client';
@@ -16,9 +17,15 @@ export function App() {
     <QueryClientProvider client={queryClient}>
       <I18nextProvider i18n={i18n}>
         <BrowserRouter>
+          <CartReconciliation />
           <AppRoutes />
         </BrowserRouter>
       </I18nextProvider>
     </QueryClientProvider>
   );
+}
+
+function CartReconciliation() {
+  useCartReconciliation();
+  return null;
 }

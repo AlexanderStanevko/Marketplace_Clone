@@ -2,7 +2,7 @@ import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { formatMoney, percentScale } from '@/entities/product';
-import { Button } from '@/shared/ui';
+import { AddToCart } from '@/features/cart';
 
 import type { PurchasePanelProps } from './detail.types';
 import { offerDiscount } from './offer-discount';
@@ -12,7 +12,6 @@ import styles from './PurchasePanel.module.css';
 
 export function PurchasePanel({ product, selected, selectionLost }: PurchasePanelProps) {
   const { t, i18n } = useTranslation('product');
-  const unavailable = useId();
   const heading = useId();
   const language = i18n.language;
   const { price: minimum, referencePrice } = product;
@@ -60,12 +59,7 @@ export function PurchasePanel({ product, selected, selectionLost }: PurchasePane
           </p>
         )}
       </div>
-      <Button disabled aria-describedby={unavailable}>
-        {t('addToCart')}
-      </Button>
-      <p className={styles.note} id={unavailable}>
-        {t('cartUnavailable')}
-      </p>
+      <AddToCart key={selected?.id} offerId={selected?.id} />
     </aside>
   );
 }

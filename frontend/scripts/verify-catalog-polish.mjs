@@ -37,6 +37,7 @@ const items = fixtureNames.map((name, index) => ({
   region: { code: 'global', name: 'Global' },
   available: true,
   price: { amountMinor: 1299, currency: 'EUR' },
+  lowestPricedOfferId: `00000008-0000-4000-8000-${String(index + 1).padStart(12, '0')}`,
   referencePrice: null,
   discountPercent: null,
 }));

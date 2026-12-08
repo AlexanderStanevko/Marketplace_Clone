@@ -42,6 +42,18 @@ GRANT SELECT (id, section_id, title, description, image_url, target_path, is_act
     ON banners TO :"runtime_role";
 GRANT EXECUTE ON FUNCTION marketplace_completed_units() TO :"runtime_role";
 GRANT EXECUTE ON FUNCTION catalog_current_prices(uuid[]) TO :"runtime_role";
+GRANT SELECT ON catalog_priced_summaries TO :"runtime_role";
+GRANT EXECUTE ON FUNCTION catalog_current_offers(uuid[]) TO :"runtime_role";
 GRANT EXECUTE ON FUNCTION identity_register(text, text, text),
     identity_credentials(text), identity_start_session(uuid, bytea, bytea),
     identity_session(bytea), identity_revoke_session(bytea) TO :"runtime_role";
+GRANT EXECUTE ON FUNCTION cart_lock_buyer(uuid), cart_lock_offers(uuid[]) TO :"runtime_role";
+GRANT SELECT (id, product_id, seller_id, price_minor, status) ON offers TO :"runtime_role";
+GRANT SELECT (id, name, status) ON sellers TO :"runtime_role";
+GRANT SELECT (id, user_id, version, updated_at), INSERT (user_id), UPDATE (version, updated_at) ON carts TO :"runtime_role";
+GRANT SELECT (cart_id, offer_id, quantity, price_at_add_minor, updated_at),
+    INSERT (cart_id, offer_id, quantity, price_at_add_minor), UPDATE (quantity, updated_at), DELETE
+    ON cart_items TO :"runtime_role";
+GRANT SELECT (user_id, operation, idempotency_key, request_hash, expires_at, response_status, response_payload),
+    INSERT (user_id, operation, idempotency_key, request_hash, expires_at),
+    UPDATE (response_status, response_payload) ON idempotency_records TO :"runtime_role";

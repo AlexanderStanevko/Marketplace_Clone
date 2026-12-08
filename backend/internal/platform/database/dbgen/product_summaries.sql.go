@@ -10,16 +10,16 @@ import (
 )
 
 const listBestSellingSummaries = `-- name: ListBestSellingSummaries :many
-SELECT summary.id, summary.slug, summary.name, summary.created_at, summary.catalog_item_id, summary.catalog_item_slug, summary.product_type, summary.image_url, summary.alt_text, summary.platform_code, summary.platform_name, summary.region_code, summary.region_name, summary.price_minor, summary.currency_code, summary.reference_minor
+SELECT summary.id, summary.slug, summary.name, summary.created_at, summary.catalog_item_id, summary.catalog_item_slug, summary.product_type, summary.image_url, summary.alt_text, summary.platform_code, summary.platform_name, summary.region_code, summary.region_name, summary.price_minor, summary.currency_code, summary.reference_minor, summary.lowest_priced_offer_id
 FROM marketplace_completed_units() AS sales(product_id, sold_units)
-JOIN catalog_product_summaries summary ON summary.id = sales.product_id
+JOIN catalog_priced_summaries summary ON summary.id = sales.product_id
 WHERE summary.price_minor IS NOT NULL
 ORDER BY sales.sold_units DESC, summary.id
 LIMIT $1::integer
 `
 
 type ListBestSellingSummariesRow struct {
-	CatalogProductSummary CatalogProductSummary
+	CatalogPricedSummary CatalogPricedSummary
 }
 
 func (q *Queries) ListBestSellingSummaries(ctx context.Context, itemLimit int32) ([]ListBestSellingSummariesRow, error) {
@@ -32,22 +32,23 @@ func (q *Queries) ListBestSellingSummaries(ctx context.Context, itemLimit int32)
 	for rows.Next() {
 		var i ListBestSellingSummariesRow
 		if err := rows.Scan(
-			&i.CatalogProductSummary.ID,
-			&i.CatalogProductSummary.Slug,
-			&i.CatalogProductSummary.Name,
-			&i.CatalogProductSummary.CreatedAt,
-			&i.CatalogProductSummary.CatalogItemID,
-			&i.CatalogProductSummary.CatalogItemSlug,
-			&i.CatalogProductSummary.ProductType,
-			&i.CatalogProductSummary.ImageURL,
-			&i.CatalogProductSummary.AltText,
-			&i.CatalogProductSummary.PlatformCode,
-			&i.CatalogProductSummary.PlatformName,
-			&i.CatalogProductSummary.RegionCode,
-			&i.CatalogProductSummary.RegionName,
-			&i.CatalogProductSummary.PriceMinor,
-			&i.CatalogProductSummary.CurrencyCode,
-			&i.CatalogProductSummary.ReferenceMinor,
+			&i.CatalogPricedSummary.ID,
+			&i.CatalogPricedSummary.Slug,
+			&i.CatalogPricedSummary.Name,
+			&i.CatalogPricedSummary.CreatedAt,
+			&i.CatalogPricedSummary.CatalogItemID,
+			&i.CatalogPricedSummary.CatalogItemSlug,
+			&i.CatalogPricedSummary.ProductType,
+			&i.CatalogPricedSummary.ImageURL,
+			&i.CatalogPricedSummary.AltText,
+			&i.CatalogPricedSummary.PlatformCode,
+			&i.CatalogPricedSummary.PlatformName,
+			&i.CatalogPricedSummary.RegionCode,
+			&i.CatalogPricedSummary.RegionName,
+			&i.CatalogPricedSummary.PriceMinor,
+			&i.CatalogPricedSummary.CurrencyCode,
+			&i.CatalogPricedSummary.ReferenceMinor,
+			&i.CatalogPricedSummary.LowestPricedOfferID,
 		); err != nil {
 			return nil, err
 		}
@@ -60,8 +61,8 @@ func (q *Queries) ListBestSellingSummaries(ctx context.Context, itemLimit int32)
 }
 
 const listDealSummaries = `-- name: ListDealSummaries :many
-SELECT summary.id, summary.slug, summary.name, summary.created_at, summary.catalog_item_id, summary.catalog_item_slug, summary.product_type, summary.image_url, summary.alt_text, summary.platform_code, summary.platform_name, summary.region_code, summary.region_name, summary.price_minor, summary.currency_code, summary.reference_minor
-FROM catalog_product_summaries summary
+SELECT summary.id, summary.slug, summary.name, summary.created_at, summary.catalog_item_id, summary.catalog_item_slug, summary.product_type, summary.image_url, summary.alt_text, summary.platform_code, summary.platform_name, summary.region_code, summary.region_name, summary.price_minor, summary.currency_code, summary.reference_minor, summary.lowest_priced_offer_id
+FROM catalog_priced_summaries summary
 WHERE (summary.reference_minor - summary.price_minor) * $1::integer
     >= summary.reference_minor * $2::integer
 ORDER BY (summary.reference_minor - summary.price_minor)::numeric(40, 24) / summary.reference_minor DESC, summary.id
@@ -75,7 +76,7 @@ type ListDealSummariesParams struct {
 }
 
 type ListDealSummariesRow struct {
-	CatalogProductSummary CatalogProductSummary
+	CatalogPricedSummary CatalogPricedSummary
 }
 
 func (q *Queries) ListDealSummaries(ctx context.Context, arg ListDealSummariesParams) ([]ListDealSummariesRow, error) {
@@ -88,22 +89,23 @@ func (q *Queries) ListDealSummaries(ctx context.Context, arg ListDealSummariesPa
 	for rows.Next() {
 		var i ListDealSummariesRow
 		if err := rows.Scan(
-			&i.CatalogProductSummary.ID,
-			&i.CatalogProductSummary.Slug,
-			&i.CatalogProductSummary.Name,
-			&i.CatalogProductSummary.CreatedAt,
-			&i.CatalogProductSummary.CatalogItemID,
-			&i.CatalogProductSummary.CatalogItemSlug,
-			&i.CatalogProductSummary.ProductType,
-			&i.CatalogProductSummary.ImageURL,
-			&i.CatalogProductSummary.AltText,
-			&i.CatalogProductSummary.PlatformCode,
-			&i.CatalogProductSummary.PlatformName,
-			&i.CatalogProductSummary.RegionCode,
-			&i.CatalogProductSummary.RegionName,
-			&i.CatalogProductSummary.PriceMinor,
-			&i.CatalogProductSummary.CurrencyCode,
-			&i.CatalogProductSummary.ReferenceMinor,
+			&i.CatalogPricedSummary.ID,
+			&i.CatalogPricedSummary.Slug,
+			&i.CatalogPricedSummary.Name,
+			&i.CatalogPricedSummary.CreatedAt,
+			&i.CatalogPricedSummary.CatalogItemID,
+			&i.CatalogPricedSummary.CatalogItemSlug,
+			&i.CatalogPricedSummary.ProductType,
+			&i.CatalogPricedSummary.ImageURL,
+			&i.CatalogPricedSummary.AltText,
+			&i.CatalogPricedSummary.PlatformCode,
+			&i.CatalogPricedSummary.PlatformName,
+			&i.CatalogPricedSummary.RegionCode,
+			&i.CatalogPricedSummary.RegionName,
+			&i.CatalogPricedSummary.PriceMinor,
+			&i.CatalogPricedSummary.CurrencyCode,
+			&i.CatalogPricedSummary.ReferenceMinor,
+			&i.CatalogPricedSummary.LowestPricedOfferID,
 		); err != nil {
 			return nil, err
 		}
@@ -116,15 +118,15 @@ func (q *Queries) ListDealSummaries(ctx context.Context, arg ListDealSummariesPa
 }
 
 const listNewArrivalSummaries = `-- name: ListNewArrivalSummaries :many
-SELECT summary.id, summary.slug, summary.name, summary.created_at, summary.catalog_item_id, summary.catalog_item_slug, summary.product_type, summary.image_url, summary.alt_text, summary.platform_code, summary.platform_name, summary.region_code, summary.region_name, summary.price_minor, summary.currency_code, summary.reference_minor
-FROM catalog_product_summaries summary
+SELECT summary.id, summary.slug, summary.name, summary.created_at, summary.catalog_item_id, summary.catalog_item_slug, summary.product_type, summary.image_url, summary.alt_text, summary.platform_code, summary.platform_name, summary.region_code, summary.region_name, summary.price_minor, summary.currency_code, summary.reference_minor, summary.lowest_priced_offer_id
+FROM catalog_priced_summaries summary
 WHERE summary.price_minor IS NOT NULL
 ORDER BY summary.created_at DESC, summary.id DESC
 LIMIT $1::integer
 `
 
 type ListNewArrivalSummariesRow struct {
-	CatalogProductSummary CatalogProductSummary
+	CatalogPricedSummary CatalogPricedSummary
 }
 
 func (q *Queries) ListNewArrivalSummaries(ctx context.Context, itemLimit int32) ([]ListNewArrivalSummariesRow, error) {
@@ -137,22 +139,23 @@ func (q *Queries) ListNewArrivalSummaries(ctx context.Context, itemLimit int32) 
 	for rows.Next() {
 		var i ListNewArrivalSummariesRow
 		if err := rows.Scan(
-			&i.CatalogProductSummary.ID,
-			&i.CatalogProductSummary.Slug,
-			&i.CatalogProductSummary.Name,
-			&i.CatalogProductSummary.CreatedAt,
-			&i.CatalogProductSummary.CatalogItemID,
-			&i.CatalogProductSummary.CatalogItemSlug,
-			&i.CatalogProductSummary.ProductType,
-			&i.CatalogProductSummary.ImageURL,
-			&i.CatalogProductSummary.AltText,
-			&i.CatalogProductSummary.PlatformCode,
-			&i.CatalogProductSummary.PlatformName,
-			&i.CatalogProductSummary.RegionCode,
-			&i.CatalogProductSummary.RegionName,
-			&i.CatalogProductSummary.PriceMinor,
-			&i.CatalogProductSummary.CurrencyCode,
-			&i.CatalogProductSummary.ReferenceMinor,
+			&i.CatalogPricedSummary.ID,
+			&i.CatalogPricedSummary.Slug,
+			&i.CatalogPricedSummary.Name,
+			&i.CatalogPricedSummary.CreatedAt,
+			&i.CatalogPricedSummary.CatalogItemID,
+			&i.CatalogPricedSummary.CatalogItemSlug,
+			&i.CatalogPricedSummary.ProductType,
+			&i.CatalogPricedSummary.ImageURL,
+			&i.CatalogPricedSummary.AltText,
+			&i.CatalogPricedSummary.PlatformCode,
+			&i.CatalogPricedSummary.PlatformName,
+			&i.CatalogPricedSummary.RegionCode,
+			&i.CatalogPricedSummary.RegionName,
+			&i.CatalogPricedSummary.PriceMinor,
+			&i.CatalogPricedSummary.CurrencyCode,
+			&i.CatalogPricedSummary.ReferenceMinor,
+			&i.CatalogPricedSummary.LowestPricedOfferID,
 		); err != nil {
 			return nil, err
 		}
@@ -172,9 +175,9 @@ WITH page AS MATERIALIZED (
     ORDER BY p.created_at DESC, p.id DESC
     LIMIT $2::integer OFFSET $1::integer
 )
-SELECT summary.id, summary.slug, summary.name, summary.created_at, summary.catalog_item_id, summary.catalog_item_slug, summary.product_type, summary.image_url, summary.alt_text, summary.platform_code, summary.platform_name, summary.region_code, summary.region_name, summary.price_minor, summary.currency_code, summary.reference_minor
+SELECT summary.id, summary.slug, summary.name, summary.created_at, summary.catalog_item_id, summary.catalog_item_slug, summary.product_type, summary.image_url, summary.alt_text, summary.platform_code, summary.platform_name, summary.region_code, summary.region_name, summary.price_minor, summary.currency_code, summary.reference_minor, summary.lowest_priced_offer_id
 FROM page
-JOIN catalog_product_summaries summary ON summary.id = page.id
+JOIN catalog_priced_summaries summary ON summary.id = page.id
 ORDER BY page.created_at DESC, page.id DESC
 `
 
@@ -184,7 +187,7 @@ type ListProductSummariesParams struct {
 }
 
 type ListProductSummariesRow struct {
-	CatalogProductSummary CatalogProductSummary
+	CatalogPricedSummary CatalogPricedSummary
 }
 
 func (q *Queries) ListProductSummaries(ctx context.Context, arg ListProductSummariesParams) ([]ListProductSummariesRow, error) {
@@ -197,22 +200,23 @@ func (q *Queries) ListProductSummaries(ctx context.Context, arg ListProductSumma
 	for rows.Next() {
 		var i ListProductSummariesRow
 		if err := rows.Scan(
-			&i.CatalogProductSummary.ID,
-			&i.CatalogProductSummary.Slug,
-			&i.CatalogProductSummary.Name,
-			&i.CatalogProductSummary.CreatedAt,
-			&i.CatalogProductSummary.CatalogItemID,
-			&i.CatalogProductSummary.CatalogItemSlug,
-			&i.CatalogProductSummary.ProductType,
-			&i.CatalogProductSummary.ImageURL,
-			&i.CatalogProductSummary.AltText,
-			&i.CatalogProductSummary.PlatformCode,
-			&i.CatalogProductSummary.PlatformName,
-			&i.CatalogProductSummary.RegionCode,
-			&i.CatalogProductSummary.RegionName,
-			&i.CatalogProductSummary.PriceMinor,
-			&i.CatalogProductSummary.CurrencyCode,
-			&i.CatalogProductSummary.ReferenceMinor,
+			&i.CatalogPricedSummary.ID,
+			&i.CatalogPricedSummary.Slug,
+			&i.CatalogPricedSummary.Name,
+			&i.CatalogPricedSummary.CreatedAt,
+			&i.CatalogPricedSummary.CatalogItemID,
+			&i.CatalogPricedSummary.CatalogItemSlug,
+			&i.CatalogPricedSummary.ProductType,
+			&i.CatalogPricedSummary.ImageURL,
+			&i.CatalogPricedSummary.AltText,
+			&i.CatalogPricedSummary.PlatformCode,
+			&i.CatalogPricedSummary.PlatformName,
+			&i.CatalogPricedSummary.RegionCode,
+			&i.CatalogPricedSummary.RegionName,
+			&i.CatalogPricedSummary.PriceMinor,
+			&i.CatalogPricedSummary.CurrencyCode,
+			&i.CatalogPricedSummary.ReferenceMinor,
+			&i.CatalogPricedSummary.LowestPricedOfferID,
 		); err != nil {
 			return nil, err
 		}

@@ -53,10 +53,7 @@ async function navigation(page) {
   const quiet = seller(page, /Quiet Terminal/);
   assert.equal(await aurora.isChecked(), true);
   assert.equal(await quiet.isDisabled(), true);
-  assert.equal(
-    await purchase(page).getByRole('button', { name: 'Add to cart' }).isDisabled(),
-    true,
-  );
+  await purchase(page).locator('button:enabled').filter({ hasText: 'Add to cart' }).waitFor();
   await variant(page).getByText('Steam · Global', { exact: true }).waitFor();
   await purchase(page).getByText('€15.00', { exact: true }).waitFor();
   await purchase(page).getByText('−37%', { exact: true }).waitFor();
@@ -171,6 +168,7 @@ async function unavailableStates(page, payload) {
     imagePath: missingArtwork,
     available: false,
     price: null,
+    lowestPricedOfferId: null,
     referencePrice: null,
     discountPercent: null,
   };

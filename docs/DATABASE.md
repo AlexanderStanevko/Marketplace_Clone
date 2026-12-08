@@ -42,6 +42,16 @@ Migration 011 adds five narrowly scoped, security-definer identity functions wit
 
 The identity adapter uses sqlc and wraps account creation, session creation and optional cookie rotation in the existing transaction runner. The intermediate database function projections are transient JSONB that sqlc selects back into typed Go fields. There is no JSONB persistence. Passwords are stored as encoded Argon2id hashes, and the session table receives only the token and CSRF digests.
 
+## Task 009 shopping cart
+
+Migration 012 adds two scoped lock functions with fixed search paths and revokes their public execution. There are no new tables or altered historical migrations. The runtime has column-scoped offer and seller reads, cart and replay access for the required operations, and no direct key, credential, session or order access. Reapply the [runtime grants](../backend/README.md#runtime-configuration-and-privileges) after upgrading.
+
+Cart changes run at READ COMMITTED and acquire replay, active buyer and cart locks in that order. Quantity increases take shared locks on affected catalog items, platforms, regions, products, sellers and offers in UUID order before observing availability. The shared offer lock coordinates with the future checkout's exclusive offer lock. The cart takes no key row locks or inventory writes. Account reads use a read-only repeatable snapshot and one batched offer projection. Batch merge writes preserve the initial price for existing rows and increase the version once if content changes.
+
+Cart replay retains a SHA-256 digest and a versioned, bounded, non-secret outcome for 24 hours. An owner may run the [expired replay cleanup](../backend/db/maintenance/expired_cart_replays.sql) explicitly on the intended database. It deletes at most 500 unlocked, completed, expired cart records per invocation and skips checkout operations. The runtime cannot run cleanup. Clients stop automatic replay before expiry and require reconciliation when the retry window ends.
+
+Migration 013 defines one winning-offer view over active offers with at least one available key. The winner sorts by price and then offer UUID per product. The homepage and newest catalog page read visible priced summaries. Search and details use a restricted batched function that applies product visibility to the same winner projection. The price-only SQL contracts keep their previous signatures. The runtime can select visible summaries and execute the batched function. It has no direct access to the winning-offer view or raw keys.
+
 ## Constraints and audit
 
 The schema enforces canonical unique email, 32-byte session and CSRF digests, timestamp order, natural identifiers, one offer per seller/product, valid feedback counts, amounts, cart quantities and version bounds, valid order line totals, one payment per order, unique key assignment, replay scope and payload pairing, and banner windows. Replay data uses bounded BYTEA for a future versioned safe response format. It shares one table across CART_ADD, CART_MERGE and CHECKOUT.

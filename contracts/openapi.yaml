@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: Marketplace REST API
   version: 1.0.0
-  description: Marketplace reads and buyer authentication.
+  description: Marketplace reads, buyer authentication and shopping cart.
 paths:
   /api/v1/auth/register:
     post:
@@ -77,6 +77,121 @@ paths:
         '400': {$ref: '#/components/responses/AuthError'}
         '401': {$ref: '#/components/responses/AuthError'}
         '503': {$ref: '#/components/responses/AuthError'}
+  /api/v1/cart/preview:
+    post:
+      operationId: previewCart
+      description: Public batched read. Accepts no query parameters. The JSON body may be at most 8192 UTF-8 bytes with distinct offer IDs and at most 100 total units. Missing offers remain in the result.
+      requestBody:
+        $ref: '#/components/requestBodies/CartItems'
+      responses:
+        '200': {$ref: '#/components/responses/CartState'}
+        '400': {$ref: '#/components/responses/CartError'}
+        '503': {$ref: '#/components/responses/CartError'}
+  /api/v1/cart:
+    get:
+      operationId: readAccountCart
+      description: Reads the authenticated buyer's cart. A missing cart has version zero and is not created by this request. Accepts no query parameters.
+      security: [{SessionCookie: []}]
+      responses:
+        '200': {$ref: '#/components/responses/CartState'}
+        '400': {$ref: '#/components/responses/CartError'}
+        '401': {$ref: '#/components/responses/CartError'}
+        '503': {$ref: '#/components/responses/CartError'}
+  /api/v1/cart/items:
+    post:
+      operationId: addCartItem
+      description: Increments one offer quantity. Accepts no query parameters and at most 8192 UTF-8 JSON bytes. Requires a new key for a new intent and the same key and payload for a retry.
+      security: [{SessionCookie: [], CSRFToken: []}]
+      parameters:
+        - $ref: '#/components/parameters/TrustedOrigin'
+        - $ref: '#/components/parameters/CartIdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CartIntentItem'}
+      responses:
+        '200': {$ref: '#/components/responses/CartOutcome'}
+        '400': {$ref: '#/components/responses/CartError'}
+        '401': {$ref: '#/components/responses/CartError'}
+        '403': {$ref: '#/components/responses/CartError'}
+        '409': {$ref: '#/components/responses/CartError'}
+        '503': {$ref: '#/components/responses/CartError'}
+    delete:
+      operationId: clearCart
+      description: Removes all owner cart lines. Accepts an empty body and no query parameters.
+      security: [{SessionCookie: [], CSRFToken: []}]
+      parameters:
+        - $ref: '#/components/parameters/TrustedOrigin'
+      responses:
+        '200': {$ref: '#/components/responses/CartState'}
+        '400': {$ref: '#/components/responses/CartError'}
+        '401': {$ref: '#/components/responses/CartError'}
+        '403': {$ref: '#/components/responses/CartError'}
+        '503': {$ref: '#/components/responses/CartError'}
+  /api/v1/cart/items/{offerId}:
+    parameters:
+      - $ref: '#/components/parameters/CartOfferID'
+    patch:
+      operationId: changeCartQuantity
+      description: Sets an absolute quantity. Reductions are permitted on unavailable lines. Accepts no query parameters and at most 8192 UTF-8 JSON bytes.
+      security: [{SessionCookie: [], CSRFToken: []}]
+      parameters:
+        - $ref: '#/components/parameters/TrustedOrigin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [quantity]
+              properties:
+                quantity: {$ref: '#/components/schemas/CartQuantity'}
+      responses:
+        '200': {$ref: '#/components/responses/CartState'}
+        '400': {$ref: '#/components/responses/CartError'}
+        '401': {$ref: '#/components/responses/CartError'}
+        '403': {$ref: '#/components/responses/CartError'}
+        '404': {$ref: '#/components/responses/CartError'}
+        '409': {$ref: '#/components/responses/CartError'}
+        '503': {$ref: '#/components/responses/CartError'}
+    delete:
+      operationId: removeCartItem
+      description: Removes the identified offer line if present. Accepts an empty body and no query parameters.
+      security: [{SessionCookie: [], CSRFToken: []}]
+      parameters:
+        - $ref: '#/components/parameters/TrustedOrigin'
+      responses:
+        '200': {$ref: '#/components/responses/CartState'}
+        '400': {$ref: '#/components/responses/CartError'}
+        '401': {$ref: '#/components/responses/CartError'}
+        '403': {$ref: '#/components/responses/CartError'}
+        '503': {$ref: '#/components/responses/CartError'}
+  /api/v1/cart/merge:
+    post:
+      operationId: mergeGuestCart
+      description: Processes unique offers in UUID order and reports accepted and rejected quantities. Accepts no query parameters and at most 8192 UTF-8 JSON bytes. The input must be nonempty and contain at most 100 units.
+      security: [{SessionCookie: [], CSRFToken: []}]
+      parameters:
+        - $ref: '#/components/parameters/TrustedOrigin'
+        - $ref: '#/components/parameters/CartIdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/CartIntent'
+                - properties:
+                    items: {minItems: 1}
+      responses:
+        '200': {$ref: '#/components/responses/CartOutcome'}
+        '400': {$ref: '#/components/responses/CartError'}
+        '401': {$ref: '#/components/responses/CartError'}
+        '403': {$ref: '#/components/responses/CartError'}
+        '409': {$ref: '#/components/responses/CartError'}
+        '503': {$ref: '#/components/responses/CartError'}
   /api/v1/products:
     get:
       operationId: listProducts
@@ -215,6 +330,17 @@ components:
       in: header
       name: X-CSRF-Token
   parameters:
+    CartOfferID:
+      in: path
+      name: offerId
+      required: true
+      schema: {type: string, format: uuid}
+    CartIdempotencyKey:
+      in: header
+      name: Idempotency-Key
+      required: true
+      description: UUID scoped to the buyer and operation. Results are retained for 24 hours.
+      schema: {type: string, format: uuid}
     TrustedOrigin:
       in: header
       name: Origin
@@ -226,7 +352,34 @@ components:
       name: q
       description: Valid UTF-8. Maximum 100 Unicode code points after trimming and collapsing whitespace. Blank values yield no suggestions or ordinary catalog browsing.
       schema: {type: string}
+  requestBodies:
+    CartItems:
+      required: true
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/CartIntent'}
   responses:
+    CartState:
+      description: Current cart or preview state. Preview always returns version zero and no initial prices.
+      headers:
+        Cache-Control: {$ref: '#/components/headers/NoStore'}
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/CartState'}
+    CartOutcome:
+      description: Recorded operation outcome with the current account cart projection, including on replay.
+      headers:
+        Cache-Control: {$ref: '#/components/headers/NoStore'}
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/CartOutcome'}
+    CartError:
+      description: Request validation, missing session or line, Origin or CSRF rejection, limit or stock conflict, replay conflict or expiry, or temporarily unavailable service.
+      headers:
+        Cache-Control: {$ref: '#/components/headers/NoStore'}
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ErrorResponse'}
     AuthError:
       description: Invalid input, credentials, origin or session, or a temporarily unavailable service. See the public error registry.
       headers:
@@ -266,6 +419,92 @@ components:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
   schemas:
+    CartQuantity:
+      type: integer
+      minimum: 1
+      maximum: 10
+    CartIntentItem:
+      type: object
+      additionalProperties: false
+      required: [offerId, quantity]
+      properties:
+        offerId: {type: string, format: uuid}
+        quantity: {$ref: '#/components/schemas/CartQuantity'}
+    CartIntent:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 50
+          items: {$ref: '#/components/schemas/CartIntentItem'}
+    CartProduct:
+      type: [object, 'null']
+      additionalProperties: false
+      required: [slug, name, platform, region, imageUrl]
+      properties:
+        slug: {type: string, maxLength: 180}
+        name: {type: string, maxLength: 255}
+        platform: {type: string, maxLength: 100}
+        region: {type: string, maxLength: 100}
+        imageUrl: {type: string, maxLength: 512}
+    CartLine:
+      type: object
+      additionalProperties: false
+      required: [offerId, quantity, product, seller, unitPriceMinor, initialPriceMinor, lineTotalMinor, priceChanged, availableQuantity, availability]
+      properties:
+        offerId: {type: string, format: uuid}
+        quantity: {$ref: '#/components/schemas/CartQuantity'}
+        product: {$ref: '#/components/schemas/CartProduct'}
+        seller: {type: [string, 'null'], maxLength: 150}
+        unitPriceMinor: {type: [integer, 'null'], minimum: 1, maximum: 1000000000}
+        initialPriceMinor: {type: [integer, 'null'], minimum: 1, maximum: 1000000000}
+        lineTotalMinor: {type: [integer, 'null'], minimum: 1, maximum: 10000000000}
+        priceChanged: {type: boolean}
+        availableQuantity: {type: integer, minimum: 0}
+        availability:
+          enum: [OFFER_NOT_FOUND, PRODUCT_UNAVAILABLE, SELLER_UNAVAILABLE, OFFER_UNAVAILABLE, OUT_OF_STOCK, INSUFFICIENT_STOCK, AVAILABLE]
+    CartState:
+      type: object
+      additionalProperties: false
+      required: [items, ownerId, quantity, version, currency, subtotalMinor]
+      properties:
+        items:
+          type: array
+          maxItems: 50
+          items: {$ref: '#/components/schemas/CartLine'}
+        quantity: {type: integer, minimum: 0, maximum: 100}
+        ownerId: {type: [string, 'null'], format: uuid, description: Authenticated buyer identifier. Null in public previews.}
+        version: {type: integer, minimum: 0}
+        currency: {type: string, const: EUR}
+        subtotalMinor:
+          type: integer
+          minimum: 0
+          maximum: 100000000000
+          description: Sum of purchasable line totals. An estimate, with no price or stock reservation.
+    CartOutcome:
+      type: object
+      additionalProperties: false
+      required: [cart, appliedVersion, merge, replayed]
+      properties:
+        cart: {$ref: '#/components/schemas/CartState'}
+        appliedVersion: {type: integer, minimum: 0, description: Cart version recorded when the original operation committed.}
+        merge:
+          type: array
+          maxItems: 50
+          description: Empty for additive item operations. Includes a result for each submitted merge position.
+          items:
+            type: object
+            additionalProperties: false
+            required: [offerId, accepted, rejected, reason]
+            properties:
+              offerId: {type: string, format: uuid}
+              accepted: {type: integer, minimum: 0, maximum: 10}
+              rejected: {type: integer, minimum: 0, maximum: 10}
+              reason:
+                enum: [OFFER_NOT_FOUND, PRODUCT_UNAVAILABLE, SELLER_UNAVAILABLE, OFFER_UNAVAILABLE, OUT_OF_STOCK, INSUFFICIENT_STOCK, OFFER_LIMIT, DISTINCT_LIMIT, TOTAL_LIMIT, null]
+        replayed: {type: boolean}
     BuyerEmail:
       type: string
       description: Trimmed, lowercased ASCII email address. Length and syntax are validated after trimming.
@@ -446,7 +685,7 @@ components:
           required: [code, message, details, requestId]
           properties:
             code:
-              enum: [INVALID_QUERY, SERVICE_UNAVAILABLE, NOT_FOUND, INTERNAL_ERROR, VALIDATION_ERROR, INVALID_CREDENTIALS, AUTHENTICATION_REQUIRED, CSRF_VALIDATION_FAILED, REGISTRATION_FAILED, RATE_LIMIT_EXCEEDED]
+              enum: [INVALID_QUERY, SERVICE_UNAVAILABLE, NOT_FOUND, INTERNAL_ERROR, VALIDATION_ERROR, INVALID_CREDENTIALS, AUTHENTICATION_REQUIRED, CSRF_VALIDATION_FAILED, REGISTRATION_FAILED, RATE_LIMIT_EXCEEDED, IDEMPOTENCY_CONFLICT, IDEMPOTENCY_EXPIRED, CART_LIMIT_EXCEEDED, CART_OFFER_UNAVAILABLE]
             message: {type: string}
             details: {type: object}
             requestId: {type: string}
@@ -464,7 +703,7 @@ components:
         name: {type: string}
     ProductSummary:
       type: object
-      required: [id, slug, catalogItemId, catalogItemSlug, name, type, imagePath, imageAlt, platform, region, available, price, referencePrice, discountPercent]
+      required: [id, slug, catalogItemId, catalogItemSlug, name, type, imagePath, imageAlt, platform, region, available, price, lowestPricedOfferId, referencePrice, discountPercent]
       properties:
         id: {type: string, format: uuid}
         slug: {type: string}
@@ -479,6 +718,10 @@ components:
         region:
           $ref: '#/components/schemas/Reference'
         available: {type: boolean}
+        lowestPricedOfferId:
+          type: [string, 'null']
+          format: uuid
+          description: The purchasable offer paired with price. The lowest offer UUID breaks equal-price ties. Null when no offer is purchasable.
         price:
           oneOf:
             - $ref: '#/components/schemas/Money'
