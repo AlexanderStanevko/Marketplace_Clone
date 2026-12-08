@@ -4,65 +4,25 @@ import (
 	"bytes"
 	"encoding/json"
 	"io"
-	"mime"
 	"net/http"
 	"strings"
-	"unicode/utf8"
 
 	"github.com/AlexanderStanevko/Marketplace_Clone/backend/internal/modules/cart"
+	"github.com/AlexanderStanevko/Marketplace_Clone/backend/internal/platform/httpserver"
 )
 
 const (
 	maxBody           = 8192
-	idempotencyHeader = "Idempotency-Key"
+	idempotencyHeader = httpserver.IdempotencyHeader
 )
 
 // object enforces exact field names and rejects duplicates before decoding values.
 func object(raw []byte, fields ...string) (map[string]json.RawMessage, bool) {
-	decoder := json.NewDecoder(bytes.NewReader(raw))
-	if token, err := decoder.Token(); token != json.Delim('{') || err != nil {
-		return nil, false
-	}
-	values := make(map[string]json.RawMessage, len(fields))
-	for decoder.More() {
-		token, err := decoder.Token()
-		field, ok := token.(string)
-		if err != nil || !ok || !contains(fields, field) || values[field] != nil {
-			return nil, false
-		}
-		var value json.RawMessage
-		if decoder.Decode(&value) != nil || bytes.Equal(value, []byte("null")) {
-			return nil, false
-		}
-		values[field] = value
-	}
-	if token, err := decoder.Token(); token != json.Delim('}') || err != nil || len(values) != len(fields) {
-		return nil, false
-	}
-	_, err := decoder.Token()
-	return values, err == io.EOF
-}
-
-func contains(fields []string, name string) bool {
-	for _, field := range fields {
-		if field == name {
-			return true
-		}
-	}
-	return false
+	return httpserver.ExactObject(json.NewDecoder(bytes.NewReader(raw)), fields...)
 }
 
 func body(w http.ResponseWriter, r *http.Request) ([]byte, bool) {
-	types := r.Header.Values("Content-Type")
-	if len(types) != 1 {
-		return nil, false
-	}
-	media, params, err := mime.ParseMediaType(types[0])
-	if err != nil || media != "application/json" || (len(params) != 0 && (len(params) != 1 || params["charset"] != "utf-8")) {
-		return nil, false
-	}
-	raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxBody))
-	return raw, err == nil && utf8.Valid(raw)
+	return httpserver.ReadJSON(w, r, maxBody)
 }
 
 func emptyBody(r *http.Request) bool {

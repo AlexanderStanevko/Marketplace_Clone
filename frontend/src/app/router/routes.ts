@@ -9,5 +9,10 @@ export const routes = {
   signIn: signInPath,
   signUp: signUpPath,
   cart: cartPath,
+  checkout: checkoutPath,
+  success: successRoute,
+  orders: ordersPath,
+  order: orderRoute,
   notFound: '*',
 } as const;
+import { checkoutPath, orderRoute, ordersPath, successRoute } from '@/entities/order';

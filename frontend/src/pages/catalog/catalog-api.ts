@@ -2,12 +2,11 @@ import { queryOptions } from '@tanstack/react-query';
 
 import { catalogParamsFor, isCatalogPage, isProductSummary } from '@/entities/product';
 import type { CatalogCriteria } from '@/entities/product';
-import { ApiError, clientErrorCodes, getJSON, isRecord } from '@/shared/api';
+import { ApiError, clientErrorCodes, getJSON, isRecord, marketplaceKeys } from '@/shared/api';
 
 import type { CatalogResponse, Pagination } from './catalog.types';
 
 const productsPath = '/products';
-const catalogKey = 'catalog';
 const catalogPolicy = { staleTime: 15_000, retry: false } as const;
 
 export function parseCatalog(value: unknown, requested: Pagination): CatalogResponse {
@@ -30,7 +29,7 @@ export function catalogQuery(criteria: CatalogCriteria) {
   const params = catalogParamsFor(criteria).toString();
   const pagination = { page: criteria.page, pageSize: criteria.pageSize };
   return queryOptions({
-    queryKey: [catalogKey, params],
+    queryKey: [marketplaceKeys.catalog, params],
     queryFn: async ({ signal }) =>
       parseCatalog(
         await getJSON(params ? `${productsPath}?${params}` : productsPath, signal),

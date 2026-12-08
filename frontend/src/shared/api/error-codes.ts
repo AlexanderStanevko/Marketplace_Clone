@@ -13,6 +13,14 @@ export const publicErrorCodes = {
   idempotencyExpired: 'IDEMPOTENCY_EXPIRED',
   cartLimitExceeded: 'CART_LIMIT_EXCEEDED',
   cartOfferUnavailable: 'CART_OFFER_UNAVAILABLE',
+  cartEmpty: 'CART_EMPTY',
+  cartChanged: 'CART_CHANGED',
+  priceChanged: 'PRICE_CHANGED',
+  insufficientStock: 'INSUFFICIENT_STOCK',
+  offerUnavailable: 'OFFER_UNAVAILABLE',
+  checkoutQuoteExpired: 'CHECKOUT_QUOTE_EXPIRED',
+  invalidCheckoutQuote: 'INVALID_CHECKOUT_QUOTE',
+  paymentDeclined: 'PAYMENT_DECLINED',
 } as const;
 
 export const clientErrorCodes = {

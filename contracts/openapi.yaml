@@ -192,6 +192,161 @@ paths:
         '403': {$ref: '#/components/responses/CartError'}
         '409': {$ref: '#/components/responses/CartError'}
         '503': {$ref: '#/components/responses/CartError'}
+  /api/v1/checkout/quote:
+    post:
+      operationId: createCheckoutQuote
+      description: Requires an empty JSON object (up to 256 bytes) and no query parameters. Creates a five-minute signed quote without reserving inventory.
+      security: [{SessionCookie: [], CSRFToken: []}]
+      parameters:
+        - $ref: '#/components/parameters/TrustedOrigin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: false}
+      responses:
+        '200':
+          description: Authoritative cart and price quote for the current buyer
+          headers: &orderHeaders
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/OwnedResponse'
+                  - properties:
+                      data: {$ref: '#/components/schemas/CheckoutQuote'}
+        '400': {$ref: '#/components/responses/CheckoutError'}
+        '401': {$ref: '#/components/responses/CheckoutError'}
+        '403': {$ref: '#/components/responses/CheckoutError'}
+        '409': {$ref: '#/components/responses/CheckoutError'}
+        '503': {$ref: '#/components/responses/CheckoutError'}
+  /api/v1/checkout/confirm:
+    post:
+      operationId: confirmCheckout
+      description: Confirms the exact signed quote. An identical committed request is replayed even if the quote has since expired. No query parameters. JSON body up to 8448 bytes.
+      security: [{SessionCookie: [], CSRFToken: []}]
+      parameters:
+        - $ref: '#/components/parameters/TrustedOrigin'
+        - in: header
+          name: Idempotency-Key
+          required: true
+          description: Buyer and CHECKOUT scoped UUID. Committed outcomes are retained for seven days.
+          schema: {type: string, format: uuid}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [quoteToken, paymentSimulation]
+              properties:
+                quoteToken: {$ref: '#/components/schemas/CheckoutToken'}
+                paymentSimulation: {type: string, enum: [SUCCESS, DECLINE]}
+      responses:
+        '200':
+          description: Committed purchase or identical replay
+          headers: *orderHeaders
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/OwnedResponse'
+                  - properties:
+                      data: {$ref: '#/components/schemas/OrderReceipt'}
+        '400': {$ref: '#/components/responses/CheckoutError'}
+        '401': {$ref: '#/components/responses/CheckoutError'}
+        '403': {$ref: '#/components/responses/CheckoutError'}
+        '409': {$ref: '#/components/responses/CheckoutError'}
+        '422': {$ref: '#/components/responses/CheckoutError'}
+        '503': {$ref: '#/components/responses/CheckoutError'}
+  /api/v1/orders:
+    get:
+      operationId: listOrders
+      description: Up to 20 purchases ordered by purchase timestamp and UUID descending. The query string is limited to 128 bytes.
+      security: [{SessionCookie: []}]
+      parameters:
+        - in: query
+          name: before
+          description: Exclusive buyer-owned cursor returned by the previous page. Unknown and foreign cursors yield an empty result.
+          schema: {type: string, format: uuid}
+      responses:
+        '200':
+          description: Buyer-owned order history
+          headers: *orderHeaders
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/OwnedResponse'
+                  - properties:
+                      data:
+                        type: object
+                        required: [items, nextCursor]
+                        properties:
+                          items: {type: array, maxItems: 20, items: {$ref: '#/components/schemas/OrderHistoryEntry'}}
+                          nextCursor: {type: [string, 'null'], format: uuid}
+        '400': {$ref: '#/components/responses/CheckoutError'}
+        '401': {$ref: '#/components/responses/CheckoutError'}
+        '503': {$ref: '#/components/responses/CheckoutError'}
+  /api/v1/orders/{orderId}:
+    get:
+      operationId: getOrder
+      security: [{SessionCookie: []}]
+      parameters:
+        - $ref: '#/components/parameters/OrderID'
+      responses:
+        '200':
+          description: Immutable order snapshot
+          headers: *orderHeaders
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/OwnedResponse'
+                  - properties:
+                      data:
+                        type: object
+                        required: [order, items]
+                        properties:
+                          order: {$ref: '#/components/schemas/OrderReceipt'}
+                          items: {type: array, minItems: 1, maxItems: 50, items: {$ref: '#/components/schemas/OrderLine'}}
+        '400': {$ref: '#/components/responses/CheckoutError'}
+        '401': {$ref: '#/components/responses/CheckoutError'}
+        '404': {$ref: '#/components/responses/CheckoutError'}
+        '503': {$ref: '#/components/responses/CheckoutError'}
+  /api/v1/orders/{orderId}/keys:
+    get:
+      operationId: revealOrderKeys
+      description: Reveal keys for an owned completed purchase. Keep the response out of persistent storage.
+      security: [{SessionCookie: []}]
+      parameters:
+        - $ref: '#/components/parameters/OrderID'
+      responses:
+        '200':
+          description: Purchased key values. Treat as sensitive data.
+          headers: *orderHeaders
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/OwnedResponse'
+                  - properties:
+                      data:
+                        type: array
+                        maxItems: 100
+                        items:
+                          type: object
+                          required: [id, lineId, value]
+                          properties:
+                            id: {type: string, format: uuid}
+                            lineId: {type: string, format: uuid}
+                            value: {type: string, minLength: 1, maxLength: 512}
+        '400': {$ref: '#/components/responses/CheckoutError'}
+        '401': {$ref: '#/components/responses/CheckoutError'}
+        '404': {$ref: '#/components/responses/CheckoutError'}
+        '503': {$ref: '#/components/responses/CheckoutError'}
   /api/v1/products:
     get:
       operationId: listProducts
@@ -330,6 +485,11 @@ components:
       in: header
       name: X-CSRF-Token
   parameters:
+    OrderID:
+      in: path
+      name: orderId
+      required: true
+      schema: {type: string, format: uuid}
     CartOfferID:
       in: path
       name: offerId
@@ -359,6 +519,12 @@ components:
         application/json:
           schema: {$ref: '#/components/schemas/CartIntent'}
   responses:
+    CheckoutError:
+      description: Invalid request or quote, session or CSRF rejection, missing or foreign order, cart or commercial conflict, simulated decline, or unavailable service.
+      headers: *orderHeaders
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ErrorResponse'}
     CartState:
       description: Current cart or preview state. Preview always returns version zero and no initial prices.
       headers:
@@ -419,6 +585,91 @@ components:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
   schemas:
+    OwnedResponse:
+      type: object
+      required: [ownerId, data]
+      properties:
+        ownerId: {type: string, format: uuid}
+        data: {}
+    CheckoutToken:
+      type: string
+      minLength: 45
+      maxLength: 8192
+      pattern: '^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{43}$'
+    CheckoutTotal:
+      type: integer
+      minimum: 1
+      maximum: 100000000000
+    CheckoutQuote:
+      type: object
+      required: [quoteToken, expiresAt, cartVersion, totalMinor, currency, items]
+      properties:
+        quoteToken: {$ref: '#/components/schemas/CheckoutToken'}
+        expiresAt: {type: string, format: date-time}
+        cartVersion: {type: integer, minimum: 1}
+        totalMinor: {$ref: '#/components/schemas/CheckoutTotal'}
+        currency: {type: string, const: EUR}
+        items:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items:
+            type: object
+            required: [offerId, quantity, unitPriceMinor, productName, seller]
+            properties:
+              offerId: {type: string, format: uuid}
+              quantity: {$ref: '#/components/schemas/CartQuantity'}
+              unitPriceMinor: {type: integer, minimum: 1, maximum: 1000000000}
+              productName: {type: string, maxLength: 255}
+              seller: {type: string, maxLength: 150}
+    OrderReceipt:
+      type: object
+      required: [id, orderNumber, totalMinor, currency, status, createdAt]
+      properties:
+        id: {type: string, format: uuid}
+        orderNumber: {type: string, pattern: '^[1-9][0-9]*$'}
+        totalMinor: {$ref: '#/components/schemas/CheckoutTotal'}
+        currency: {type: string, const: EUR}
+        status: {type: string, const: COMPLETED}
+        createdAt: {type: string, format: date-time}
+    OrderArtwork:
+      type: [string, 'null']
+      maxLength: 512
+      description: Optional validated local path to current cover artwork. Null when no safe cover is available.
+    OrderHistoryEntry:
+      allOf:
+        - $ref: '#/components/schemas/OrderReceipt'
+        - type: object
+          required: [totalQuantity, lineCount, preview]
+          properties:
+            totalQuantity: {type: integer, minimum: 1, maximum: 100}
+            lineCount: {type: integer, minimum: 1, maximum: 50}
+            preview:
+              type: array
+              minItems: 1
+              maxItems: 3
+              description: Historic product names and optional current cover artwork for the first three order lines by UUID.
+              items:
+                type: object
+                required: [id, productName, imageUrl]
+                properties:
+                  id: {type: string, format: uuid}
+                  productName: {type: string, maxLength: 255}
+                  imageUrl: {$ref: '#/components/schemas/OrderArtwork'}
+    OrderLine:
+      type: object
+      required: [id, productName, productType, seller, platform, region, quantity, unitPriceMinor, lineTotalMinor, imageUrl]
+      properties:
+        id: {type: string, format: uuid}
+        productName: {type: string, maxLength: 255}
+        productType: {type: string, enum: [GAME, DLC, GIFT_CARD, SUBSCRIPTION, SOFTWARE]}
+        seller: {type: string, maxLength: 150}
+        platform: {type: string, maxLength: 100}
+        region: {type: string, maxLength: 100}
+        quantity: {$ref: '#/components/schemas/CartQuantity'}
+        unitPriceMinor: {type: integer, minimum: 1, maximum: 1000000000}
+        lineTotalMinor: {type: integer, minimum: 1, maximum: 10000000000}
+        imageUrl: {$ref: '#/components/schemas/OrderArtwork'}
     CartQuantity:
       type: integer
       minimum: 1
@@ -685,7 +936,7 @@ components:
           required: [code, message, details, requestId]
           properties:
             code:
-              enum: [INVALID_QUERY, SERVICE_UNAVAILABLE, NOT_FOUND, INTERNAL_ERROR, VALIDATION_ERROR, INVALID_CREDENTIALS, AUTHENTICATION_REQUIRED, CSRF_VALIDATION_FAILED, REGISTRATION_FAILED, RATE_LIMIT_EXCEEDED, IDEMPOTENCY_CONFLICT, IDEMPOTENCY_EXPIRED, CART_LIMIT_EXCEEDED, CART_OFFER_UNAVAILABLE]
+              enum: [INVALID_QUERY, SERVICE_UNAVAILABLE, NOT_FOUND, INTERNAL_ERROR, VALIDATION_ERROR, INVALID_CREDENTIALS, AUTHENTICATION_REQUIRED, CSRF_VALIDATION_FAILED, REGISTRATION_FAILED, RATE_LIMIT_EXCEEDED, IDEMPOTENCY_CONFLICT, IDEMPOTENCY_EXPIRED, CART_LIMIT_EXCEEDED, CART_OFFER_UNAVAILABLE, CART_EMPTY, CART_CHANGED, PRICE_CHANGED, INSUFFICIENT_STOCK, OFFER_UNAVAILABLE, CHECKOUT_QUOTE_EXPIRED, INVALID_CHECKOUT_QUOTE, PAYMENT_DECLINED]
             message: {type: string}
             details: {type: object}
             requestId: {type: string}

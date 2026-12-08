@@ -1,6 +1,10 @@
 import { cartLimits } from './cart-policy';
 import type { CartItem, PurchaseCapacity } from './cart.types';
 
+export function cartRowLimit(quantity: number, total: number) {
+  return Math.min(cartLimits.perOffer, quantity + Math.max(0, cartLimits.units - total));
+}
+
 export function purchaseCapacity(
   items: CartItem[] | undefined,
   offerId: string | undefined,

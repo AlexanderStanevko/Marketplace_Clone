@@ -20,6 +20,7 @@ export const auth = {
   navigation: 'Marketplace navigation',
   searchCatalog: 'Search catalog',
   signedInAs: 'Signed in as {{name}}',
+  signedInAsLabel: 'Signed in as',
   checking: 'Checking your account…',
   accountUnavailable: 'Account status is unavailable.',
   retry: 'Retry account check',

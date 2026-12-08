@@ -36,9 +36,10 @@
   .panel {
     position: absolute;
     z-index: var(--z-header);
+    inset-block-start: 100%;
     inset-inline-end: 0;
     display: grid;
-    inline-size: min(15rem, 75vw);
+    inline-size: min(16rem, 75vw);
     gap: var(--space-8);
     padding: var(--space-10);
     margin-block-start: var(--space-5);
@@ -58,8 +59,12 @@
     }
   }
   @media (max-width: 22rem) {
+    .account {
+      position: static;
+    }
     .panel {
       inset-inline: 0 auto;
+      inline-size: min(16rem, 100%);
     }
   }
 }

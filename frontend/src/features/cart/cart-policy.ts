@@ -1,5 +1,6 @@
+export { cartLimits } from '@/shared/api';
+
 export const cartPath = '/cart';
-export const cartLimits = { perOffer: 10, offers: 50, units: 100 } as const;
 export const cartStorage = {
   guest: 'marketplace-guest-cart',
   pending: 'marketplace-cart-operation',

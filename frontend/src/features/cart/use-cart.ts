@@ -5,9 +5,9 @@ import { sessionQuery } from '@/entities/session';
 
 import { accountCart, guestPreview, watchCartChanges } from './cart-api';
 import { needsReview, runCartChange } from './cart-operations';
-import { cartLimits } from './cart-policy';
 import { emptyCartStorage, readCartStorage, subscribeCart } from './cart-storage';
 import type { CartChange, PurchaseCartStatus } from './cart.types';
+import { reconcilePurchase } from './checkout-cart';
 
 export function useCartMutation() {
   const client = useQueryClient();
@@ -71,7 +71,6 @@ function useCartState(showPreview = false) {
       }
       return buyer ? account.refetch() : preview.refetch();
     },
-    perOfferLimit: cartLimits.perOffer,
   };
 }
 
@@ -111,7 +110,7 @@ export function useCartReconciliation() {
     emptyCartStorage,
   );
   const owner = session.isSuccess ? session.data?.user.id : undefined;
-  useEffect(() => watchCartChanges(client), [client]);
+  useEffect(() => watchCartChanges(client, (buyer) => reconcilePurchase(client, buyer)), [client]);
   useEffect(() => {
     if (owner && items.length > 0 && !pending && !unreadable && !invalidPending) {
       // The persisted retry record drives error recovery in the cart.

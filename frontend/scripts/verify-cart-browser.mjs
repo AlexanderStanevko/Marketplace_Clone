@@ -39,8 +39,13 @@ async function signOut(page) {
 async function capture(page, width) {
   await page.setViewportSize({ width, height: 980 });
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-  assert.equal(await page.getByRole('button', { name: 'Continue to checkout' }).isDisabled(), true);
+  assert.equal(await page.getByRole('button', { name: 'Continue to checkout' }).isEnabled(), true);
   await page.screenshot({ path: join(output, `cart-${width}.png`), fullPage: true });
+}
+
+async function loseCommittedEdit(route) {
+  assert.equal((await route.fetch()).status(), 200);
+  await route.abort();
 }
 
 async function verify() {
@@ -180,11 +185,13 @@ async function verify() {
     headers: { Origin: 'https://other.invalid', 'X-CSRF-Token': csrfToken },
   });
   assert.equal(wrongOrigin.status(), 403);
+  await page.route('**' + api + '/items/*', loseCommittedEdit, { times: 1 });
   await page
     .getByRole('button', { name: /Decrease quantity/ })
     .first()
     .click();
   await cartLink(page, 2).waitFor();
+  await page.route('**' + api + '/items/*', loseCommittedEdit, { times: 1 });
   await page
     .getByRole('button', { name: /Remove/ })
     .last()
@@ -207,7 +214,7 @@ try {
   await mkdir(output, { recursive: true });
   await verify();
   console.log(
-    'Live cart, responsive screenshots, protected writes and lost-response merge replay passed.',
+    'Live cart, responsive screenshots, protected writes, lost merge replay and ambiguous PATCH/DELETE reconciliation passed.',
   );
 } finally {
   await browser.close();

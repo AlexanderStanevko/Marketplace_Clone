@@ -1,0 +1,126 @@
+@layer components {
+  .page,
+  .list,
+  .panel,
+  .success {
+    display: grid;
+    gap: var(--space-15);
+  }
+
+  .list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .links,
+  .key,
+  .cardHeader,
+  .orderTotal {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-10);
+  }
+
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--size-control-touch);
+  }
+
+  .panel,
+  .success {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    padding: var(--space-20);
+    border-radius: var(--radius-md);
+    background: var(--color-background-panel);
+  }
+
+  .page :is(h1, h2, h3, p) {
+    margin: 0;
+  }
+
+  .muted,
+  .success p {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-14);
+  }
+
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-8);
+    color: var(--color-feedback-success);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .check {
+    display: inline-block;
+    inline-size: 0.75em;
+    block-size: 0.45em;
+    border-inline-start: 0.13em solid currentColor;
+    border-block-end: 0.13em solid currentColor;
+    transform: translateY(-0.1em) rotate(-45deg);
+  }
+
+  .success {
+    justify-items: center;
+    padding-block: var(--space-30);
+    text-align: center;
+  }
+
+  .successIcon {
+    display: grid;
+    place-items: center;
+    inline-size: 3.5rem;
+    aspect-ratio: 1;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    color: var(--color-feedback-success);
+    font-size: var(--font-size-30);
+  }
+
+  .art {
+    inline-size: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+  }
+
+  .detailLine {
+    display: grid;
+    align-items: center;
+    gap: var(--space-10);
+  }
+
+  .detailLine {
+    grid-template-columns: 3.25rem minmax(0, 1fr) max-content;
+    padding-block-end: var(--space-10);
+    border-block-end: 1px solid var(--color-border-subtle);
+  }
+
+  .orderTotal {
+    padding-block-start: var(--space-10);
+  }
+
+  .amount {
+    color: var(--color-checkout-amount);
+    font-size: var(--font-size-24);
+  }
+
+  .reveal {
+    justify-self: start;
+  }
+
+  .key {
+    border-block-start: 1px solid var(--color-border-subtle);
+    padding-block-start: var(--space-5);
+  }
+
+  .key code {
+    overflow-wrap: anywhere;
+  }
+}

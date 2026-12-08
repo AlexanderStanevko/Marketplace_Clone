@@ -46,6 +46,10 @@ Spacing values observed include 3, 5, 7, 8, 10, 15, 20, 30 and 40px. Keep a prac
 
 Use three layouts: MarketplaceLayout, AuthLayout, CheckoutLayout. Preserve compact search access in auth/checkout to satisfy global search requirement. Responsive targets (proposed, not recovered original breakpoints): <600px store list with horizontal cards and filter drawer; 600–1023px adaptive grid with drawer; >=1024px sidebar when sufficient width; >=1200px desktop four store columns and five homepage cards. Mobile homepage may use horizontal overflow within intentional carousels, never whole-page overflow. Mobile cart stacks summary and item panels; auth form fits viewport with reduced welcome text. Provide 44px touch targets on mobile even where reference controls are smaller. Verify at 390, 768, 1440, 1920 and intermediate widths. Use container queries if beneficial, not mandatory.
 
+Checkout pairs a compact illustrated quote with a clearly labelled simulated payment panel at 768px and wider. Below that width the quote precedes payment in one column. The summary keeps its heading while preparing the quote and places per-line amounts opposite product and seller information. The total uses `--color-checkout-amount`, which maps the existing mint palette to a checkout and orders amount role. Native payment radios retain yellow selection and a definite decline uses the existing error color. Uncertain confirmation uses a separate recovery notice and retry action.
+
+Purchase Completed uses a mint checkmark and confirmation heading above the same historic order presentation as Order Details. Both pages offer an explicit activation-key reveal. My Orders shows up to three purchased line previews, a remaining-line count when needed, the total quantity, completed status and View order link. Artwork uses current local covers when available and the existing placeholder otherwise. The checkout arrangement, amount color mapping and breakpoint are Pixel Relay design decisions.
+
 ### Task 004 implementation choices
 
 Pixel Relay uses the 1240px outer shell, 20px inline gutters, and 1200px content area. The desktop header content region follows the measured 147px target and the disabled desktop search field uses the measured 55px height and 19px type. Its visible label and availability text are project decisions. Below 54rem the search field moves onto its own row and uses a 44px height. The compact account and cart labels remain available to assistive technology when the visible labels collapse at 32rem. The header uses a single-column fallback at 22rem, and the introductory artwork stacks below its copy at 46rem. These thresholds were chosen for this implementation.
@@ -53,6 +57,10 @@ Pixel Relay uses the 1240px outer shell, 20px inline gutters, and 1200px content
 The wordmark, lightning mark, small control icons and controller illustration are original CSS and localized text. The PNG favicon was rasterized from the same mark and palette. The introductory panel uses the existing card surface, and the buttons and focus treatment use the established semantic colors. The typography keeps the Arial fallback. The enlarged headline and orbit geometry are local styles for the introductory shell. [Task 004 screenshots](screenshots/task-004/README.md)
 
 The header navigation reserves the yellow bottom border for the exact route with `aria-current="page"`. Hover-capable devices use a text underline on inactive links, and keyboard focus uses the shared focus outline.
+
+### Authenticated account disclosure
+
+The authenticated Account disclosure uses a compact identity block above two full-width icon actions. The display name sits below a muted Signed in as label. Subtle separators, 5px corners and the shared focus outline distinguish the rows. The chevron follows the native disclosure's open state. At the single-column header breakpoint, the panel aligns with the actions row and stays within the available width.
 
 ## UI primitives and states
 

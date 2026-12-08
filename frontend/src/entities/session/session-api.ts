@@ -2,6 +2,7 @@ import { queryOptions } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
 
 import {
+  accountQueryNamespace,
   ApiError,
   clientErrorCodes,
   getJSON,
@@ -11,7 +12,7 @@ import {
   publicErrorCodes,
 } from '@/shared/api';
 
-import { accountQueryNamespace, csrfHeader, sessionQueryPolicy } from './session-policy';
+import { csrfHeader, sessionQueryPolicy } from './session-policy';
 import type { Login, Registration, Session } from './session.types';
 
 const endpoints = {

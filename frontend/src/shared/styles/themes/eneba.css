@@ -23,6 +23,7 @@
   --color-border-subtle: rgb(255 255 255 / 10%);
   --color-focus: var(--palette-mint);
   --color-price: var(--palette-white);
+  --color-checkout-amount: var(--palette-mint);
   --color-region: var(--palette-green);
   --color-discount: var(--palette-lime);
   --color-cashback: var(--palette-lime);

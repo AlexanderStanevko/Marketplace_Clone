@@ -1,7 +1,14 @@
 import { queryOptions } from '@tanstack/react-query';
 
 import { isProductSummary } from '@/entities/product';
-import { ApiError, clientErrorCodes, getJSON, isRecord, isUuid } from '@/shared/api';
+import {
+  ApiError,
+  clientErrorCodes,
+  getJSON,
+  isRecord,
+  isUuid,
+  marketplaceKeys,
+} from '@/shared/api';
 
 import {
   homepageSectionStatuses,
@@ -19,7 +26,7 @@ const titleKeys = new Set<unknown>(Object.keys(homepageTitles));
 const targetPath = /^\/(?:products(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)?)?$/;
 
 export const homepageQuery = queryOptions({
-  queryKey: ['homepage'],
+  queryKey: [marketplaceKeys.homepage],
   queryFn: async ({ signal }) => parseHomepage(await getJSON(homepagePath, signal)),
   staleTime: homepageFreshnessMs,
   retry: false,

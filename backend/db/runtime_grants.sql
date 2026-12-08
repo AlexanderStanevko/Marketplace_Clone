@@ -57,3 +57,6 @@ GRANT SELECT (cart_id, offer_id, quantity, price_at_add_minor, updated_at),
 GRANT SELECT (user_id, operation, idempotency_key, request_hash, expires_at, response_status, response_payload),
     INSERT (user_id, operation, idempotency_key, request_hash, expires_at),
     UPDATE (response_status, response_payload) ON idempotency_records TO :"runtime_role";
+GRANT EXECUTE ON FUNCTION checkout_lock_offers(uuid[]), checkout_lock_keys(uuid, uuid),
+    checkout_write_purchase(uuid, uuid, uuid[]), order_history(uuid, uuid, integer),
+    order_details(uuid, uuid), order_keys(uuid, uuid) TO :"runtime_role";

@@ -3,7 +3,7 @@ import type { QueryClient } from '@tanstack/react-query';
 
 import { accountQueryNamespace, csrfHeader, sessionQuery } from '@/entities/session';
 import type { Session } from '@/entities/session';
-import { ApiError, clientErrorCodes, getJSON, sendJSON } from '@/shared/api';
+import { ApiError, clientErrorCodes, getJSON, idempotencyHeader, sendJSON } from '@/shared/api';
 
 import { cartPath, cartQueryPolicy, cartStorage } from './cart-policy';
 import { canonicalItems, parseCart, parseOutcome } from './cart-validation';
@@ -15,8 +15,8 @@ const routes = {
   preview: cartPath + '/preview',
   merge: cartPath + '/merge',
 };
-const idempotencyHeader = 'Idempotency-Key';
 const changeMessage = 'cart-changed';
+const purchaseMessage = 'purchase-completed';
 let channel: BroadcastChannel | undefined;
 
 export function guestPreview(items: CartItem[]) {
@@ -68,7 +68,16 @@ export async function publishCart(client: QueryClient, owner: string, value: Car
   channel?.postMessage(changeMessage);
 }
 
-export function watchCartChanges(client: QueryClient) {
+export function publishPurchase() {
+  // BroadcastChannel is origin-scoped.
+  // oxlint-disable-next-line unicorn/require-post-message-target-origin
+  channel?.postMessage(purchaseMessage);
+}
+
+export function watchCartChanges(
+  client: QueryClient,
+  onPurchase: (owner: string | undefined) => void,
+) {
   if (typeof BroadcastChannel === 'undefined') {
     return;
   }
@@ -76,7 +85,9 @@ export function watchCartChanges(client: QueryClient) {
   channel = open;
   open.addEventListener('message', async ({ data }: MessageEvent<unknown>) => {
     const owner = accountSession(client)?.user.id;
-    if (data === changeMessage && owner) {
+    if (data === purchaseMessage) {
+      onPurchase(owner);
+    } else if (data === changeMessage && owner) {
       const { queryKey } = accountCart(owner);
       await client.cancelQueries({ queryKey, exact: true });
       await client.invalidateQueries({ queryKey, exact: true });

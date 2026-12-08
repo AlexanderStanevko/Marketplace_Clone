@@ -1,0 +1,100 @@
+import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { Link, useOutletContext, useParams } from 'react-router';
+
+import { orderDetails, ordersPath } from '@/entities/order';
+import { catalogPath, formatMoney } from '@/entities/product';
+import type { Session } from '@/entities/session';
+import { ApiError, isUuid, publicErrorCodes, settlementCurrency } from '@/shared/api';
+import { Artwork, RequestState } from '@/shared/ui';
+
+import { OrderKeys } from './OrderKeys';
+import type { OrderPageProps } from './OrderPage.types';
+import { OrderStatus } from './OrderStatus';
+
+import styles from './OrdersPage.module.css';
+
+export function OrderPage({ success = false }: OrderPageProps) {
+  const { t, i18n } = useTranslation('checkout');
+  const session = useOutletContext<Session>();
+  const { orderId } = useParams();
+  const id = isUuid(orderId) ? orderId.toLowerCase() : undefined;
+  const query = useQuery({ ...orderDetails(session.user.id, id ?? ''), enabled: !!id });
+  const title = success ? t('success') : t('orders');
+  const notFound =
+    !id || (query.error instanceof ApiError && query.error.code === publicErrorCodes.notFound);
+  const money = (amountMinor: number) =>
+    formatMoney({ amountMinor, currency: settlementCurrency }, i18n.language);
+  const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'long', timeStyle: 'short' });
+  return (
+    <section className={styles.page}>
+      <title>{title}</title>
+      <nav className={styles.links} aria-label={t('orders')}>
+        <Link to={ordersPath}>{t('orders')}</Link>
+        <Link to={catalogPath}>{t('continueShopping')}</Link>
+      </nav>
+      {notFound ? (
+        <h1>{t('notFound')}</h1>
+      ) : query.isPending ? (
+        <RequestState kind="loading" />
+      ) : query.isError ? (
+        <RequestState kind="error" error={query.error} retry={() => void query.refetch()} />
+      ) : (
+        <>
+          {success && (
+            <header className={styles.success}>
+              <span className={styles.successIcon} aria-hidden="true">
+                <span className={styles.check} />
+              </span>
+              <h1>{t('thankYou')}</h1>
+              <p>{t('successDetails')}</p>
+            </header>
+          )}
+          <div className={styles.panel}>
+            <div className={styles.cardHeader}>
+              <div>
+                {success ? (
+                  <h2>{t('order', { number: query.data.order.orderNumber })}</h2>
+                ) : (
+                  <h1>{t('order', { number: query.data.order.orderNumber })}</h1>
+                )}
+                <time className={styles.muted} dateTime={query.data.order.createdAt}>
+                  {date.format(new Date(query.data.order.createdAt))}
+                </time>
+              </div>
+              <OrderStatus />
+            </div>
+            <ul className={styles.list}>
+              {query.data.items.map((line) => (
+                <li key={line.id} className={styles.detailLine}>
+                  <Artwork className={styles.art} path={line.imageUrl ?? ''} alt="" />
+                  <div>
+                    <strong>{line.productName}</strong>
+                    <p className={styles.muted}>{t('seller', { name: line.seller })}</p>
+                    <p className={styles.muted}>
+                      {t('reference', { platform: line.platform, region: line.region })}
+                    </p>
+                    <p className={styles.muted}>
+                      {t('line', { quantity: line.quantity, price: money(line.unitPriceMinor) })}
+                    </p>
+                  </div>
+                  <strong>{money(line.lineTotalMinor)}</strong>
+                </li>
+              ))}
+            </ul>
+            <p className={styles.orderTotal}>
+              {t('total')}{' '}
+              <strong className={styles.amount}>{money(query.data.order.totalMinor)}</strong>
+            </p>
+          </div>
+          <OrderKeys
+            key={title + query.data.order.id}
+            id={query.data.order.id}
+            owner={session.user.id}
+            items={query.data.items}
+          />
+        </>
+      )}
+    </section>
+  );
+}

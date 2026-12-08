@@ -1,0 +1,49 @@
+@layer components {
+  .payment {
+    min-inline-size: 0;
+    border: 0;
+    padding: 0;
+  }
+
+  .payment legend {
+    margin-block-end: var(--space-10);
+    font-size: var(--font-size-21);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .payment p {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-14);
+  }
+
+  .options {
+    display: grid;
+    gap: var(--space-10);
+    margin-block-start: var(--space-15);
+  }
+
+  .options label {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--size-control-touch);
+    gap: var(--space-10);
+    padding: var(--space-10);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+  }
+
+  .options label:has(input:checked) {
+    border-color: var(--color-action-primary);
+    background: var(--color-background-input);
+  }
+
+  .options input {
+    accent-color: var(--color-action-primary);
+  }
+
+  .options label:has(input:disabled) {
+    cursor: default;
+  }
+}

@@ -19,6 +19,14 @@ const (
 	IdempotencyExpired     errorCode = "IDEMPOTENCY_EXPIRED"
 	CartLimitExceeded      errorCode = "CART_LIMIT_EXCEEDED"
 	CartOfferUnavailable   errorCode = "CART_OFFER_UNAVAILABLE"
+	CartEmpty              errorCode = "CART_EMPTY"
+	CartChanged            errorCode = "CART_CHANGED"
+	PriceChanged           errorCode = "PRICE_CHANGED"
+	InsufficientStock      errorCode = "INSUFFICIENT_STOCK"
+	OfferUnavailable       errorCode = "OFFER_UNAVAILABLE"
+	CheckoutQuoteExpired   errorCode = "CHECKOUT_QUOTE_EXPIRED"
+	InvalidCheckoutQuote   errorCode = "INVALID_CHECKOUT_QUOTE"
+	PaymentDeclined        errorCode = "PAYMENT_DECLINED"
 )
 
 type errorDefinition struct {
@@ -41,6 +49,14 @@ var errorCatalog = map[errorCode]errorDefinition{
 	IdempotencyExpired:     {http.StatusConflict, "The retry window has expired. Review the current cart."},
 	CartLimitExceeded:      {http.StatusConflict, "The requested quantity exceeds the cart limit."},
 	CartOfferUnavailable:   {http.StatusConflict, "The requested offer or quantity is unavailable."},
+	CartEmpty:              {http.StatusConflict, "The cart is empty."},
+	CartChanged:            {http.StatusConflict, "The cart has changed."},
+	PriceChanged:           {http.StatusConflict, "An offer price has changed."},
+	InsufficientStock:      {http.StatusConflict, "The selected offers have insufficient stock."},
+	OfferUnavailable:       {http.StatusConflict, "A selected offer is unavailable."},
+	CheckoutQuoteExpired:   {http.StatusConflict, "The checkout quote expired."},
+	InvalidCheckoutQuote:   {http.StatusBadRequest, "The checkout quote is invalid."},
+	PaymentDeclined:        {http.StatusUnprocessableEntity, "The simulated payment was declined."},
 }
 
 type errorResponse struct {

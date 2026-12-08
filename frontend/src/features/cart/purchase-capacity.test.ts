@@ -1,12 +1,18 @@
 import { describe, expect, it } from 'vitest';
 
 import { cartLimits } from './cart-policy';
-import { purchaseCapacity } from './purchase-capacity';
+import { cartRowLimit, purchaseCapacity } from './purchase-capacity';
 
 const offer = 'first';
 const other = 'second';
 
 describe('remaining offer capacity', () => {
+  it('lets an existing cart row increase only by remaining aggregate and per-offer capacity', () => {
+    expect(cartRowLimit(3, cartLimits.units)).toBe(3);
+    expect(cartRowLimit(3, cartLimits.units - 1)).toBe(4);
+    expect(cartRowLimit(cartLimits.perOffer, cartLimits.perOffer)).toBe(cartLimits.perOffer);
+  });
+
   it('distinguishes an unknown cart from a confirmed empty cart', () => {
     expect(purchaseCapacity(undefined, offer, 1).remaining).toBeUndefined();
     expect(purchaseCapacity([], offer, undefined).remaining).toBeUndefined();

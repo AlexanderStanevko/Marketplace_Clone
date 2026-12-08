@@ -12,6 +12,8 @@ import {
 import { getApiErrorKey } from '@/shared/i18n';
 import { Button, IconButton } from '@/shared/ui';
 
+import { AccountDisclosure } from './AccountDisclosure';
+
 import styles from './AccountControl.module.css';
 import icons from './HeaderIcons.module.css';
 
@@ -19,7 +21,7 @@ export function AccountControl() {
   const { t } = useTranslation('auth');
   const { t: shell } = useTranslation('shell');
   const { t: errorText } = useTranslation('errors');
-  const { pathname, search } = useLocation();
+  const { key, pathname, search } = useLocation();
   const client = useQueryClient();
   const query = useQuery(sessionQuery);
   const logout = useMutation({
@@ -64,20 +66,13 @@ export function AccountControl() {
     );
   }
 
-  const session = query.data;
   return (
-    <details className={styles.account}>
-      <summary className={styles.control}>
-        {icon}
-        {label}
-      </summary>
-      <div className={styles.panel}>
-        <p>{t('signedInAs', { name: session.user.displayName })}</p>
-        <Button variant="quiet" loading={logout.isPending} onClick={() => logout.mutate()}>
-          {t('signOut')}
-        </Button>
-        {logout.isError && <p role="alert">{errorText(getApiErrorKey(logout.error))}</p>}
-      </div>
-    </details>
+    <AccountDisclosure
+      key={key}
+      name={query.data.user.displayName}
+      pending={logout.isPending}
+      error={logout.isError ? errorText(getApiErrorKey(logout.error)) : undefined}
+      onSignOut={() => logout.mutate()}
+    />
   );
 }

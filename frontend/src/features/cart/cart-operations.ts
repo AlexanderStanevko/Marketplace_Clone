@@ -2,12 +2,14 @@ import type { QueryClient } from '@tanstack/react-query';
 
 import { sessionQuery } from '@/entities/session';
 import type { Session } from '@/entities/session';
-import { ApiError, clientErrorCodes, publicErrorCodes } from '@/shared/api';
+import { ApiError, clientErrorCodes, publicErrorCodes, refreshMarketplace } from '@/shared/api';
 
-import { accountCart, accountSession, changeAccount, publishCart, sendPending } from './cart-api';
+import { editAccountCart } from './account-edit';
+import { accountSession, publishCart, sendPending } from './cart-api';
 import { cartStorage } from './cart-policy';
 import { exclusiveCart, readCartStorage, writeGuest, writePending } from './cart-storage';
 import type { CartChange, PendingCart } from './cart.types';
+import { refreshAccountCart } from './checkout-cart';
 import { changeGuest } from './guest-operations';
 import { remainingGuest } from './storage-codec';
 
@@ -73,11 +75,7 @@ export function runCartChange(client: QueryClient, change: CartChange) {
         return retryPending(client, session, pending);
       }
       if (change.kind === 'review' && needsReview(pending)) {
-        await client.fetchQuery({
-          ...accountCart(session.user.id),
-          staleTime: 0,
-          networkMode: 'always',
-        });
+        await refreshAccountCart(client, session.user.id);
         if (accountSession(client)?.user.id !== pending.owner) {
           throw new ApiError(publicErrorCodes.authenticationRequired);
         }
@@ -124,10 +122,12 @@ export function runCartChange(client: QueryClient, change: CartChange) {
       writePending(intent);
       await retryPending(client, session, intent);
     } else if (change.kind === 'remove' || change.kind === 'clear' || change.kind === 'set') {
-      const cart = await changeAccount(session, change);
-      await publishCart(client, session.user.id, { cart, merge: [] });
+      await editAccountCart(client, session, change);
     }
   }).catch((error: unknown) => {
+    if (error instanceof ApiError && error.code === publicErrorCodes.cartOfferUnavailable) {
+      void refreshMarketplace(client);
+    }
     if (
       error instanceof ApiError &&
       (error.code === publicErrorCodes.authenticationRequired ||

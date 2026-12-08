@@ -83,4 +83,16 @@ FROM batch LEFT JOIN marketplace_offer_availability offer
      ON offer.product_id = batch.id AND offer.available_quantity > 0
 GROUP BY batch.id, batch.name ORDER BY batch.id;
 
+SELECT 'checkout key allocation for one line';
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT id FROM digital_keys WHERE offer_id = :'probe_offer' AND status = 'AVAILABLE'
+ORDER BY id LIMIT 2 FOR UPDATE;
+
+SELECT user_id AS probe_buyer FROM orders ORDER BY created_at DESC, id DESC LIMIT 1 \gset
+SELECT 'checkout owner order history';
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT id, order_number, total_minor, currency_code, status, created_at
+FROM orders WHERE user_id = :'probe_buyer'
+ORDER BY created_at DESC, id DESC LIMIT 21;
+
 ROLLBACK;

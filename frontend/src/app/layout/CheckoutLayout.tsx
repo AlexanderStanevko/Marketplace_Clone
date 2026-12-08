@@ -1,0 +1,69 @@
+import { useQuery } from '@tanstack/react-query';
+import { useLayoutEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link, Navigate, Outlet, useLocation, useNavigationType } from 'react-router';
+
+import { returnToParam, sessionQuery, signInPath } from '@/entities/session';
+import { Container, RequestState } from '@/shared/ui';
+
+import { routes } from '../router/routes';
+
+import styles from './AuthLayout.module.css';
+
+export function CheckoutLayout() {
+  const { t } = useTranslation('checkout');
+  const { t: auth } = useTranslation('auth');
+  const { t: shell } = useTranslation('shell');
+  const { pathname, search } = useLocation();
+  const navigationType = useNavigationType();
+  const session = useQuery(sessionQuery);
+  const main = useRef<HTMLElement>(null);
+  const previous = useRef<string>(undefined);
+
+  useLayoutEffect(() => {
+    if (previous.current === pathname) {
+      return;
+    }
+    previous.current = pathname;
+    main.current?.focus({ preventScroll: true });
+    if (navigationType !== 'POP') {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    }
+  }, [pathname, navigationType]);
+
+  if (session.isSuccess && session.data === null) {
+    return (
+      <Navigate
+        replace
+        to={{
+          pathname: signInPath,
+          search: new URLSearchParams({ [returnToParam]: pathname + search }).toString(),
+        }}
+      />
+    );
+  }
+
+  return (
+    <div className={styles.layout}>
+      <header>
+        <Container>
+          <nav className={styles.navigation} aria-label={t('navigation')}>
+            <Link to={routes.home}>{shell('brand')}</Link>
+            <Link to={routes.catalog}>{auth('searchCatalog')}</Link>
+          </nav>
+        </Container>
+      </header>
+      <main ref={main} tabIndex={-1}>
+        <Container>
+          {session.isPending && <RequestState kind="loading" />}
+          {session.isError && (
+            <RequestState kind="error" error={session.error} retry={() => void session.refetch()} />
+          )}
+          {session.data && !session.isError && (
+            <Outlet key={session.data.user.id} context={session.data} />
+          )}
+        </Container>
+      </main>
+    </div>
+  );
+}

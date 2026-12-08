@@ -1,5 +1,13 @@
 export { AddToCart } from './AddToCart';
 export { ShoppableProductGrid } from './ShoppableProductGrid';
-export { availableIssue, cartPath } from './cart-policy';
+export { availableIssue, cartLimits, cartPath } from './cart-policy';
 export type { CartLine, CartIssue, MergeLine } from './cart.types';
+export { cartRowLimit } from './purchase-capacity';
 export { useCart, useCartReconciliation } from './use-cart';
+export {
+  canCheckout,
+  reconcilePurchase,
+  refreshAccountCart,
+  refreshAfterPurchase,
+  withCheckoutCart,
+} from './checkout-cart';

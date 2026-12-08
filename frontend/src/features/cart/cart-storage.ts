@@ -96,14 +96,22 @@ export function writePending(pending: PendingCart | null) {
   notify();
 }
 
-export function exclusiveCart<T>(work: () => Promise<T>) {
+export function exclusiveCart<T>(work: () => Promise<T>, wait?: AbortSignal) {
   if (!navigator.locks) {
     return Promise.reject(new ApiError(clientErrorCodes.cartStorage));
   }
-  return navigator.locks.request(cartStorage.lock, { ifAvailable: true }, (lock) => {
-    if (!lock) {
-      throw new ApiError(clientErrorCodes.cartBusy);
-    }
-    return work();
-  });
+  const options = wait ? { signal: wait } : { ifAvailable: true };
+  return navigator.locks
+    .request(cartStorage.lock, options, (lock) => {
+      if (!lock) {
+        throw new ApiError(clientErrorCodes.cartBusy);
+      }
+      return work();
+    })
+    .catch((error: unknown) => {
+      if (wait?.aborted && error === wait.reason) {
+        throw new ApiError(clientErrorCodes.cartBusy);
+      }
+      throw error;
+    });
 }

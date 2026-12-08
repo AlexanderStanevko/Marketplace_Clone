@@ -16,7 +16,7 @@ const (
 	scratchOwner      = "marketplace_verify_owner"
 	scratchRuntime    = "marketplace_verify_runtime"
 	disposableRefusal = "disposable database authorization refused"
-	explainPlanCount  = 9
+	explainPlanCount  = 11
 )
 
 // Environment shared with the tagged PostgreSQL tests.
@@ -106,7 +106,7 @@ func (w workflow) checkedScratchSQL(ctx context.Context, s scratch, file string)
 		return fmt.Errorf("%s: %w", file, r.err)
 	}
 	if file == "verification/explain.sql" && w.printPlans(r.stdout) != explainPlanCount {
-		return errors.New("expected nine representative EXPLAIN ANALYZE results")
+		return fmt.Errorf("expected %d representative EXPLAIN ANALYZE results", explainPlanCount)
 	}
 	fmt.Fprintln(w.out, file, "passed")
 	return nil

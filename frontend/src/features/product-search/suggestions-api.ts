@@ -1,12 +1,11 @@
 import { queryOptions } from '@tanstack/react-query';
 
 import { catalogParams, isProductSummary } from '@/entities/product';
-import { ApiError, clientErrorCodes, getJSON, isRecord } from '@/shared/api';
+import { ApiError, clientErrorCodes, getJSON, isRecord, marketplaceKeys } from '@/shared/api';
 
 import { maxSuggestions, searchSuggestionPolicy } from './search-policy';
 
 const suggestionsPath = '/search/suggestions';
-const suggestionsKey = 'search-suggestions';
 
 export function parseSuggestions(value: unknown) {
   if (
@@ -24,7 +23,7 @@ export function parseSuggestions(value: unknown) {
 export function suggestionsQuery(query: string) {
   const search = new URLSearchParams({ [catalogParams.query]: query });
   return queryOptions({
-    queryKey: [suggestionsKey, query],
+    queryKey: [marketplaceKeys.suggestions, query],
     queryFn: async ({ signal }) =>
       parseSuggestions(await getJSON(`${suggestionsPath}?${search}`, signal)),
     enabled: query !== '',

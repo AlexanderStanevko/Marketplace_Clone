@@ -63,10 +63,72 @@ function observeSession(page) {
 async function showIdentity(page, name) {
   const control = account(page);
   await control.waitFor();
-  if ((await control.locator('..').getAttribute('open')) === null) {
+  const disclosure = control.locator('..');
+  if ((await disclosure.getAttribute('open')) === null) {
     await control.click();
   }
-  await page.getByText('Signed in as ' + name).waitFor();
+  await disclosure.getByText('Signed in as', { exact: true }).waitFor();
+  await disclosure.getByText(name, { exact: true }).waitFor();
+}
+
+async function verifyAccountDropdown(page, name, width) {
+  const control = account(page);
+  const menu = control.locator('..');
+  const orders = menu.getByRole('link', { name: 'My orders', exact: true });
+  const signOut = menu.getByRole('button', { name: 'Sign out', exact: true });
+  const chevron = control.locator('span').last();
+  await showIdentity(page, name);
+  const expanded = await chevron.evaluate((target) => getComputedStyle(target).transform);
+  const [linkBox, buttonBox] = await Promise.all([orders.boundingBox(), signOut.boundingBox()]);
+  assert.ok(linkBox && buttonBox);
+  assert.equal(linkBox.x, buttonBox.x);
+  assert.equal(linkBox.width, buttonBox.width);
+  if (width >= 600) {
+    const idle = await orders.evaluate((target) => getComputedStyle(target).backgroundColor);
+    await orders.hover();
+    assert.notEqual(
+      await orders.evaluate((target) => getComputedStyle(target).backgroundColor),
+      idle,
+    );
+  }
+
+  await control.press('Tab');
+  assert.ok(
+    await orders.evaluate(
+      (target) =>
+        target.matches(':focus-visible') && getComputedStyle(target).outlineStyle !== 'none',
+    ),
+  );
+  await orders.press('Tab');
+  assert.ok(await signOut.evaluate((target) => target === document.activeElement));
+  await signOut.press('Escape');
+  assert.equal(await menu.getAttribute('open'), null);
+  assert.ok(await control.evaluate((target) => target === document.activeElement));
+  assert.notEqual(await chevron.evaluate((target) => getComputedStyle(target).transform), expanded);
+
+  if (width < 600) {
+    await page.setViewportSize({ width: 320, height: 900 });
+  }
+  await control.press('Enter');
+  const panel = await menu.locator(':scope > div').boundingBox();
+  const viewport = page.viewportSize();
+  assert.ok(panel && viewport && panel.x >= 0 && panel.x + panel.width <= viewport.width);
+  if (width < 600) {
+    await page.touchscreen.tap(2, 2);
+    await page.setViewportSize({ width, height: 900 });
+  } else {
+    await page.mouse.click(2, 2);
+  }
+  assert.equal(await menu.getAttribute('open'), null);
+
+  const previous = page.url();
+  await control.click();
+  await orders.click();
+  await page.waitForURL(origin + '/orders');
+  await page.getByRole('heading', { name: 'My orders', exact: true }).waitFor();
+  await page.goBack();
+  await page.waitForURL(previous);
+  assert.equal(await menu.getAttribute('open'), null);
 }
 
 async function visitAuthRoutes(page) {
@@ -146,6 +208,8 @@ async function verify(width) {
     await showIdentity(page, name);
     firstReads.take([200], 'authenticated full reload');
     startupCancellations += firstReads.checkStartup('authenticated full reload cancellation');
+    await verifyAccountDropdown(page, name, width);
+    firstReads.take([], 'account disclosure and My orders navigation reuse the fresh session');
     const navigation = page.getByRole('navigation', { name: 'Primary navigation' });
     await navigation.getByRole('link', { name: 'Marketplace' }).click();
     await navigation.getByRole('link', { name: 'Catalog' }).click();
@@ -232,15 +296,21 @@ async function verify(width) {
     secondReads.take([200], 'account switch is reconciled in the other tab');
     secondReads.expectCancellation('obsolete in-flight session read was cancelled');
 
+    await page.bringToFront();
     await page.route('**' + sessionPath, (route) => route.abort());
     await page.reload();
     await account(page).click();
     await page.getByText('Account status is unavailable.').waitFor();
+    const recovered = page.waitForResponse(
+      (response) => new URL(response.url()).pathname === sessionPath && response.status() === 200,
+    );
     await page.unroute('**' + sessionPath);
-    await page.getByRole('button', { name: 'Retry account check' }).click();
-    await account(page).click();
-    await page.getByText('Signed in as Another Buyer').waitFor();
-    firstReads.take([200], 'successful retry after network failure');
+    const retry = page.getByRole('button', { name: 'Retry account check' });
+    // Focus revalidation can recover the session before the retry button is clicked.
+    await Promise.race([recovered, retry.click({ timeout: 3000 }).catch(() => recovered)]);
+    await recovered;
+    await showIdentity(page, 'Another Buyer');
+    firstReads.take([200], 'authoritative session recovery after network failure');
     await page.getByRole('button', { name: 'Sign out' }).click();
     await signIn.waitFor();
     await second.getByRole('link', { name: 'Sign in' }).waitFor();

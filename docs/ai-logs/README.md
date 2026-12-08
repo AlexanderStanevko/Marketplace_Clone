@@ -61,6 +61,12 @@ Use a role heading and one GitHub Markdown alert per message. Put every line of 
 4. [Enable Quick Add on the running local app](009_4_enable-local-quick-add.md)
 5. [Cart-aware purchase controls and UI refinement](009_5_cart-aware-purchase-controls.md)
 
+## Stage 010
+
+1. [Checkout and orders](010_1_checkout-and-orders.md)
+2. [Checkout and orders visual refinement](010_2_checkout-and-orders-visual-refinement.md)
+3. [Account dropdown refinement](010_3_account-dropdown-refinement.md)
+
 ## Export and review
 
 If a prior session is unavailable here, open the original conversation in the client where it took place and export the complete conversation. Save the Markdown export as a separate session file in this directory. If the client supplies only a native transcript or structured export, transfer every user and assistant message verbatim in its original order, including planning and corrections. An original conversation link is also acceptable for assignment submission if reviewers can open it and the author has reviewed it for secrets.

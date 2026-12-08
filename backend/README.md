@@ -72,4 +72,14 @@ Production uses `__Host-session` with Secure, HttpOnly, SameSite=Lax and Path=/.
 
 ### Shopping cart upgrade
 
-Run `go run ./cmd/dbverify migrate-up` with the authorized migration connection to apply cart migration 012 and quick-add pricing migration 013. Reapply `db/runtime_grants.sql` as the database owner using the expected database and restricted runtime login. Cart uses the same authentication environment variables. Guest preview requires only the configured database. The optional [expired replay cleanup](db/maintenance/expired_cart_replays.sql) is an owner-operated bounded batch for completed cart replay records.
+Run `go run ./cmd/dbverify migrate-up` with the authorized migration connection to apply cart migration 012 and quick-add pricing migration 013. Reapply `db/runtime_grants.sql` as the database owner using the expected database and restricted runtime login. Cart uses the same authentication environment variables. Guest preview requires only the configured database. The optional [expired replay cleanup](db/maintenance/expired_cart_replays.sql) is an owner-operated bounded batch for completed cart and checkout replays.
+
+## Checkout and orders upgrade
+
+1. Apply migration 014 with `go run ./cmd/dbverify migrate-up` and the authorized `MIGRATION_DATABASE_URL`.
+2. Reapply `db/runtime_grants.sql` as the migration owner using `psql -X -v ON_ERROR_STOP=1 -v target_database=<expected-db> -v runtime_role=<login> -f db/runtime_grants.sql` with a protected connection.
+3. Configure buyer authentication and set `CHECKOUT_QUOTE_SECRET` to an independent 32-byte random secret encoded as unpadded URL-safe Base64. Supply it through the same protected environment mechanism as the database and auth settings. Restart the backend so it loads the new configuration.
+
+Without a checkout signing secret the quote and confirm endpoints return 503 for authenticated buyers. Orders remain readable with authentication and the required grants. Restarting with the same secret preserves unexpired quotes. Changing the secret invalidates existing uncommitted quotes. Authenticated, identical confirmation replays continue to work after rotation for the seven-day retention period.
+
+Apply migration 015 with the same `go run ./cmd/dbverify migrate-up` command for current order artwork and history previews. The migration replaces the existing owner-scoped read functions in place and preserves their grants. Existing orders supply the historical data immediately.

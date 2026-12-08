@@ -16,10 +16,11 @@ const (
 )
 
 type Settings struct {
-	HTTPAddr string
-	LogLevel slog.Level
-	Database Database
-	Auth     Auth
+	HTTPAddr       string
+	LogLevel       slog.Level
+	Database       Database
+	Auth           Auth
+	CheckoutSecret [32]byte
 }
 
 func Load() (Settings, error) {
@@ -57,5 +58,9 @@ func load(lookup func(string) (string, bool)) (Settings, error) {
 		return Settings{}, fmt.Errorf("%s requires %s", authModeEnv, databaseURLEnv)
 	}
 	settings.Auth = auth
+	settings.CheckoutSecret, err = loadCheckout(lookup, auth)
+	if err != nil {
+		return Settings{}, err
+	}
 	return settings, nil
 }

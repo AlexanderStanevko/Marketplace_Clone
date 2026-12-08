@@ -82,16 +82,23 @@ The cart projection includes `ownerId`, `items`, `quantity`, `version`, `currenc
 
 Both idempotent operations return `{cart, appliedVersion, merge, replayed}`. The stored result preserves the original applied version and merge decisions, including per-offer accepted and rejected quantities and a reason when partially or wholly rejected. On replay, the separately read cart is the current state and may have advanced beyond the operation version. A different payload conflicts. An expired record refuses replay. A missing line on PATCH returns 404. Limit and unavailable additions, replay conflicts and expired replays return 409 with distinct codes. See the [exact OpenAPI schemas](../contracts/openapi.yaml).
 
-## Planned endpoints
+## Checkout and orders
 
 Paths are relative to `/api/v1`. Use JSON, UUID identifiers, UTC instants and integer minor units with an explicit currency. The error envelope carries a stable code, safe message, structured details and request ID. Client localization uses the code. Authentication derives ownership from the validated session, and authenticated mutations require configured Origin and session-bound CSRF checks.
 
-| Method | Path | Planned behavior |
+| Method | Path | Request | Successful response data |
 |---|---|---|
-| POST | /checkout/quote | Authoritative five-minute signed quote bound to buyer, cart version and exact line facts |
-| POST | /checkout/confirm | Confirm `quoteToken` with `paymentSimulation` set to `SUCCESS` or `DECLINE` and a UUID Idempotency-Key. Return safe order metadata on success. |
-| GET | /orders, /orders/{orderId} | Owner-scoped history and snapshots without key contents |
-| GET | /orders/{orderId}/keys | Separate owner-checked key retrieval with `Cache-Control: no-store` |
+| POST | `/checkout/quote` | Exact JSON object `{}` | `{quoteToken, expiresAt, cartVersion, totalMinor, currency, items}` |
+| POST | `/checkout/confirm` | `{quoteToken, paymentSimulation}` and UUID `Idempotency-Key` | Order receipt |
+| GET | `/orders` | Optional singular UUID `before` cursor | `{items, nextCursor}`, up to 20 order cards, newest first |
+| GET | `/orders/{orderId}` | UUID path ID | `{order, items}` with historical snapshots |
+| GET | `/orders/{orderId}/keys` | UUID path ID | `[{id, lineId, value}]` for explicitly revealed purchased keys |
+
+These endpoints require a buyer session. Each successful response uses `{ownerId, data}` and `Cache-Control: no-store`. POSTs require the existing Origin and CSRF checks. Query parameters are accepted only on order history. History uses a deterministic descending purchase timestamp and UUID cursor. An unknown or foreign cursor yields an empty page. Missing and foreign order identifiers return the same `NOT_FOUND` error.
+
+Quotes expire after five minutes. Each line contains its offer ID, selected quantity, EUR unit price in minor units, product name and seller. Confirmation accepts only the opaque quote and `SUCCESS` or `DECLINE`. A receipt contains `id`, a decimal string `orderNumber`, `totalMinor`, `currency`, `status` and `createdAt`. Order details include historical product name/type, seller, platform, region, quantity and unit and line prices. [OpenAPI](../contracts/openapi.yaml)
+
+Each history card extends the receipt with `totalQuantity`, `lineCount` and `preview`. The preview contains up to three lines in UUID order, with `id`, historical `productName` and nullable `imageUrl`. Order details also include nullable `imageUrl` per line. Artwork is the current local catalog cover reached through the historical offer. The API returns null when a safe cover is unavailable. Commercial history remains readable without artwork or active offers. Confirmation and replay receipts retain their original format. [OpenAPI](../contracts/openapi.yaml)
 
 ## Pricing and availability
 
@@ -108,3 +115,5 @@ Cart read models show current offer price, selected quantity, available quantity
 ## Checkout and replay
 
 Quote confirmation rechecks every line, including price decreases, under the shared lock protocol. Successful checkout commits a COMPLETED order, immutable quantity-based snapshots, a simulated successful payment and SOLD key assignments in one transaction. Decline preserves cart and inventory. The same canonical request and UUID retry key replay the recorded result within its retention window. The same key with changed input conflicts. Shared replay scoping is buyer, operation and key, with 24 hours for cart operations and seven days for checkout. Key values never appear in ordinary order responses, replay payloads or public catalog/offer queries.
+
+Quote and confirmation share the lesser of the database query deadline and four seconds, including pool acquisition and session checks. Buyers must request a new quote after a changed cart, changed price, unavailable offer, insufficient stock or expiration. Those conflicts use HTTP 409. Invalid quote tokens return 400, simulated declines return 422 and temporarily unavailable operations return 503. A committed replay takes precedence over current cart and quote validity checks after authentication and CSRF. [Public error codes](../contracts/error-codes.json)

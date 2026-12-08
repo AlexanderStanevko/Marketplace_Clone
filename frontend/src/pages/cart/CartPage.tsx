@@ -1,9 +1,10 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 
+import { checkoutPath } from '@/entities/order';
 import { catalogPath, formatMoney, settlementCurrency } from '@/entities/product';
-import { useCart } from '@/features/cart';
+import { canCheckout, cartRowLimit, useCart } from '@/features/cart';
 import { getApiErrorKey } from '@/shared/i18n';
 import { Button, Container, RequestState } from '@/shared/ui';
 
@@ -15,9 +16,11 @@ export function CartPage() {
   const { t, i18n } = useTranslation('cart');
   const { t: errorText } = useTranslation('errors');
   const cart = useCart(true);
+  const navigate = useNavigate();
   const summaryID = useId();
   const unavailableID = useId();
   const disabled = cart.blocked || cart.isChanging || !!cart.error;
+  const checkoutReady = !disabled && canCheckout(cart.state);
   const rows = cart.state?.items ?? [];
   const rejected = cart.merge.filter((entry) => entry.rejected > 0);
   const subtotal = formatMoney(
@@ -89,7 +92,7 @@ export function CartPage() {
                 <CartRow
                   key={line.offerId}
                   line={line}
-                  limit={cart.perOfferLimit}
+                  limit={cartRowLimit(line.quantity, cart.quantity)}
                   disabled={disabled}
                   onQuantity={(quantity) =>
                     void cart
@@ -119,10 +122,14 @@ export function CartPage() {
               <strong>{subtotal}</strong>
             </p>
             <p>{t('subtotalNote')}</p>
-            <Button disabled aria-describedby={unavailableID}>
+            <Button
+              disabled={!checkoutReady}
+              aria-describedby={checkoutReady ? undefined : unavailableID}
+              onClick={() => void navigate(checkoutPath)}
+            >
               {t('checkout')}
             </Button>
-            <p id={unavailableID}>{t('checkoutUnavailable')}</p>
+            {!checkoutReady && <p id={unavailableID}>{t('checkoutUnavailable')}</p>}
           </aside>
         </div>
       )}
