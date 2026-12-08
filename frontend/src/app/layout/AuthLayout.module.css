@@ -1,0 +1,24 @@
+@layer components {
+  .layout {
+    display: grid;
+    min-block-size: 100dvh;
+    align-content: start;
+    gap: var(--space-40);
+    padding-block: var(--space-20) var(--space-40);
+    background: var(--color-background-auth);
+  }
+  .navigation {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-10);
+  }
+  .navigation a {
+    display: inline-flex;
+    min-block-size: var(--size-control-touch);
+    align-items: center;
+    color: var(--color-action-primary);
+    font-weight: var(--font-weight-bold);
+  }
+}

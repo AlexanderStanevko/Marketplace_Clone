@@ -14,6 +14,7 @@ await mkdir(output, { recursive: true });
 const slug = 'neon-harbor-steam-global';
 const detailPath = '/products/' + slug;
 const detailApi = '/api/v1' + detailPath;
+const sessionPath = '/api/v1/auth/me';
 const heading = (page) => page.getByRole('heading', { name: 'Neon Harbor Standard', level: 1 });
 const purchase = (page) => page.getByRole('complementary', { name: 'Selected offer' });
 const seller = (page, name) => page.getByRole('radio', { name });
@@ -32,8 +33,9 @@ async function navigation(page) {
     .waitFor();
   const requests = [];
   page.on('request', (request) => {
-    if (new URL(request.url()).pathname.startsWith('/api/v1/')) {
-      requests.push(new URL(request.url()).pathname);
+    const { pathname } = new URL(request.url());
+    if (pathname.startsWith('/api/v1/') && pathname !== sessionPath) {
+      requests.push(pathname);
     }
   });
   const card = page.locator(`article a[href="${detailPath}"]`);
@@ -278,12 +280,16 @@ const page = await browser.newPage({
 });
 page.on('pageerror', (error) => errors.push(error.message));
 page.on('console', (message) => {
-  if (message.type() === 'error') {
+  const expectedSessionStatus =
+    message.location().url === origin + sessionPath && /status of (401|503)\b/.test(message.text());
+  if (message.type() === 'error' && !expectedSessionStatus) {
     errors.push(message.text());
   }
 });
 page.on('response', (response) => {
-  if (response.status() >= 400) {
+  const expectedSessionStatus =
+    response.url() === origin + sessionPath && [401, 503].includes(response.status());
+  if (response.status() >= 400 && !expectedSessionStatus) {
     failedRequests.push(response.status());
   }
 });

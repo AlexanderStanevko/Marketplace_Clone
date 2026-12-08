@@ -4,7 +4,7 @@ Independent React, TypeScript and Vite application. The original styles in `src/
 
 ## Run locally
 
-Use Node.js 24.15+ on the Node 24 release line (or Node 26+) and npm. From this directory, run `npm ci` and `npm run dev`. Open `http://127.0.0.1:5173` to see the Pixel Relay marketplace shell. Home, `/products` and not-found share navigation and a footer. Start the migrated and seeded backend to browse real data and use global search. Catalog filters and sorting are shareable by URL. The frontend also renders independently and shows localized retry states when the API is unavailable. Account and cart controls remain disabled.
+Use Node.js 24.15+ on the Node 24 release line (or Node 26+) and npm. From this directory, run `npm ci` and `npm run dev`. Open `http://127.0.0.1:5173` to see the Pixel Relay marketplace shell. Home, `/products` and not-found share navigation and a footer. Start the migrated and seeded backend to browse real data and use global search. Catalog filters and sorting are shareable by URL. The frontend also renders independently and shows localized retry states when the API is unavailable. Cart remains disabled.
 
 The Vite development proxy forwards `/api` to `http://127.0.0.1:8080`. To change the target, copy `.env.example` to `.env.local` and edit `API_PROXY_TARGET`. Production assets expect the API at the same origin. `npm run preview` serves the production build locally.
 
@@ -24,3 +24,4 @@ Product cards and search suggestions open `/products/:slug`. The detail page use
 | `npm run build`              | Typecheck and build to `dist/`                                                                |
 
 Use `@/` through module public APIs and relative imports within each module. Shared infrastructure owns the Axios transport and typed English locales. App owns routing and the application QueryClient. `entities/product` owns the shared ProductCard, ProductGrid and canonical catalog URL. The product-search feature debounces normalized suggestions by 300 ms and caches them for 30 seconds. Catalog results stay fresh for 15 seconds and the independently fetched filter options for five minutes. The homepage uses one aggregate query with 60 seconds of freshness. See the [engineering standards](../docs/ENGINEERING_STANDARDS.md) and [browser verification](../docs/TESTING.md#task-006-catalog-search-verification).
+Buyer sign-in and registration are available at `/login` and `/register`. Start an auth-enabled backend and use the exact Vite origin configured in `AUTH_ORIGIN`. The app retains the session via an HttpOnly cookie and uses one in-memory session query. [Backend authentication setup](../backend/README.md#buyer-authentication)

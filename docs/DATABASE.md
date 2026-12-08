@@ -36,6 +36,12 @@ The slug lookup reads visible product facts and invokes the existing batch price
 
 Task 007 keeps migrations 001–010 and all 25 application tables. Reapply the runtime grants script to existing restricted logins. The additions are column-level reads in `game_details`, `game_variants`, `gift_card_details` and `subscription_details`. Existing public projections filter publication and reference activity. Grants exclude private data and write access. See the [runtime grants command](../backend/README.md#runtime-configuration-and-privileges).
 
+## Task 008 identity access
+
+Migration 011 adds five narrowly scoped, security-definer identity functions with fixed `pg_catalog` search paths and public execution revoked. Reapply the runtime grants after the migration. The functions accept an exact email, user identifier or token digest for their individual operations. The runtime cannot directly query or modify `users` or `sessions`. The catalog's permissions and all 25 application tables remain in place.
+
+The identity adapter uses sqlc and wraps account creation, session creation and optional cookie rotation in the existing transaction runner. The intermediate database function projections are transient JSONB that sqlc selects back into typed Go fields. There is no JSONB persistence. Passwords are stored as encoded Argon2id hashes, and the session table receives only the token and CSRF digests.
+
 ## Constraints and audit
 
 The schema enforces canonical unique email, 32-byte session and CSRF digests, timestamp order, natural identifiers, one offer per seller/product, valid feedback counts, amounts, cart quantities and version bounds, valid order line totals, one payment per order, unique key assignment, replay scope and payload pairing, and banner windows. Replay data uses bounded BYTEA for a future versioned safe response format. It shares one table across CART_ADD, CART_MERGE and CHECKOUT.

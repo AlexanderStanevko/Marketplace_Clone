@@ -9,6 +9,6 @@ export const shell = {
   footerNavigationLabel: 'Footer navigation',
   account: 'Account',
   cart: 'Cart',
-  controlsUnavailable: 'Account and cart are unavailable.',
+  controlsUnavailable: 'Cart is currently unavailable.',
   demoNotice: 'Unofficial educational demonstration',
 } as const;

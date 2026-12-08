@@ -28,3 +28,8 @@ func WriteJSON(w http.ResponseWriter, status int, body any) {
 	w.WriteHeader(status)
 	_, _ = w.Write(data)
 }
+
+func WriteNoContent(w http.ResponseWriter) {
+	w.Header().Set(cacheControlHeader, cacheNoStore)
+	w.WriteHeader(http.StatusNoContent)
+}

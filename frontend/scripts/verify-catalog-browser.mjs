@@ -14,6 +14,7 @@ const api = '/api/v1';
 const products = api + '/products';
 const suggestions = api + '/search/suggestions';
 const filters = products + '/filters';
+const sessionPath = api + '/auth/me';
 const widths = [390, 600, 768, 864, 1024, 1200, 1440, 1920];
 const screenshots = new Set([390, 768, 1440, 1920]);
 const browser = await chromium.launch();
@@ -320,7 +321,10 @@ async function visit(width, exercise) {
   const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
-    if (message.type() === 'error') {
+    const expectedSessionStatus =
+      message.location().url === origin + sessionPath &&
+      /status of (401|503)\b/.test(message.text());
+    if (message.type() === 'error' && !expectedSessionStatus) {
       errors.push(message.text());
     }
   });

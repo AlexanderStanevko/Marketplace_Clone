@@ -18,3 +18,16 @@ export async function getJSON(path: string, signal: AbortSignal): Promise<unknow
     throw isCancel(error) ? error : normalizeApiError(error);
   }
 }
+
+export async function postJSON(
+  path: string,
+  data?: object,
+  headers?: Record<string, string>,
+): Promise<unknown> {
+  try {
+    const response = await client.post<unknown>(path, data, headers ? { headers } : undefined);
+    return response.data;
+  } catch (error) {
+    throw isCancel(error) ? error : normalizeApiError(error);
+  }
+}

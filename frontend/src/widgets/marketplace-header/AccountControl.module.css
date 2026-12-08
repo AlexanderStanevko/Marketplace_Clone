@@ -1,0 +1,54 @@
+@layer components {
+  .account {
+    position: relative;
+  }
+  .control {
+    display: flex;
+    min-block-size: var(--size-control-touch);
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-8);
+    padding-inline: var(--space-15);
+    border: var(--border-width-default) solid var(--color-border-subtle);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-15);
+    font-weight: var(--font-weight-extrabold);
+    list-style: none;
+    text-decoration: none;
+  }
+  .control::-webkit-details-marker {
+    display: none;
+  }
+  .control:hover {
+    background: var(--color-background-input);
+  }
+  .panel {
+    position: absolute;
+    z-index: var(--z-header);
+    inset-inline-end: 0;
+    display: grid;
+    inline-size: min(15rem, 75vw);
+    gap: var(--space-8);
+    padding: var(--space-10);
+    margin-block-start: var(--space-5);
+    border: var(--border-width-default) solid var(--color-border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--color-background-card);
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 32rem) {
+    .control {
+      inline-size: var(--size-control-touch);
+      padding-inline: 0;
+    }
+    .label {
+      position: absolute;
+      clip-path: inset(50%);
+    }
+  }
+  @media (max-width: 22rem) {
+    .panel {
+      inset-inline: 0 auto;
+    }
+  }
+}

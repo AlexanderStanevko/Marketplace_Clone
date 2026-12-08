@@ -17,6 +17,7 @@ import (
 	"github.com/AlexanderStanevko/Marketplace_Clone/backend/internal/platform/database"
 	"github.com/AlexanderStanevko/Marketplace_Clone/backend/internal/platform/database/dbgen"
 	"github.com/AlexanderStanevko/Marketplace_Clone/backend/internal/platform/httpserver"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 const (
@@ -45,8 +46,9 @@ func run() error {
 
 	var queries *dbgen.Queries
 	var details productHTTP.DetailReader
+	var pool *pgxpool.Pool
 	if settings.Database.Configured() {
-		pool, err := database.Open(ctx, settings.Database)
+		pool, err = database.Open(ctx, settings.Database)
 		if err != nil {
 			return err
 		}
@@ -55,13 +57,17 @@ func run() error {
 		details = catalog.NewDetails(pool)
 		logger.Info("database connected")
 	}
+	auth, err := newIdentity(ctx, pool, settings)
+	if err != nil {
+		return err
+	}
 
 	listener, err := net.Listen("tcp", settings.HTTPAddr)
 	if err != nil {
 		return fmt.Errorf("listen: %w", err)
 	}
 	server := &http.Server{
-		Handler:           httpserver.NewRouter(logger, marketplaceRoutes(queries, details, settings.Database.QueryTimeout, logger)),
+		Handler:           httpserver.NewRouter(logger, marketplaceRoutes(queries, details, settings.Database.QueryTimeout, logger), auth.Routes),
 		ReadHeaderTimeout: readHeaderTimeout,
 		ReadTimeout:       readTimeout,
 		WriteTimeout:      writeTimeout,

@@ -61,7 +61,7 @@ FSD direction: app → pages → widgets → features → entities → shared; i
 
 `main.tsx` imports the design system once and mounts the app in StrictMode. App composes the existing QueryClient, i18next instance and BrowserRouter. `AppRoutes` owns the paths. `MarketplaceLayout` wraps the marketplace routes in a single header, focusable main landmark and footer. New paths open at the top and the main landmark can receive focus without scrolling. Same-path query updates leave scroll and focus to the current controls. Back and Forward retain native scroll restoration, and the native skip link remains available. Header and footer widgets receive the home destination from the layout. Page and widget imports use public slice entries.
 
-`shared/ui` provides Container, Button, IconButton and Input. Home and catalog consume database-backed reads and render localized request states. The MarketplaceHeader composes the global product-search feature. Account and cart display native disabled states. Future AuthLayout and CheckoutLayout can reuse these primitives and compact search access when their first routes are implemented.
+`shared/ui` provides Container, Button, IconButton and Input. Home and catalog consume database-backed reads and render localized request states. The MarketplaceHeader composes global product search and an account control that reads the buyer session. Cart remains disabled. AuthLayout provides compact navigation to the marketplace and the searchable catalog. CheckoutLayout remains planned.
 
 ## Frontend cross-cutting infrastructure
 
@@ -95,7 +95,9 @@ The Product entity owns the canonical product path. ProductCard, the active sugg
 
 ## Authentication
 
-Opaque random server-side session token; DB stores token hash, expiry and user ID. Passwords hashed with a vetted Argon2id implementation, parameters chosen and benchmarked at setup. Session cookie HttpOnly, SameSite=Lax, Secure in HTTPS production, Path=/; no tokens in localStorage. Rotate on sign-in, revoke on logout, enforce expiry. For unsafe methods enforce expected Origin and session-bound CSRF token for authenticated mutations (including logout); reject cross-origin requests, rate-limit auth and use generic invalid-login errors. Login/register require valid same-origin requests. No credentials in logs. Auth route guards improve UX, never replace backend enforcement.
+The Identity module implements registration, sign-in, sign-out and session recovery. PostgreSQL keeps SHA-256 token and CSRF digests and a seven-day expiry. Password hashes use the maintained Go Argon2id implementation. Session cookies are HttpOnly and SameSite=Lax, with a Secure production cookie and separate loopback development cookie. The HTTP boundary validates the exact configured Origin. Reusable session and CSRF middleware derives the buyer from the validated cookie.
+
+The frontend composes the login and registration pages under AuthLayout. The header and auth pages observe one `auth/me` query with 30-second freshness and ten-minute inactive retention. An HTTP 401 with `AUTHENTICATION_REQUIRED` is cached as a successful signed-out result. Mount, focus and reconnect revalidate stale data. Auth mutations cancel obsolete session reads, write their result to the query cache, and clear account-scoped query data under the `account` key prefix when identity changes. A successful mutation sends an uncredentialed same-origin BroadcastChannel notification. Other tabs cancel obsolete reads and revalidate their active session from the server to recover identity and CSRF together. Where BroadcastChannel is unavailable, tabs reconcile on stale-aware revalidation or reload. Checkout guards and cart merge belong to their own milestones.
 
 ## Cart / checkout
 

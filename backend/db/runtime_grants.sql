@@ -42,3 +42,6 @@ GRANT SELECT (id, section_id, title, description, image_url, target_path, is_act
     ON banners TO :"runtime_role";
 GRANT EXECUTE ON FUNCTION marketplace_completed_units() TO :"runtime_role";
 GRANT EXECUTE ON FUNCTION catalog_current_prices(uuid[]) TO :"runtime_role";
+GRANT EXECUTE ON FUNCTION identity_register(text, text, text),
+    identity_credentials(text), identity_start_session(uuid, bytea, bytea),
+    identity_session(bytea), identity_revoke_session(bytea) TO :"runtime_role";

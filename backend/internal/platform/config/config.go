@@ -19,6 +19,7 @@ type Settings struct {
 	HTTPAddr string
 	LogLevel slog.Level
 	Database Database
+	Auth     Auth
 }
 
 func Load() (Settings, error) {
@@ -48,5 +49,13 @@ func load(lookup func(string) (string, bool)) (Settings, error) {
 		return Settings{}, err
 	}
 	settings.Database = database
+	auth, err := loadAuth(lookup)
+	if err != nil {
+		return Settings{}, err
+	}
+	if auth.Enabled && !database.Configured() {
+		return Settings{}, fmt.Errorf("%s requires %s", authModeEnv, databaseURLEnv)
+	}
+	settings.Auth = auth
 	return settings, nil
 }

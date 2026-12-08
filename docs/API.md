@@ -51,15 +51,25 @@ Catalog, product details, suggestions and filter options take at most the lesser
 
 The public error envelope uses `INVALID_QUERY` (400) for invalid query strings and `SERVICE_UNAVAILABLE` (503) for an unconfigured database or an unavailable catalog/configuration read. Existing internal and unknown-resource errors retain their contracts.
 
+## Buyer authentication
+
+| Method and path | Request | Success |
+|---|---|---|
+| POST `/api/v1/auth/register` | `{email, displayName, password}` | 201 with a new session cookie and `{user, csrfToken}` |
+| POST `/api/v1/auth/login` | `{email, password}` | 200 with a fresh session cookie and `{user, csrfToken}` |
+| GET `/api/v1/auth/me` | Active session cookie | 200 with `{user, csrfToken}` |
+| POST `/api/v1/auth/logout` | Active session cookie and `X-CSRF-Token`, empty body | 204 with an expired session cookie |
+
+The user projection contains `id`, canonical `email` and `displayName`. POST requires the exact configured `Origin` header. Registration and login accept exactly one UTF-8 JSON object up to 8192 bytes and reject unexpected, duplicate and case-aliased fields. The confirmation password is client-side only. Auth responses use `Cache-Control: no-store`. No endpoint accepts query parameters.
+
+The public [error registry](../contracts/error-codes.json) distinguishes malformed input, generic invalid credentials, missing or invalid sessions, failed Origin or CSRF verification, unavailable registration, rate limits and service failures. Expired, revoked and inactive-account sessions all return `AUTHENTICATION_REQUIRED`.
+
 ## Planned endpoints
 
 Paths are relative to `/api/v1`. Use JSON, UUID identifiers, UTC instants and integer minor units with an explicit currency. The error envelope carries a stable code, safe message, structured details and request ID. Client localization uses the code. Authentication derives ownership from the validated session, and authenticated mutations require configured Origin and session-bound CSRF checks.
 
 | Method | Path | Planned behavior |
 |---|---|---|
-| POST | /auth/register, /auth/login | Validate Origin, start an opaque session and return safe user and CSRF data |
-| GET | /auth/me | Restore the session and its stable CSRF token |
-| POST | /auth/logout | Revoke the current session |
 | POST | /cart/preview | Read-only batched preview of guest offer IDs and quantities |
 | GET | /cart | Owner's current cart, or a logical empty cart without a write |
 | POST | /cart/items | Add quantities with a UUID Idempotency-Key |

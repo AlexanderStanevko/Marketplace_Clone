@@ -45,22 +45,7 @@
   }
 
   .cart {
-    inline-size: var(--font-size-16);
-    block-size: var(--font-size-12);
-    margin-block-end: var(--space-5);
-    border: var(--border-width-default) solid currentColor;
-    border-radius: var(--radius-xs);
-  }
-
-  .cart::after {
-    position: absolute;
-    inset-block-end: calc(-1 * var(--space-5));
-    inset-inline-start: var(--space-3);
-    inline-size: var(--space-3);
-    block-size: var(--space-3);
-    border-radius: 50%;
-    background: currentColor;
-    box-shadow: var(--space-8) 0 currentColor;
-    content: '';
+    inline-size: var(--font-size-18);
+    block-size: var(--font-size-18);
   }
 }

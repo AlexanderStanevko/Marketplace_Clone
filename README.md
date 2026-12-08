@@ -1,6 +1,6 @@
 # Eneba-style marketplace
 
-**Status:** PostgreSQL-backed homepage, searchable catalog and product details with seller selection. Pixel Relay serves product variants on `/products` and their public details on `/products/:slug`. Both apps still start independently.
+**Status:** PostgreSQL-backed homepage, searchable catalog, product details with seller selection and buyer authentication. Both apps still start independently.
 
 ## Local startup
 
@@ -10,7 +10,7 @@ Use Node.js 24.15+ on the Node 24 release line (or Node 26+), npm, Go 1.26+ and 
 2. In `frontend/`, run `npm ci` and `npm run dev`. Open `http://127.0.0.1:5173`. Vite forwards requests under `/api` to the Go server.
 3. For PostgreSQL, copy the root `.env.example` to `.env` and set `POSTGRES_USER` and `POSTGRES_PASSWORD` to local Compose administrator values. From the repository root, run `docker compose up -d --wait` and `docker compose ps`. Use `docker compose stop` to stop the service and keep its volume.
 
-Apply migrations explicitly, through `010_catalog_search_projections.sql`, before using the database. Reapply the documented grants to the runtime login for product details and use its URL for `DATABASE_URL`. Task 007 needs no additional migration or reseed. The verification CLI starts its own disposable databases. See the [frontend commands](frontend/README.md), [backend and database commands](backend/README.md), and [engineering report](docs/IMPLEMENTATION_REPORT.md).
+Apply migrations explicitly through `011_identity_access.sql`. Reapply the documented grants to the runtime login and use its URL for `DATABASE_URL`. Configure the authentication environment to enable sign-in and registration. The verification CLI starts its own disposable databases. See the [frontend commands](frontend/README.md), [authentication setup](backend/README.md#buyer-authentication), and [engineering report](docs/IMPLEMENTATION_REPORT.md).
 
 Read in this order:
 
