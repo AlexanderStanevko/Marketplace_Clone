@@ -34,7 +34,7 @@ export const cart = {
   summary: 'Order summary',
   subtotal: 'Purchasable subtotal',
   checkout: 'Continue to checkout',
-  checkoutUnavailable: 'Resolve cart changes and remove unavailable items to continue.',
+  checkoutUnavailable: 'Reduce the quantity or remove unavailable items to continue.',
   subtotalNote: 'Unavailable items are excluded from the subtotal.',
   resolve: 'Resolve cart change',
   pending: 'A cart change is unresolved. Retry to recover its result.',

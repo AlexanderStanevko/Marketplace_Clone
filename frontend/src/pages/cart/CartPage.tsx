@@ -19,8 +19,9 @@ export function CartPage() {
   const navigate = useNavigate();
   const summaryID = useId();
   const unavailableID = useId();
-  const disabled = cart.blocked || cart.isChanging || !!cart.error;
-  const checkoutReady = !disabled && canCheckout(cart.state);
+  const disabled = cart.blocked || cart.isChanging || cart.refreshingSelection || !!cart.error;
+  const purchasable = canCheckout(cart.state);
+  const checkoutReady = !disabled && purchasable;
   const rows = cart.state?.items ?? [];
   const rejected = cart.merge.filter((entry) => entry.rejected > 0);
   const subtotal = formatMoney(
@@ -86,7 +87,7 @@ export function CartPage() {
         !cart.blocked && <RequestState kind="empty" message={t('empty')} />}
       {rows.length > 0 && (
         <div className={styles.layout}>
-          <section aria-label={t('heading')} aria-busy={cart.isChanging}>
+          <section aria-label={t('heading')}>
             <ul className={styles.items}>
               {rows.map((line) => (
                 <CartRow
@@ -94,16 +95,6 @@ export function CartPage() {
                   line={line}
                   limit={cartRowLimit(line.quantity, cart.quantity)}
                   disabled={disabled}
-                  onQuantity={(quantity) =>
-                    void cart
-                      .change({ kind: 'set', offerId: line.offerId, quantity })
-                      .catch(() => undefined)
-                  }
-                  onRemove={() =>
-                    void cart
-                      .change({ kind: 'remove', offerId: line.offerId })
-                      .catch(() => undefined)
-                  }
                 />
               ))}
             </ul>
@@ -124,12 +115,12 @@ export function CartPage() {
             <p>{t('subtotalNote')}</p>
             <Button
               disabled={!checkoutReady}
-              aria-describedby={checkoutReady ? undefined : unavailableID}
+              aria-describedby={purchasable ? undefined : unavailableID}
               onClick={() => void navigate(checkoutPath)}
             >
               {t('checkout')}
             </Button>
-            {!checkoutReady && <p id={unavailableID}>{t('checkoutUnavailable')}</p>}
+            {!purchasable && <p id={unavailableID}>{t('checkoutUnavailable')}</p>}
           </aside>
         </div>
       )}

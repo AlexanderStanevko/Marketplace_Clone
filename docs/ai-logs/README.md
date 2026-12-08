@@ -70,6 +70,11 @@ Use a role heading and one GitHub Markdown alert per message. Put every line of 
 ## Stage 011
 
 1. [Neon demo database and Render preparation](011_1_neon-demo-database-provisioning.md)
+2. [Neon PostgreSQL connection compatibility](011_2_neon-postgresql-connection-compatibility.md)
+
+## Stage 012
+
+1. [Production QA and bug fixes](012_1_production-qa-and-bug-fixes.md)
 
 ## Export and review
 

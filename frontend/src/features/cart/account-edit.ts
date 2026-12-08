@@ -17,6 +17,14 @@ export async function editAccountCart(
     await publishCart(client, session.user.id, { cart, merge: [] });
   } catch (error) {
     if (
+      error instanceof ApiError &&
+      (error.code === publicErrorCodes.cartOfferUnavailable ||
+        error.code === publicErrorCodes.cartLimitExceeded ||
+        error.code === publicErrorCodes.notFound)
+    ) {
+      await refreshAccountCart(client, session.user.id).catch(() => undefined);
+    }
+    if (
       !(error instanceof ApiError) ||
       error.code === clientErrorCodes.network ||
       error.code === clientErrorCodes.unexpected ||

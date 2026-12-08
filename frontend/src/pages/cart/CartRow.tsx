@@ -2,23 +2,30 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
 import { formatMoney, productPath, settlementCurrency } from '@/entities/product';
-import { availableIssue } from '@/features/cart';
+import { availableIssue, useCartMutation } from '@/features/cart';
+import { getApiErrorKey } from '@/shared/i18n';
 import { Artwork, Button } from '@/shared/ui';
 
 import type { CartRowProps } from './CartRow.types';
 
 import styles from './CartPage.module.css';
 
-export function CartRow({ line, limit, disabled, onQuantity, onRemove }: CartRowProps) {
+export function CartRow({ line, limit, disabled }: CartRowProps) {
   const { t, i18n } = useTranslation('cart');
-  const { product, seller, quantity } = line;
+  const { t: errorText } = useTranslation('errors');
+  const mutation = useCartMutation();
+  const { offerId, product, seller, quantity } = line;
+  const controlsDisabled = disabled || mutation.isPending;
   const name = product?.name ?? t('missingProduct');
   const href = product && productPath(product.slug);
   const money = (amountMinor: number) =>
     formatMoney({ amountMinor, currency: settlementCurrency }, i18n.language);
   const available = line.availability === availableIssue;
+  function setQuantity(next: number) {
+    mutation.mutate({ kind: 'set', offerId, quantity: next });
+  }
   return (
-    <li className={styles.row}>
+    <li className={styles.row} aria-busy={mutation.isPending}>
       {product && <Artwork className={styles.art} path={product.imageUrl} alt="" />}
       <div className={styles.description}>
         <h2>{href ? <Link to={href}>{name}</Link> : name}</h2>
@@ -34,6 +41,11 @@ export function CartRow({ line, limit, disabled, onQuantity, onRemove }: CartRow
             {t('priceChanged', { price: money(line.initialPriceMinor) })}
           </p>
         )}
+        {mutation.error && (
+          <p role="alert" className={styles.warning}>
+            {errorText(getApiErrorKey(mutation.error))}
+          </p>
+        )}
       </div>
       <div className={styles.lineActions}>
         <strong>{line.lineTotalMinor === null ? t('noPrice') : money(line.lineTotalMinor)}</strong>
@@ -44,8 +56,8 @@ export function CartRow({ line, limit, disabled, onQuantity, onRemove }: CartRow
           <Button
             variant="quiet"
             aria-label={t('decrease', { product: name })}
-            disabled={disabled || quantity <= 1}
-            onClick={() => onQuantity(quantity - 1)}
+            disabled={controlsDisabled || quantity <= 1}
+            onClick={() => setQuantity(quantity - 1)}
             className={styles.iconOnly}
           >
             <svg aria-hidden="true" viewBox="0 0 16 16">
@@ -56,8 +68,10 @@ export function CartRow({ line, limit, disabled, onQuantity, onRemove }: CartRow
           <Button
             variant="quiet"
             aria-label={t('increase', { product: name })}
-            disabled={disabled || !available || quantity >= Math.min(limit, line.availableQuantity)}
-            onClick={() => onQuantity(quantity + 1)}
+            disabled={
+              controlsDisabled || !available || quantity >= Math.min(limit, line.availableQuantity)
+            }
+            onClick={() => setQuantity(quantity + 1)}
             className={styles.iconOnly}
           >
             <svg aria-hidden="true" viewBox="0 0 16 16">
@@ -67,8 +81,8 @@ export function CartRow({ line, limit, disabled, onQuantity, onRemove }: CartRow
           <Button
             variant="quiet"
             aria-label={t('remove', { product: name })}
-            disabled={disabled}
-            onClick={onRemove}
+            disabled={controlsDisabled}
+            onClick={() => mutation.mutate({ kind: 'remove', offerId })}
             className={`${styles.iconOnly} ${styles.remove}`}
           >
             <svg aria-hidden="true" viewBox="0 0 16 16">

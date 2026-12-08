@@ -3,6 +3,16 @@ package httpserver
 import "net/http"
 
 type errorCode string
+type CSRFRejection string
+
+const (
+	CSRFOriginMissing  CSRFRejection = "origin_missing"
+	CSRFOriginMultiple CSRFRejection = "origin_multiple"
+	CSRFOriginMismatch CSRFRejection = "origin_mismatch"
+	CSRFTokenMissing   CSRFRejection = "token_missing"
+	CSRFTokenMultiple  CSRFRejection = "token_multiple"
+	CSRFTokenInvalid   CSRFRejection = "token_invalid"
+)
 
 const (
 	NotFound               errorCode = "NOT_FOUND"
@@ -80,4 +90,12 @@ func errorFor(w http.ResponseWriter, code errorCode) errorResponse {
 
 func WriteError(w http.ResponseWriter, code errorCode) {
 	WriteJSON(w, errorCatalog[code].status, errorFor(w, code))
+}
+
+// WriteCSRFError keeps the rejection reason in the server's request log.
+func WriteCSRFError(w http.ResponseWriter, reason CSRFRejection) {
+	if response, ok := w.(*responseLog); ok {
+		response.csrfRejection = reason
+	}
+	WriteError(w, CSRFValidationFailed)
 }

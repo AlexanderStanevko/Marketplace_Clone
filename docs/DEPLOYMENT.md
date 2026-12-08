@@ -49,7 +49,17 @@ Set the following runtime variables in Render. The database user in this configu
 | `AUTH_CSRF_SECRET` | An independently generated 32-byte secret encoded as unpadded URL-safe Base64 |
 | `CHECKOUT_QUOTE_SECRET` | A second independently generated 32-byte secret encoded as unpadded URL-safe Base64 |
 
-Render provides `PORT` and the image supplies `WEB_ROOT`. Leave `HTTP_ADDR` unset so the hosted port is used. Use the direct PostgreSQL connection because the existing Go pool sets session options. The image carries a public CA bundle for TLS verification. Startup opens the database pool and serves the build. Goose and demo seeding remain separate operator actions.
+Render provides `PORT` and the image supplies `WEB_ROOT`. Leave `HTTP_ADDR` unset so the hosted port is used. Use the direct PostgreSQL endpoint with `sslmode=verify-full`. The image carries a public CA bundle for TLS verification. Startup opens the database pool and serves the build. Goose and demo seeding remain separate operator actions.
+
+The pool sets `statement_timeout`, `lock_timeout` and `idle_in_transaction_session_timeout` from `DATABASE_QUERY_TIMEOUT` (3 seconds by default) and sets `pg_trgm.similarity_threshold` to `0.30` after opening each physical connection. This also applies when the pool replaces a connection. PostgreSQL must accept the settings before the connection enters the pool.
+
+If pool startup fails, the server logs a sanitized `error` object with a `category`, a `stage` and a five-character `sqlstate` when PostgreSQL provides one. The stage identifies pool configuration, connection, session settings or the startup ping. Connection URLs and driver messages are excluded.
+
+### Registration and CSRF diagnostics
+
+Set `AUTH_ORIGIN` to the exact origin in the browser's registration request. For the current Render URL, the value is `https://pixel-relay-1b23.onrender.com`. It includes the HTTPS scheme and hostname, with no path, trailing slash or explicit default port. Render terminates TLS at the edge and forwards HTTP to the container. The application compares the browser's `Origin` header with the configured HTTPS origin. Forwarded host and scheme headers carry no authority in that decision. [Render HTTPS behavior](https://render.com/docs/web-services#connecting-from-the-public-internet)
+
+Registration and login check Origin before issuing a secure, HttpOnly session cookie and a session-bound CSRF token. Authenticated mutations then require both the cookie and the `X-CSRF-Token` header. On a 403, find the response's `requestId` in the application logs as `request_id`. The updated logs include `csrf_rejection` with `origin_missing`, `origin_multiple`, `origin_mismatch`, `token_missing`, `token_multiple` or `token_invalid`. For `origin_mismatch`, compare the browser's Origin with the deployed `AUTH_ORIGIN` exactly. Request log entries exclude raw Origin headers, cookies, credentials and tokens.
 
 ## Verify the deployed origin
 

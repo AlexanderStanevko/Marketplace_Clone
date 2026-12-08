@@ -716,3 +716,28 @@ The offer query used `offers_product_seller_uq` and `digital_keys_available_idx`
 
 - The Neon operator command and Render web service configuration are prepared for manual execution. Verification used disposable databases and a locally published image. The hosted Neon seed and Render deploy remain unexecuted.
 - Codex implemented the workflow and exported the available native conversation. One sensitive IDE environment selection was redacted from the published transcript. [Task 011 transcript](ai-logs/011_1_neon-demo-database-provisioning.md)
+
+## Task 011.2 — Neon PostgreSQL Connection Compatibility (2026-12-08)
+
+### Implemented
+
+- Moved the three PostgreSQL timeouts and the catalog trigram threshold from startup parameters to `pgxpool.AfterConnect` in `backend/internal/platform/database/pool.go`. The user reported that Neon accepted the connection but ignored the four startup values. One parameterized `set_config` query applies the existing settings for the lifetime of each physical session. The query has its own context deadline because pgxpool can continue opening a physical connection after the caller stops waiting. A failed initialization rejects the connection. Other startup parameters and the direct `sslmode=verify-full` deployment configuration retain their behavior.
+- Startup errors preserve the existing configuration and availability sentinels. The server's JSON handler records a failure category, stage and valid SQLSTATE when available. The error retains only those safe fields and the sentinel. This keeps driver detail and connection credentials out of startup logs. Migrations, grants, dependencies and business behavior required no changes. [Deployment instructions](DEPLOYMENT.md#create-the-render-web-service)
+
+### Verification
+
+- Updated `policy_test.go` to check URL-supplied overrides, verified TLS configuration and JSON diagnostic redaction. Added `pool_session_integration_test.go`. On disposable PostgreSQL 18.7, the restricted role observed all three configured 3.7-second timeouts and threshold `0.30` across three simultaneous physical sessions and a replacement. The trigram operator matched the similar input and excluded the unrelated input. An aborted transaction forced the real hook to fail with SQLSTATE `25P02`, and the pool rejected the connection.
+- Ran `gofmt -l backend/internal/platform/database/pool.go backend/internal/platform/database/policy_test.go backend/internal/platform/database/pool_session_integration_test.go` and `git diff --check` from the repository root. From `backend/`, ran `go run ./cmd/archcheck`, `go vet ./...`, `go vet -tags=integration ./...`, `go test -count=1 ./...`, `go build ./...` and `go run ./cmd/dbverify verify --confirm-disposable --race --goose goose` with Goose 3.26.0. All passed, including the protected migration, seed, integrity, catalog search and race checks.
+- Rebuilt the production image with `docker build -t marketplace-task0112:local .`. Docker rebuilt the Go binary and reused the unchanged frontend build. Ran the temporary smoke runner `node "$env:TEMP/marketplace-task011-2-image-smoke.mjs"` against a separate run-owned PostgreSQL container. The image served the SPA and API from one origin, returned the Neon Harbor product for the misspelling “Neon Harbur” and shut down cleanly. The startup process rejected a synthetic wrong password and emitted `connect` and SQLSTATE `28P01` without logging the password or URL.
+
+### Delivery
+
+- Runtime checks used local PostgreSQL. The post-fix Neon and Render checks remain pending. The initial Neon findings above came from the user's diagnostics.
+- Codex implemented and verified the change, then exported the available native conversation with the repository's alert convention. The transcript excludes internal tool metadata and needed no security redactions. [Task 011.2 transcript](ai-logs/011_2_neon-postgresql-connection-compatibility.md)
+
+## Task 012 — Production QA & Bug Fixes (2026-12-08)
+
+- Fixed cart-wide flicker caused by shared mutation readiness and a guest preview key changing before the new projection was ready. The cart page and rows use per-row TanStack Query mutations, bounded serialization through the existing Web Lock, and confirmed cart data during requests. Availability feedback comes from validated lines. Editor failures retain the previous cart until authoritative reconciliation. The implementation uses existing dependencies and avoids optimistic prices or stock.
+- Traced the production registration 403 to the strict Origin gate. A Chromium probe sent the expected public HTTPS Origin and reproduced the response with an empty JSON object. The user confirmed that Render had the wrong `AUTH_ORIGIN`, corrected it, and verified successful production registration. Registration also passed locally with the matching HTTPS origin behind a proxy. The application adds sanitized `csrf_rejection` classifications to request logs and preserves the existing auth and CSRF protections.
+- All six frontend gates passed, with 75 Vitest tests. Go formatting, architecture, vet, tests, build and the protected PostgreSQL 18.7 integration and race suite passed. The rebuilt production Docker image passed the local HTTPS cart and auth browser regression. The separate review records verification, changed files and setup commands. [Production QA review](PRODUCTION_QA_REVIEW.md)
+- Codex investigated the defects, implemented the cart and diagnostic changes, and recorded the user's Render configuration fix in this documentation follow-up. The native transcript preserves available messages without security redactions. [Task 012 transcript](ai-logs/012_1_production-qa-and-bug-fixes.md)

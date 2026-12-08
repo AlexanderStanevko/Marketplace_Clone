@@ -3,7 +3,7 @@ export { ShoppableProductGrid } from './ShoppableProductGrid';
 export { availableIssue, cartLimits, cartPath } from './cart-policy';
 export type { CartLine, CartIssue, MergeLine } from './cart.types';
 export { cartRowLimit } from './purchase-capacity';
-export { useCart, useCartReconciliation } from './use-cart';
+export { useCart, useCartMutation, useCartReconciliation } from './use-cart';
 export {
   canCheckout,
   reconcilePurchase,

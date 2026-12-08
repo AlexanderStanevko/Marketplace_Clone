@@ -37,11 +37,16 @@ func (h *Handler) ProtectMutation(next http.HandlerFunc) http.HandlerFunc {
 	return h.requireOrigin(h.RequireSession(func(w http.ResponseWriter, r *http.Request) {
 		access, _ := CurrentSession(r.Context())
 		values := r.Header.Values(csrfHeader)
-		if len(values) != 1 || !application.ValidCSRF(access.Session, values[0]) {
-			httpserver.WriteError(w, httpserver.CSRFValidationFailed)
-			return
+		switch {
+		case len(values) == 0:
+			httpserver.WriteCSRFError(w, httpserver.CSRFTokenMissing)
+		case len(values) > 1:
+			httpserver.WriteCSRFError(w, httpserver.CSRFTokenMultiple)
+		case !application.ValidCSRF(access.Session, values[0]):
+			httpserver.WriteCSRFError(w, httpserver.CSRFTokenInvalid)
+		default:
+			next(w, r)
 		}
-		next(w, r)
 	}))
 }
 
@@ -52,10 +57,15 @@ func (h *Handler) requireOrigin(next http.HandlerFunc) http.HandlerFunc {
 			return
 		}
 		origins := r.Header.Values("Origin")
-		if len(origins) != 1 || h.origin == "" || origins[0] != h.origin {
-			httpserver.WriteError(w, httpserver.CSRFValidationFailed)
-			return
+		switch {
+		case len(origins) == 0:
+			httpserver.WriteCSRFError(w, httpserver.CSRFOriginMissing)
+		case len(origins) > 1:
+			httpserver.WriteCSRFError(w, httpserver.CSRFOriginMultiple)
+		case h.origin == "" || origins[0] != h.origin:
+			httpserver.WriteCSRFError(w, httpserver.CSRFOriginMismatch)
+		default:
+			next(w, r)
 		}
-		next(w, r)
 	}
 }

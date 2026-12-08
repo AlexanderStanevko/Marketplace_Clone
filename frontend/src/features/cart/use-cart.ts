@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useSyncExternalStore } from 'react';
 
 import { sessionQuery } from '@/entities/session';
@@ -39,8 +39,9 @@ function useCartState(showPreview = false) {
   const preview = useQuery({
     ...guestPreview(items),
     enabled: guest && showPreview && items.length > 0,
+    ...(guest && items.length > 0 ? { placeholderData: keepPreviousData } : {}),
   });
-  const state = buyer ? account.data?.cart : guest ? preview.data : undefined;
+  const state = buyer ? account.data?.cart : guest && items.length > 0 ? preview.data : undefined;
   const blocked = pending !== null || merging || invalidPending || (!!buyer && unreadable);
   const error = session.error ?? (buyer ? account.error : guest ? preview.error : null);
   return {
@@ -53,6 +54,7 @@ function useCartState(showPreview = false) {
         : 0,
     merge: buyer ? (account.data?.merge ?? []) : [],
     awaitingIdentity: session.isPending,
+    refreshingSelection: guest && preview.isPlaceholderData,
     awaitingData:
       (guest && items.length > 0 && preview.isPending && showPreview) ||
       (!!buyer && !merging && account.isPending),

@@ -8,12 +8,13 @@ import (
 )
 
 const (
-	fallbackRoute   = "/"
-	requestLogEvent = "http request"
-	logRequestID    = "request_id"
-	logRoute        = "route"
-	logStatus       = "status"
-	logDurationMS   = "duration_ms"
+	fallbackRoute    = "/"
+	requestLogEvent  = "http request"
+	logRequestID     = "request_id"
+	logRoute         = "route"
+	logStatus        = "status"
+	logDurationMS    = "duration_ms"
+	logCSRFRejection = "csrf_rejection"
 )
 
 func NewRouter(logger *slog.Logger, register ...func(*http.ServeMux)) http.Handler {
@@ -36,7 +37,8 @@ func NewRouterWithFrontend(logger *slog.Logger, frontend http.Handler, register 
 
 type responseLog struct {
 	http.ResponseWriter
-	status int
+	status        int
+	csrfRejection CSRFRejection
 }
 
 func (w *responseLog) WriteHeader(status int) {
@@ -68,11 +70,15 @@ func logRequests(logger *slog.Logger, next *http.ServeMux) http.Handler {
 		if status == 0 {
 			status = http.StatusOK
 		}
-		logger.InfoContext(r.Context(), requestLogEvent,
-			logRequestID, requestID,
-			logRoute, r.Pattern,
-			logStatus, status,
-			logDurationMS, time.Since(start).Milliseconds(),
-		)
+		attributes := []slog.Attr{
+			slog.String(logRequestID, requestID),
+			slog.String(logRoute, r.Pattern),
+			slog.Int(logStatus, status),
+			slog.Int64(logDurationMS, time.Since(start).Milliseconds()),
+		}
+		if response.csrfRejection != "" {
+			attributes = append(attributes, slog.String(logCSRFRejection, string(response.csrfRejection)))
+		}
+		logger.LogAttrs(r.Context(), slog.LevelInfo, requestLogEvent, attributes...)
 	})
 }

@@ -3,6 +3,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import { sessionQuery } from '@/entities/session';
 import type { Session } from '@/entities/session';
 import { ApiError, clientErrorCodes, publicErrorCodes, refreshMarketplace } from '@/shared/api';
+import { requestTimeoutMs } from '@/shared/config';
 
 import { editAccountCart } from './account-edit';
 import { accountSession, publishCart, sendPending } from './cart-api';
@@ -54,6 +55,13 @@ async function retryPending(client: QueryClient, session: Session, pending: Pend
 
 export function runCartChange(client: QueryClient, change: CartChange) {
   const requestedSession = accountSession(client);
+  const wait =
+    change.kind === 'set' ||
+    change.kind === 'remove' ||
+    change.kind === 'clear' ||
+    change.kind === 'merge'
+      ? AbortSignal.timeout(requestTimeoutMs)
+      : undefined;
   return exclusiveCart(async () => {
     const session = accountSession(client);
     const { items, pending, unreadable, invalidPending } = readCartStorage();
@@ -124,7 +132,7 @@ export function runCartChange(client: QueryClient, change: CartChange) {
     } else if (change.kind === 'remove' || change.kind === 'clear' || change.kind === 'set') {
       await editAccountCart(client, session, change);
     }
-  }).catch((error: unknown) => {
+  }, wait).catch((error: unknown) => {
     if (error instanceof ApiError && error.code === publicErrorCodes.cartOfferUnavailable) {
       void refreshMarketplace(client);
     }
