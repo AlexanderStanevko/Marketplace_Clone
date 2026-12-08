@@ -18,6 +18,7 @@ export type ProductSummary = {
   available: boolean;
   price: Money | null;
   lowestPricedOfferId?: string | null;
+  lowestPricedOfferAvailableQuantity?: number | null;
   referencePrice: Money | null;
   discountPercent: number | null;
 };

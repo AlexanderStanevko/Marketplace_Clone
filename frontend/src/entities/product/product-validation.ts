@@ -26,10 +26,12 @@ export function isProductSummary(value: unknown): value is ProductSummary {
   }
 
   const offerId = value.lowestPricedOfferId;
+  const stock = value.lowestPricedOfferAvailableQuantity;
   if (value.available === false) {
     return (
       value.price === null &&
       (offerId === undefined || offerId === null) &&
+      (stock === undefined || stock === null) &&
       value.referencePrice === null &&
       value.discountPercent === null
     );
@@ -39,7 +41,9 @@ export function isProductSummary(value: unknown): value is ProductSummary {
   if (
     value.available !== true ||
     !isMoney(value.price) ||
-    (offerId !== undefined && !isUuid(offerId))
+    (offerId !== undefined && !isUuid(offerId)) ||
+    (stock !== undefined &&
+      (!isUuid(offerId) || typeof stock !== 'number' || !Number.isSafeInteger(stock) || stock < 1))
   ) {
     return false;
   }

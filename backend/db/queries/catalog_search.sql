@@ -79,7 +79,9 @@ page_prices AS (
 )
 -- Typed zero/empty values represent an absent price only at the sqlc boundary.
 SELECT sqlc.embed(facts), coalesce(price.amount, 0)::bigint AS price_minor,
-       coalesce(price.currency, '')::text AS currency_code, price.offer_id::uuid AS lowest_priced_offer_id
+       coalesce(price.currency, '')::text AS currency_code, price.offer_id::uuid AS lowest_priced_offer_id,
+       coalesce((SELECT available_quantity FROM marketplace_offer_availability
+                 WHERE offer_id = price.offer_id), 0)::bigint AS available_quantity
 FROM selected page
 JOIN catalog_product_facts facts ON facts.id = page.id
 LEFT JOIN page_prices price ON price.product_id = page.id

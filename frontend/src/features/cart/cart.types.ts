@@ -5,6 +5,14 @@ export interface CartItem {
   quantity: number;
 }
 
+export type PurchaseCapacity = {
+  quantity: number | undefined;
+  remaining: number | undefined;
+  reason: 'soldOut' | 'stockInCart' | 'offerCap' | 'lineCap' | 'unitCap' | undefined;
+};
+
+export type PurchaseCartStatus = 'pending' | 'cartStatusUnavailable' | 'checkingCart' | 'ready';
+
 export interface CartProduct {
   slug: string;
   name: string;

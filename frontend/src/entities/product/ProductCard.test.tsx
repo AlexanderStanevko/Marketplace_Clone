@@ -23,6 +23,7 @@ const product: ProductSummary = {
   available: true,
   price: { amountMinor: 1200, currency: 'EUR' },
   lowestPricedOfferId: '00000008-0000-4000-8000-000000000001',
+  lowestPricedOfferAvailableQuantity: 2,
   referencePrice: { amountMinor: 2000, currency: 'EUR' },
   discountPercent: 40,
 };
@@ -54,6 +55,7 @@ describe('ProductCard', () => {
       available: false,
       price: null,
       lowestPricedOfferId: null,
+      lowestPricedOfferAvailableQuantity: null,
       referencePrice: null,
       discountPercent: null,
       imagePath: '//example.invalid/unsafe.png',
@@ -95,6 +97,7 @@ describe('ProductCard', () => {
       ...product,
       available: false,
       price: null,
+      lowestPricedOfferAvailableQuantity: null,
       referencePrice: null,
       discountPercent: null,
     };
@@ -103,8 +106,9 @@ describe('ProductCard', () => {
   });
 
   it('accepts priced and sold-out summaries served before the offer ID was added', () => {
-    const { lowestPricedOfferId, ...legacy } = product;
+    const { lowestPricedOfferId, lowestPricedOfferAvailableQuantity, ...legacy } = product;
     expect(lowestPricedOfferId).toBeDefined();
+    expect(lowestPricedOfferAvailableQuantity).toBeDefined();
     expect(isProductSummary(legacy)).toBe(true);
     expect(render(legacy)).toContain('href="/products/variant"');
     expect(
@@ -116,6 +120,15 @@ describe('ProductCard', () => {
         discountPercent: null,
       }),
     ).toBe(true);
+  });
+
+  it('accepts a legacy offer without inventory and rejects invalid quantities for current offers', () => {
+    const { lowestPricedOfferAvailableQuantity, ...legacy } = product;
+    expect(lowestPricedOfferAvailableQuantity).toBe(2);
+    expect(isProductSummary(legacy)).toBe(true);
+    expect(isProductSummary({ ...product, lowestPricedOfferAvailableQuantity: 0 })).toBe(false);
+    expect(isProductSummary({ ...product, lowestPricedOfferAvailableQuantity: 1.5 })).toBe(false);
+    expect(isProductSummary({ ...product, lowestPricedOfferAvailableQuantity: null })).toBe(false);
   });
 
   it('enforces the documented money bound on the price and the reference price', () => {

@@ -33,8 +33,8 @@ func array(values []string) []string {
 	return values
 }
 
-func searchedSummary(row dbgen.SearchCatalogRow) dbgen.CatalogPricedSummary {
-	return pricedFact(row.CatalogProductFact, row.PriceMinor, row.CurrencyCode, row.LowestPricedOfferID)
+func searchedSummary(row dbgen.SearchCatalogRow) catalog.ProductSummary {
+	return mapSummary(pricedFact(row.CatalogProductFact, row.PriceMinor, row.CurrencyCode, row.LowestPricedOfferID), row.AvailableQuantity)
 }
 
 func pricedFact(f dbgen.CatalogProductFact, amount int64, currencyCode string, offerID pgtype.UUID) dbgen.CatalogPricedSummary {

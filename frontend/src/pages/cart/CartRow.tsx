@@ -69,10 +69,10 @@ export function CartRow({ line, limit, disabled, onQuantity, onRemove }: CartRow
             aria-label={t('remove', { product: name })}
             disabled={disabled}
             onClick={onRemove}
-            className={styles.iconOnly}
+            className={`${styles.iconOnly} ${styles.remove}`}
           >
             <svg aria-hidden="true" viewBox="0 0 16 16">
-              <path d="m4 4 8 8m0-8-8 8" />
+              <path d="M2 4h12M6 4V2h4v2M4 4l1 10h6l1-10M7 6v5m2-5v5" />
             </svg>
           </Button>
         </div>

@@ -59,7 +59,11 @@ export function PurchasePanel({ product, selected, selectionLost }: PurchasePane
           </p>
         )}
       </div>
-      <AddToCart key={selected?.id} offerId={selected?.id} />
+      <AddToCart
+        key={selected?.id}
+        offerId={selected?.id}
+        availableQuantity={selected?.availableQuantity}
+      />
     </aside>
   );
 }

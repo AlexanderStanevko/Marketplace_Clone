@@ -26,18 +26,20 @@ type ProductSummary struct {
 	Platform, Region                                          Reference
 	Price, ReferencePrice                                     *Money
 	LowestPricedOfferID                                       *string
+	LowestPricedOfferAvailableQuantity                        *int64
 	DiscountPercent                                           *int
 }
 
 func (p ProductSummary) Available() bool { return p.Price != nil }
 
 // SetPricing is used by all collections. The accepted database amount bound keeps the integer product safe.
-func (p *ProductSummary) SetPricing(amount *int64, currency *string, reference *int64, offerID *string) {
+func (p *ProductSummary) SetPricing(amount *int64, currency *string, reference *int64, offerID *string, availableQuantity int64) {
 	if amount == nil || currency == nil || offerID == nil {
 		return
 	}
 	p.Price = &Money{AmountMinor: *amount, Currency: *currency}
 	p.LowestPricedOfferID = offerID
+	p.LowestPricedOfferAvailableQuantity = &availableQuantity
 	if reference != nil && *reference > *amount {
 		p.ReferencePrice = &Money{AmountMinor: *reference, Currency: *currency}
 		discount := int((*reference - *amount) * PercentScale / *reference)

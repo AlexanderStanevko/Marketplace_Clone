@@ -93,6 +93,9 @@
     stroke: currentColor;
     stroke-width: 1.5;
   }
+  .remove:enabled:hover {
+    color: var(--color-feedback-error);
+  }
   .available {
     color: var(--color-feedback-success);
   }

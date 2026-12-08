@@ -39,21 +39,22 @@ func references(values []catalog.Reference) []Reference {
 }
 
 type ProductSummary struct {
-	ID                  string              `json:"id"`
-	Slug                string              `json:"slug"`
-	CatalogItemID       string              `json:"catalogItemId"`
-	CatalogItemSlug     string              `json:"catalogItemSlug"`
-	Name                string              `json:"name"`
-	Type                catalog.ProductType `json:"type"`
-	ImagePath           string              `json:"imagePath"`
-	ImageAlt            *string             `json:"imageAlt"`
-	Platform            Reference           `json:"platform"`
-	Region              Reference           `json:"region"`
-	Available           bool                `json:"available"`
-	Price               *Money              `json:"price"`
-	LowestPricedOfferID *string             `json:"lowestPricedOfferId"`
-	ReferencePrice      *Money              `json:"referencePrice"`
-	DiscountPercent     *int                `json:"discountPercent"`
+	ID                                 string              `json:"id"`
+	Slug                               string              `json:"slug"`
+	CatalogItemID                      string              `json:"catalogItemId"`
+	CatalogItemSlug                    string              `json:"catalogItemSlug"`
+	Name                               string              `json:"name"`
+	Type                               catalog.ProductType `json:"type"`
+	ImagePath                          string              `json:"imagePath"`
+	ImageAlt                           *string             `json:"imageAlt"`
+	Platform                           Reference           `json:"platform"`
+	Region                             Reference           `json:"region"`
+	Available                          bool                `json:"available"`
+	Price                              *Money              `json:"price"`
+	LowestPricedOfferID                *string             `json:"lowestPricedOfferId"`
+	LowestPricedOfferAvailableQuantity *int64              `json:"lowestPricedOfferAvailableQuantity"`
+	ReferencePrice                     *Money              `json:"referencePrice"`
+	DiscountPercent                    *int                `json:"discountPercent"`
 }
 
 func ProductSummaries(items []catalog.ProductSummary) []ProductSummary {
@@ -69,6 +70,7 @@ func productSummary(p catalog.ProductSummary) ProductSummary {
 		ID: p.ID, Slug: p.Slug, CatalogItemID: p.CatalogItemID, CatalogItemSlug: p.CatalogItemSlug, Name: p.Name, Type: p.Type,
 		ImagePath: p.ImagePath, ImageAlt: p.ImageAlt, Platform: Reference(p.Platform), Region: Reference(p.Region),
 		Available: p.Available(), Price: (*Money)(p.Price), ReferencePrice: (*Money)(p.ReferencePrice), DiscountPercent: p.DiscountPercent,
-		LowestPricedOfferID: p.LowestPricedOfferID,
+		LowestPricedOfferID:                p.LowestPricedOfferID,
+		LowestPricedOfferAvailableQuantity: p.LowestPricedOfferAvailableQuantity,
 	}
 }

@@ -7,7 +7,7 @@ import { accountCart, guestPreview, watchCartChanges } from './cart-api';
 import { needsReview, runCartChange } from './cart-operations';
 import { cartLimits } from './cart-policy';
 import { emptyCartStorage, readCartStorage, subscribeCart } from './cart-storage';
-import type { CartChange } from './cart.types';
+import type { CartChange, PurchaseCartStatus } from './cart.types';
 
 export function useCartMutation() {
   const client = useQueryClient();
@@ -19,7 +19,7 @@ export function useCartMutation() {
   });
 }
 
-export function useCart(showPreview = false) {
+function useCartState(showPreview = false) {
   const session = useQuery(sessionQuery);
   const { items, pending, unreadable, invalidPending } = useSyncExternalStore(
     subscribeCart,
@@ -40,8 +40,9 @@ export function useCart(showPreview = false) {
     ...guestPreview(items),
     enabled: guest && showPreview && items.length > 0,
   });
-  const mutation = useCartMutation();
   const state = buyer ? account.data?.cart : guest ? preview.data : undefined;
+  const blocked = pending !== null || merging || invalidPending || (!!buyer && unreadable);
+  const error = session.error ?? (buyer ? account.error : guest ? preview.error : null);
   return {
     state,
     signedOut: guest,
@@ -55,18 +56,15 @@ export function useCart(showPreview = false) {
     awaitingData:
       (guest && items.length > 0 && preview.isPending && showPreview) ||
       (!!buyer && !merging && account.isPending),
-    error: session.error ?? (buyer ? account.error : guest ? preview.error : null),
-    blocked: pending !== null || merging || invalidPending || (!!buyer && unreadable),
+    error,
+    blocked,
+    purchaseItems: guest && !unreadable ? items : buyer ? account.data?.cart.items : undefined,
     storageError: invalidPending || (!!buyer && unreadable),
     wrongAccount: session.isSuccess && pending !== null && pending.owner !== buyer,
     review,
     reviewMerge: pending?.operation === 'merge',
     canRetry:
       !!buyer && !unreadable && !invalidPending && (pending ? pending.owner === buyer : merging),
-    change: mutation.mutateAsync,
-    isChanging: mutation.isPending,
-    lastChangeSucceeded: mutation.isSuccess,
-    changeError: mutation.error,
     retryRead() {
       if (session.isError) {
         return session.refetch();
@@ -74,6 +72,33 @@ export function useCart(showPreview = false) {
       return buyer ? account.refetch() : preview.refetch();
     },
     perOfferLimit: cartLimits.perOffer,
+  };
+}
+
+export function usePurchaseCart() {
+  const { purchaseItems, blocked, error, signedOut } = useCartState();
+  let status: PurchaseCartStatus = 'checkingCart';
+  if (blocked) {
+    status = 'pending';
+  } else if (error || (signedOut && !purchaseItems)) {
+    status = 'cartStatusUnavailable';
+  } else if (purchaseItems) {
+    status = 'ready';
+  }
+  return {
+    items: purchaseItems,
+    status,
+  };
+}
+
+export function useCart(showPreview = false) {
+  const state = useCartState(showPreview);
+  const mutation = useCartMutation();
+  return {
+    ...state,
+    change: mutation.mutateAsync,
+    isChanging: mutation.isPending,
+    changeError: mutation.error,
   };
 }
 

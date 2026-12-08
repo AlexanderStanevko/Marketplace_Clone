@@ -139,18 +139,37 @@ async function verify() {
   assert.deepEqual(replay.request().postDataJSON(), original.body);
   await cartLink(page, 2).waitFor();
   await cartLink(peer, 2).waitFor();
+  assert.equal(
+    await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).items.length, guestStorage),
+    0,
+  );
 
   await page.goto(origin + product);
+  const purchase = page.getByRole('complementary', { name: 'Selected offer' });
+  await purchase.getByText('2 in your cart').waitFor();
+  await purchase.getByText('2 available').waitFor();
+  assert.equal(await add.isDisabled(), true);
   const relay = page.getByRole('radio', { name: /Relay Digital/ });
   await relay.press('Space');
   assert.equal(await relay.isChecked(), true);
   await add.click();
+  await purchase.getByText('1 in your cart').waitFor();
+  assert.equal(await add.isDisabled(), true);
   await cartLink(page, 3).click();
   await page.getByText('Sold by Relay Digital').waitFor();
   await capture(page, 390);
   await capture(page, 768);
   await capture(page, 1440);
   await capture(page, 1920);
+  await signOut(page);
+  await cartLink(page, 0).waitFor();
+  assert.equal(await page.getByText('Sold by Relay Digital').count(), 0);
+  await page.getByRole('link', { name: 'Sign in' }).click();
+  await page.getByRole('textbox', { name: 'Email' }).fill(address);
+  await page.getByLabel('Password', { exact: true }).fill(password);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await cartLink(page, 3).waitFor();
+  await page.getByText('Sold by Relay Digital').waitFor();
   const signedIn = await page.request.get(origin + authMe);
   const { csrfToken } = await signedIn.json();
   const missingCSRF = await page.request.delete(origin + api + '/items', {

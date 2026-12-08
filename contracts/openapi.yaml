@@ -703,7 +703,7 @@ components:
         name: {type: string}
     ProductSummary:
       type: object
-      required: [id, slug, catalogItemId, catalogItemSlug, name, type, imagePath, imageAlt, platform, region, available, price, lowestPricedOfferId, referencePrice, discountPercent]
+      required: [id, slug, catalogItemId, catalogItemSlug, name, type, imagePath, imageAlt, platform, region, available, price, lowestPricedOfferId, lowestPricedOfferAvailableQuantity, referencePrice, discountPercent]
       properties:
         id: {type: string, format: uuid}
         slug: {type: string}
@@ -722,6 +722,11 @@ components:
           type: [string, 'null']
           format: uuid
           description: The purchasable offer paired with price. The lowest offer UUID breaks equal-price ties. Null when no offer is purchasable.
+        lowestPricedOfferAvailableQuantity:
+          type: [integer, 'null']
+          minimum: 1
+          maximum: 9007199254740991
+          description: Available inventory of the displayed offer at read time. Null when no offer is purchasable.
         price:
           oneOf:
             - $ref: '#/components/schemas/Money'

@@ -92,6 +92,8 @@ The cart uses the measured 635px items and 355px summary proportions with a 20px
 
 Purchasable cards place the shared cart icon over the upper-right of the artwork in both card layouts. The action uses the yellow primary surface, existing 5px rounding and the 44px touch target. Confirmation briefly changes the icon to a checkmark and announces success. Errors appear next to the button. The button is independently keyboard-focusable from the product link.
 
+Purchase controls show the selected offer's cart quantity separately from the available inventory. A card with all available units in the cart displays a disabled green checkmark and a quantity badge. Other limits have their own explanation. The cart row's accessible trash button uses the semantic danger color on hover.
+
 ## Asset and validation policy
 
 Use original or permissively licensed demo art and icons; document attribution and font license. Do not embed original Eneba assets or screenshots in deployed UI without permission. Clearly identify educational demo. Screenshot baseline comes from our implementation; compare against reference audit locally. Test layout, keyboard/focus, zoom, reduced motion and text contrast. Exact breakpoints, hover/focus/disabled reference styles, standard game-key offers and payment/order pages are open reference checks, not blockers to building a documented MVP.

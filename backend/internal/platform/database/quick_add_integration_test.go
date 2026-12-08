@@ -24,7 +24,7 @@ func TestQuickAddOfferFollowsDisplayedPriceAcrossCatalogProjections(t *testing.T
 	q := dbgen.New(tx)
 	summaries := adapter.New(q)
 	svc := application.New(summaries)
-	assertOffer := func(items []catalog.ProductSummary, want string) {
+	assertOffer := func(items []catalog.ProductSummary, want string, quantity int64) {
 		t.Helper()
 		index := slices.IndexFunc(items, func(item catalog.ProductSummary) bool { return item.Slug == slug })
 		if index < 0 {
@@ -32,7 +32,8 @@ func TestQuickAddOfferFollowsDisplayedPriceAcrossCatalogProjections(t *testing.T
 		}
 		item := items[index]
 		if item.Price == nil || item.Price.AmountMinor != 1500 ||
-			item.LowestPricedOfferID == nil || *item.LowestPricedOfferID != want {
+			item.LowestPricedOfferID == nil || *item.LowestPricedOfferID != want ||
+			item.LowestPricedOfferAvailableQuantity == nil || *item.LowestPricedOfferAvailableQuantity != quantity {
 			t.Fatalf("unexpected price and offer for %s: %+v", slug, item)
 		}
 	}
@@ -40,14 +41,14 @@ func TestQuickAddOfferFollowsDisplayedPriceAcrossCatalogProjections(t *testing.T
 	if _, err := tx.Exec(ctx, "UPDATE offers SET price_minor = 1500 WHERE id = $1", second); err != nil {
 		t.Fatal(err)
 	}
-	assertOffer(searchPage(t, svc, catalog.Criteria{}, 1, 48).Items, first)
-	assertOffer(searchPage(t, svc, catalog.Criteria{Sort: catalog.PriceAsc}, 1, 48).Items, first)
-	assertOffer(searchPage(t, svc, catalog.Criteria{Query: "Neon Harbor"}, 1, 48).Items, first)
+	assertOffer(searchPage(t, svc, catalog.Criteria{}, 1, 48).Items, first, 2)
+	assertOffer(searchPage(t, svc, catalog.Criteria{Sort: catalog.PriceAsc}, 1, 48).Items, first, 2)
+	assertOffer(searchPage(t, svc, catalog.Criteria{Query: "Neon Harbor"}, 1, 48).Items, first, 2)
 	suggestions, err := svc.Suggestions(ctx, "Neon Harbor Standard")
 	if err != nil {
 		t.Fatal(err)
 	}
-	assertOffer(suggestions, first)
+	assertOffer(suggestions, first, 2)
 	for _, read := range []func(context.Context, int32) ([]catalog.ProductSummary, error){
 		summaries.Deals, summaries.NewArrivals,
 	} {
@@ -55,22 +56,23 @@ func TestQuickAddOfferFollowsDisplayedPriceAcrossCatalogProjections(t *testing.T
 		if err != nil {
 			t.Fatal(err)
 		}
-		assertOffer(items, first)
+		assertOffer(items, first, 2)
 	}
 	details, err := q.GetProductDetails(ctx, slug)
-	if err != nil || details.PriceMinor != 1500 || details.LowestPricedOfferID.String() != first {
+	if err != nil || details.PriceMinor != 1500 || details.LowestPricedOfferID.String() != first || details.AvailableQuantity != 2 {
 		t.Fatalf("detail price and offer mismatch: %v", err)
 	}
 	if _, err = tx.Exec(ctx, "UPDATE offers SET status = 'INACTIVE' WHERE id = $1", first); err != nil {
 		t.Fatal(err)
 	}
-	assertOffer(searchPage(t, svc, catalog.Criteria{}, 1, 48).Items, second)
+	assertOffer(searchPage(t, svc, catalog.Criteria{}, 1, 48).Items, second, 1)
 	if _, err = tx.Exec(ctx, "UPDATE offers SET status = 'INACTIVE' WHERE id = $1", second); err != nil {
 		t.Fatal(err)
 	}
 	soldOut := searchPage(t, svc, catalog.Criteria{Query: "Neon Harbor"}, 1, 48).Items
 	index := slices.IndexFunc(soldOut, func(item catalog.ProductSummary) bool { return item.Slug == slug })
-	if index < 0 || soldOut[index].Available() || soldOut[index].LowestPricedOfferID != nil {
+	if index < 0 || soldOut[index].Available() || soldOut[index].LowestPricedOfferID != nil ||
+		soldOut[index].LowestPricedOfferAvailableQuantity != nil {
 		t.Fatal("sold-out variant exposed a price or selected offer")
 	}
 }

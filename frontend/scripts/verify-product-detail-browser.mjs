@@ -169,6 +169,7 @@ async function unavailableStates(page, payload) {
     available: false,
     price: null,
     lowestPricedOfferId: null,
+    lowestPricedOfferAvailableQuantity: null,
     referencePrice: null,
     discountPercent: null,
   };

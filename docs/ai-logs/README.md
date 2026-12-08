@@ -59,6 +59,7 @@ Use a role heading and one GitHub Markdown alert per message. Put every line of 
 2. [Product card quick add to cart](009_2_product-card-quick-add-to-cart.md)
 3. [Restore catalog rendering with older API responses](009_3_restore-catalog-rendering.md)
 4. [Enable Quick Add on the running local app](009_4_enable-local-quick-add.md)
+5. [Cart-aware purchase controls and UI refinement](009_5_cart-aware-purchase-controls.md)
 
 ## Export and review
 

@@ -137,7 +137,9 @@ page_prices AS (
     WHERE NOT $6::boolean AND EXISTS (SELECT FROM selected)
 )
 SELECT facts.id, facts.slug, facts.name, facts.created_at, facts.catalog_item_id, facts.catalog_item_slug, facts.product_type, facts.image_url, facts.alt_text, facts.platform_code, facts.platform_name, facts.region_code, facts.region_name, facts.reference_price_minor, facts.reference_currency, coalesce(price.amount, 0)::bigint AS price_minor,
-       coalesce(price.currency, '')::text AS currency_code, price.offer_id::uuid AS lowest_priced_offer_id
+       coalesce(price.currency, '')::text AS currency_code, price.offer_id::uuid AS lowest_priced_offer_id,
+       coalesce((SELECT available_quantity FROM marketplace_offer_availability
+                 WHERE offer_id = price.offer_id), 0)::bigint AS available_quantity
 FROM selected page
 JOIN catalog_product_facts facts ON facts.id = page.id
 LEFT JOIN page_prices price ON price.product_id = page.id
@@ -164,6 +166,7 @@ type SearchCatalogRow struct {
 	PriceMinor          int64
 	CurrencyCode        string
 	LowestPricedOfferID pgtype.UUID
+	AvailableQuantity   int64
 }
 
 // Typed zero/empty values represent an absent price only at the sqlc boundary.
@@ -208,6 +211,7 @@ func (q *Queries) SearchCatalog(ctx context.Context, arg SearchCatalogParams) ([
 			&i.PriceMinor,
 			&i.CurrencyCode,
 			&i.LowestPricedOfferID,
+			&i.AvailableQuantity,
 		); err != nil {
 			return nil, err
 		}

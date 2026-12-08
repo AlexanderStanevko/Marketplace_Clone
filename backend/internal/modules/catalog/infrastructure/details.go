@@ -39,7 +39,7 @@ func readDetails(ctx context.Context, q *dbgen.Queries, slug string) (catalog.Pr
 	}
 	fact := row.CatalogProductFact
 	detail := catalog.ProductDetails{
-		Product: mapSummary(pricedFact(fact, row.PriceMinor, row.CurrencyCode, row.LowestPricedOfferID)), Description: row.Description,
+		Product: mapSummary(pricedFact(fact, row.PriceMinor, row.CurrencyCode, row.LowestPricedOfferID), row.AvailableQuantity), Description: row.Description,
 		Characteristics: variantCharacteristics(row.Edition, row.FaceValueMinor, row.FaceCurrency, row.Duration, row.DurationUnit),
 	}
 	if row.Developer != "" {

@@ -15,6 +15,8 @@ const getProductDetails = `-- name: GetProductDetails :one
 SELECT facts.id, facts.slug, facts.name, facts.created_at, facts.catalog_item_id, facts.catalog_item_slug, facts.product_type, facts.image_url, facts.alt_text, facts.platform_code, facts.platform_name, facts.region_code, facts.region_name, facts.reference_price_minor, facts.reference_currency, item.description,
        coalesce(price.amount, 0)::bigint AS price_minor, coalesce(price.currency, '')::text AS currency_code,
        price.offer_id::uuid AS lowest_priced_offer_id,
+       coalesce((SELECT available_quantity FROM marketplace_offer_availability
+                 WHERE offer_id = price.offer_id), 0)::bigint AS available_quantity,
        coalesce(game.developer, '')::text AS developer, coalesce(game.publisher, '')::text AS publisher,
        game.release_date, coalesce(edition.edition, '')::text AS edition,
        coalesce(gift.face_value_minor, 0)::bigint AS face_value_minor,
@@ -37,6 +39,7 @@ type GetProductDetailsRow struct {
 	PriceMinor          int64
 	CurrencyCode        string
 	LowestPricedOfferID pgtype.UUID
+	AvailableQuantity   int64
 	Developer           string
 	Publisher           string
 	ReleaseDate         pgtype.Date
@@ -70,6 +73,7 @@ func (q *Queries) GetProductDetails(ctx context.Context, slug string) (GetProduc
 		&i.PriceMinor,
 		&i.CurrencyCode,
 		&i.LowestPricedOfferID,
+		&i.AvailableQuantity,
 		&i.Developer,
 		&i.Publisher,
 		&i.ReleaseDate,

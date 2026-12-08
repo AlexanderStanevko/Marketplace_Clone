@@ -99,7 +99,9 @@ Products are catalog-item variants. Filter by type, platform, region, genre and 
 
 Product summaries carry `lowestPricedOfferId` alongside the minimum price. Both come from the same active, in-stock offer for the visible variant. Equal prices use the lowest offer UUID. Both fields are null when there is no purchasable offer. Homepage, catalog, search suggestions and product details share that projection. Product-card quick add sends the displayed offer ID through the existing cart flow. The cart revalidates the specific offer at submission time.
 
-A frontend served alongside an older API can render summaries that omit `lowestPricedOfferId`. Those cards remain navigable and omit Quick Add. When the property is present, the frontend checks its type and consistency with availability.
+`lowestPricedOfferAvailableQuantity` reports the number of available keys for the same winning offer in the same SQL snapshot. The value is null when no offer can be purchased. It measures total inventory at read time. Cart contents never reserve or consume inventory.
+
+Older summaries without an offer ID still render and omit Quick Add. If an older API supplies the offer ID without its quantity, Quick Add stays disabled until the current API supplies stock. Any supplied stock must be a positive safe integer paired with the winning offer, or null when no offer can be purchased.
 
 Cart read models show current offer price, selected quantity, available quantity and price changes from the account line's initial price snapshot. Exclude unavailable lines from the purchasable subtotal and block confirmation while any line is invalid. The issue precedence is missing offer, unpublished/inactive-reference product, inactive seller, inactive offer, no stock, insufficient stock, then available. Keep unavailable lines editable for reductions or removal. Limits are 1–10 per offer, 50 distinct offers and 100 total units.
 

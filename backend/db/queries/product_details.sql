@@ -2,6 +2,8 @@
 SELECT sqlc.embed(facts), item.description,
        coalesce(price.amount, 0)::bigint AS price_minor, coalesce(price.currency, '')::text AS currency_code,
        price.offer_id::uuid AS lowest_priced_offer_id,
+       coalesce((SELECT available_quantity FROM marketplace_offer_availability
+                 WHERE offer_id = price.offer_id), 0)::bigint AS available_quantity,
        coalesce(game.developer, '')::text AS developer, coalesce(game.publisher, '')::text AS publisher,
        game.release_date, coalesce(edition.edition, '')::text AS edition,
        coalesce(gift.face_value_minor, 0)::bigint AS face_value_minor,

@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
@@ -6,32 +7,39 @@ import { Button } from '@/shared/ui';
 
 import type { AddToCartProps } from './AddToCart.types';
 import { cartPath } from './cart-policy';
-import { useCart } from './use-cart';
+import { purchaseCapacity } from './purchase-capacity';
+import { useCartMutation, usePurchaseCart } from './use-cart';
 
-export function AddToCart({ offerId }: AddToCartProps) {
+export function AddToCart({ offerId, availableQuantity }: AddToCartProps) {
   const { t } = useTranslation('cart');
   const { t: errorText } = useTranslation('errors');
-  const cart = useCart();
+  const messageID = useId();
+  const cart = usePurchaseCart();
+  const mutation = useCartMutation();
+  const capacity = purchaseCapacity(cart.items, offerId, availableQuantity);
+  const canAdd = cart.status === 'ready' && (capacity.remaining ?? 0) > 0;
+  const message =
+    offerId && !mutation.isPending && (cart.status === 'ready' ? capacity.reason : cart.status);
   return (
     <>
+      {offerId && capacity.quantity !== undefined && (
+        <output>{t('inCart', { count: capacity.quantity })}</output>
+      )}
       <Button
-        disabled={!offerId || cart.awaitingIdentity || !!cart.error || cart.blocked}
-        loading={cart.isChanging}
+        disabled={!canAdd}
+        loading={mutation.isPending}
+        aria-describedby={message ? messageID : undefined}
         onClick={() => {
-          if (offerId) {
-            void cart.change({ kind: 'add', offerId }).catch(() => undefined);
+          if (offerId && canAdd) {
+            mutation.mutate({ kind: 'add', offerId });
           }
         }}
       >
         {t('add')}
       </Button>
-      {cart.blocked && <Link to={cartPath}>{t('resolve')}</Link>}
-      {cart.changeError && <p role="alert">{errorText(getApiErrorKey(cart.changeError))}</p>}
-      {cart.lastChangeSucceeded && !cart.blocked && (
-        <output>
-          {t('added')} <Link to={cartPath}>{t('view')}</Link>
-        </output>
-      )}
+      {message && <p id={messageID}>{t(message)}</p>}
+      {mutation.error && <p role="alert">{errorText(getApiErrorKey(mutation.error))}</p>}
+      {(offerId || cart.status === 'pending') && <Link to={cartPath}>{t('view')}</Link>}
     </>
   );
 }

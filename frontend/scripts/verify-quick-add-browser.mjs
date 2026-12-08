@@ -19,6 +19,7 @@ const searchPath = '/products?q=Neon+Harbor+Standard';
 const soldOutOffer = '00000008-0000-4000-8000-000000000005';
 const guestKey = 'marketplace-guest-cart';
 const find = (items) => items.find((item) => item.slug === slug);
+const full = 'All available units of this offer are in your cart.';
 
 function card(page, href = productPath) {
   return page
@@ -36,6 +37,24 @@ function requests(page) {
     }
   });
   return reads;
+}
+
+async function assertBlocked(page, button, path) {
+  const unexpected = [];
+  const record = (request) => {
+    if (new URL(request.url()).pathname === path) {
+      unexpected.push(request.url());
+    }
+  };
+  page.on('request', record);
+  try {
+    assert.equal(await button.isDisabled(), true);
+    await button.press('Enter');
+    await page.evaluate(() => new Promise(requestAnimationFrame));
+    assert.deepEqual(unexpected, []);
+  } finally {
+    page.off('request', record);
+  }
 }
 
 async function response(page, path, act) {
@@ -58,6 +77,7 @@ async function pricing(page) {
   ]);
   const product = find(catalog.items);
   assert.ok(product?.lowestPricedOfferId);
+  assert.equal(product.lowestPricedOfferAvailableQuantity, 2);
   for (const other of [
     find(search.items),
     find(suggestions.items),
@@ -65,9 +85,14 @@ async function pricing(page) {
   ]) {
     assert.deepEqual(other?.price, product.price);
     assert.equal(other?.lowestPricedOfferId, product.lowestPricedOfferId);
+    assert.equal(
+      other?.lowestPricedOfferAvailableQuantity,
+      product.lowestPricedOfferAvailableQuantity,
+    );
   }
   const unavailable = catalog.items.find((item) => !item.available);
   assert.equal(unavailable?.lowestPricedOfferId, null);
+  assert.equal(unavailable.lowestPricedOfferAvailableQuantity, null);
   return { offer: product.lowestPricedOfferId, unavailable: unavailable.slug };
 }
 
@@ -101,10 +126,16 @@ async function guest() {
   await page.setViewportSize({ width: 390, height: 850 });
   const input = page.getByRole('combobox', { name: 'Search' });
   await input.fill('Neon Harbor Standard');
+  const searchResults = page.waitForResponse((result) => {
+    const url = new URL(result.url());
+    return url.pathname === products && url.searchParams.get('q') === 'Neon Harbor Standard';
+  });
   await input.press('Enter');
   await page.waitForURL(/\/products\?q=/);
+  assert.equal((await searchResults).status(), 200);
   const mobileAction = card(page).getByRole('button', { name: cartButtonName });
   await mobileAction.waitFor();
+  await mobileAction.scrollIntoViewIfNeeded();
   assert.match(page.url(), /\/products\?q=/);
   const buttonBox = await mobileAction.boundingBox();
   const artworkBox = await card(page).locator('img').boundingBox();
@@ -117,13 +148,37 @@ async function guest() {
   assert.equal(second.status(), 200);
   assert.deepEqual(second.request().postDataJSON().items, [{ offerId: offer, quantity: 2 }]);
   await page.getByRole('link', { name: 'Cart, 2 items' }).waitFor();
-  const third = await response(page, preview, () => mobileAction.click());
-  assert.equal(third.status(), 200);
-  assert.equal((await third.json()).items[0].availability, 'INSUFFICIENT_STOCK');
-  await card(page).getByText('Offer unavailable', { exact: true }).waitFor();
+  await card(page).getByText(full, { exact: false }).waitFor({ state: 'attached' });
+  await assertBlocked(page, mobileAction, preview);
+  await mobileAction.locator('svg circle').first().waitFor({ state: 'hidden' });
   assert.deepEqual(reads, [api + '/auth/me']);
   await card(page).locator(`a[href="${productPath}"]`).click();
   await page.waitForURL(origin + productPath);
+  const panel = page.getByRole('complementary', { name: 'Selected offer' });
+  const detailAdd = panel.getByRole('button', { name: 'Add to cart' });
+  await panel.getByText('2 in your cart').waitFor();
+  await panel.getByText('2 available').waitFor();
+  await panel.getByText(full).waitFor();
+  await assertBlocked(page, detailAdd, preview);
+  const relay = page.getByRole('radio', { name: /Relay Digital/ });
+  await relay.press('Space');
+  await panel.getByText('1 available').waitFor();
+  const relayAdd = await response(page, preview, () => detailAdd.click());
+  assert.equal(relayAdd.status(), 200);
+  await panel.getByText('1 in your cart').waitFor();
+  await assertBlocked(page, detailAdd, preview);
+  await panel.getByRole('link', { name: 'View cart' }).click();
+  await page.getByText('Sold by Relay Digital').waitFor();
+  await page
+    .getByRole('button', { name: /Remove/ })
+    .last()
+    .click();
+  await page.getByRole('link', { name: 'Cart, 2 items' }).waitFor();
+  await page.goBack();
+  await page.waitForURL(origin + productPath);
+  await relay.press('Space');
+  await panel.getByText('0 in your cart').waitFor();
+  assert.equal(await detailAdd.isEnabled(), true);
   await context.close();
 }
 
@@ -149,25 +204,38 @@ async function signedIn() {
   assert.deepEqual(added.request().postDataJSON(), { offerId: offer, quantity: 1 });
   assert.ok(added.request().headers()['idempotency-key']);
   await page.getByRole('link', { name: 'Cart, 1 item' }).waitFor();
+  const second = await response(page, add, () => action.click());
+  assert.equal(second.status(), 200);
+  await page.getByRole('link', { name: 'Cart, 2 items' }).waitFor();
+  await card(page).getByText(full, { exact: false }).waitFor({ state: 'attached' });
+  await assertBlocked(page, action, add);
+  await page.reload();
+  await page.getByRole('link', { name: 'Cart, 2 items' }).waitFor();
+  await action.waitFor();
+  await assertBlocked(page, action, add);
   await page.route('**/api/v1/products?**', async (route) => {
     const live = await route.fetch();
     const data = await live.json();
     const variant = data.items.find((item) => item.slug === slug);
     assert.ok(variant);
     variant.lowestPricedOfferId = soldOutOffer;
+    variant.lowestPricedOfferAvailableQuantity = 1;
     variant.price.amountMinor = 500;
     variant.referencePrice = null;
     variant.discountPercent = null;
     await route.fulfill({ response: live, json: data });
   });
   await page.reload();
-  await page.getByRole('link', { name: 'Cart, 1 item' }).waitFor();
+  await page.getByRole('link', { name: 'Cart, 2 items' }).waitFor();
+  const before = await (await page.request.get(origin + api + '/cart')).json();
   const rejected = await response(page, add, () => action.click());
   assert.equal(rejected.status(), 409);
   assert.equal(rejected.request().postDataJSON().offerId, soldOutOffer);
   await card(page).getByText('Offer unavailable', { exact: true }).waitFor();
-  await page.getByRole('link', { name: 'Cart, 1 item' }).waitFor();
-  assert.deepEqual(reads, [api + '/auth/me', api + '/auth/me']);
+  await page.getByRole('link', { name: 'Cart, 2 items' }).waitFor();
+  const after = await (await page.request.get(origin + api + '/cart')).json();
+  assert.deepEqual(after, before);
+  assert.deepEqual(reads, [api + '/auth/me', api + '/auth/me', api + '/auth/me']);
   await context.close();
 }
 
@@ -176,8 +244,14 @@ async function limit() {
   const page = await context.newPage();
   const { offer } = await pricing(page);
   await page.addInitScript(
-    ({ key, offerId }) =>
-      localStorage.setItem(key, JSON.stringify({ version: 1, items: [{ offerId, quantity: 10 }] })),
+    ({ key, offerId }) => {
+      if (!localStorage.getItem(key)) {
+        localStorage.setItem(
+          key,
+          JSON.stringify({ version: 1, items: [{ offerId, quantity: 10 }] }),
+        );
+      }
+    },
     { key: guestKey, offerId: offer },
   );
   const calls = [];
@@ -188,8 +262,20 @@ async function limit() {
   });
   await page.goto(origin + searchPath);
   await page.getByRole('link', { name: 'Cart, 10 items' }).waitFor();
-  await card(page).getByRole('button', { name: cartButtonName }).click();
-  await card(page).getByText('Cart limit reached', { exact: true }).waitFor();
+  const button = card(page).getByRole('button', { name: cartButtonName });
+  await button.waitFor();
+  await assertBlocked(page, button, preview);
+  const fullCart = Array.from({ length: 10 }, () => ({ offerId: randomUUID(), quantity: 10 }));
+  await page.evaluate(
+    ({ key, items }) => localStorage.setItem(key, JSON.stringify({ version: 1, items })),
+    { key: guestKey, items: fullCart },
+  );
+  await page.reload();
+  await page.getByRole('link', { name: 'Cart, 100 items' }).waitFor();
+  await card(page)
+    .getByText('Your cart has the maximum number of items.', { exact: true })
+    .waitFor({ state: 'attached' });
+  await assertBlocked(page, button, preview);
   assert.deepEqual(calls, []);
   await context.close();
 }
