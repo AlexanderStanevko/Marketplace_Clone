@@ -17,6 +17,7 @@ const (
 	migrateCommand       = "migrate-up"
 	enrollCommand        = "enroll-development"
 	seedCommand          = "seed-development"
+	demoCommand          = "seed-neon-demo"
 	schemaCommand        = "schema-check"
 	migrationURLEnv      = "MIGRATION_DATABASE_URL"
 	developmentURLEnv    = "DEVELOPMENT_DATABASE_URL"
@@ -27,13 +28,13 @@ const (
 )
 
 type options struct {
-	command, root, goose, database string
-	race                           bool
+	command, root, goose, database, endpoint string
+	race                                     bool
 }
 
 func parse(args []string, out io.Writer) (options, error) {
 	if len(args) == 0 || args[0] == "--help" || args[0] == "-h" {
-		fmt.Fprintln(out, "dbverify <verify|migrate-up|enroll-development|seed-development|schema-check> [flags]")
+		fmt.Fprintln(out, "dbverify <verify|migrate-up|enroll-development|seed-development|seed-neon-demo|schema-check> [flags]")
 		if len(args) > 0 {
 			return options{}, flag.ErrHelp
 		}
@@ -44,7 +45,7 @@ func parse(args []string, out io.Writer) (options, error) {
 	// flag's errors may contain arbitrary user supplied values.
 	flags.SetOutput(io.Discard)
 	flags.StringVar(&opts.root, "root", "", "backend module root")
-	if opts.command != enrollCommand && opts.command != seedCommand {
+	if opts.command != enrollCommand && opts.command != seedCommand && opts.command != demoCommand {
 		flags.StringVar(&opts.goose, "goose", "goose", "path to pinned Goose executable")
 	}
 	approved := true
@@ -57,6 +58,9 @@ func parse(args []string, out io.Writer) (options, error) {
 		if opts.command == enrollCommand {
 			flags.StringVar(&opts.database, "database", "", "exact database name to enroll")
 		}
+	case demoCommand:
+		flags.BoolVar(&approved, "confirm-neon-production", false, "authorize the initial production-branch demo fixtures")
+		flags.StringVar(&opts.endpoint, "endpoint", "", "exact direct Neon endpoint hostname copied from the production branch")
 	case migrateCommand, schemaCommand:
 	default:
 		return options{}, errors.New("unknown dbverify workflow")
@@ -97,6 +101,8 @@ func Run(parent context.Context, args []string, out io.Writer) error {
 	switch opts.command {
 	case verifyCommand:
 		return w.verify(ctx, opts.race)
+	case demoCommand:
+		return w.seedNeonDemo(ctx, opts.endpoint)
 	case migrateCommand:
 		url, err := externalTarget(migrationURLEnv, os.Getenv, false)
 		if err != nil {

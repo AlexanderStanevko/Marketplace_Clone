@@ -79,7 +79,7 @@ func childEnv(base []string, overrides map[string]string) []string {
 		if _, ok := overrides[key]; ok {
 			continue
 		}
-		if key == "DATABASE_URL" || key == "GOWORK" || strings.HasPrefix(key, "PG") ||
+		if key == "DATABASE_URL" || key == demoURLEnv || key == "GOWORK" || strings.HasPrefix(key, "PG") ||
 			strings.HasPrefix(key, "GOOSE_") || strings.HasPrefix(key, "TEST_") ||
 			strings.HasPrefix(key, "MIGRATION_DATABASE_") || strings.HasPrefix(key, "DEVELOPMENT_DATABASE_") ||
 			strings.HasPrefix(key, "SCHEMA_DATABASE_") {

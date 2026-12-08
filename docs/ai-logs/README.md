@@ -67,6 +67,10 @@ Use a role heading and one GitHub Markdown alert per message. Put every line of 
 2. [Checkout and orders visual refinement](010_2_checkout-and-orders-visual-refinement.md)
 3. [Account dropdown refinement](010_3_account-dropdown-refinement.md)
 
+## Stage 011
+
+1. [Neon demo database and Render preparation](011_1_neon-demo-database-provisioning.md)
+
 ## Export and review
 
 If a prior session is unavailable here, open the original conversation in the client where it took place and export the complete conversation. Save the Markdown export as a separate session file in this directory. If the client supplies only a native transcript or structured export, transfer every user and assistant message verbatim in its original order, including planning and corrections. An original conversation link is also acceptable for assignment submission if reviewers can open it and the author has reviewed it for secrets.

@@ -11,7 +11,7 @@ Independent Go module for the marketplace REST API. Use Go 1.26 or later and run
 | `go build ./...` | Compile all backend packages |
 | `go run ./cmd/archcheck` | Check Go dependencies, source ownership, protocol conventions and the handwritten file budget |
 
-The server reads `HTTP_ADDR` and `LOG_LEVEL` from the process environment. Defaults are documented in `.env.example`. The Go executable reads the process environment directly.
+The server reads `HTTP_ADDR` and `LOG_LEVEL` from the process environment. When `HTTP_ADDR` is unset, a supplied `PORT` binds to `0.0.0.0`. Set `WEB_ROOT` to a built Vite directory for same-origin frontend serving. Defaults are documented in `.env.example`. [Render setup](../docs/DEPLOYMENT.md#create-the-render-web-service)
 
 The server logs its listening address at startup. Unregistered routes return a JSON `NOT_FOUND` response. With `DATABASE_URL` unset the HTTP shell runs by itself. With it set, the process checks PostgreSQL connectivity before listening and closes the pool after HTTP drain. PostgreSQL runs separately through the [root Compose setup](../README.md#local-startup). Apply migrations through 011 and reapply runtime grants before enabling authentication. Database-backed routes use bounded contexts. See the [API contract](../docs/API.md).
 
@@ -27,6 +27,7 @@ Use PostgreSQL 18, Goose **3.26.0**, sqlc **1.31.1** and pgx **5.13.0**. Put the
 | `go run ./cmd/dbverify migrate-up` | Apply forward migrations using `MIGRATION_DATABASE_URL` |
 | `go run ./cmd/dbverify enroll-development --confirm-development --database marketplace_dev_local` | Enroll a new, empty local database after read-only identity inspection |
 | `go run ./cmd/dbverify seed-development --confirm-development` | Run insert-only fixtures and the integrity audit on an enrolled local development database |
+| `go run ./cmd/dbverify seed-neon-demo --confirm-neon-production --endpoint <direct-host>` | Operator-only Neon launch fixtures using a protected owner URL. [Exact invocation](../docs/DEPLOYMENT.md#seed-the-neon-demo-manually) |
 | `go run ./cmd/dbverify schema-check` | Compare `SCHEMA_DATABASE_URL` read-only with a freshly migrated PostgreSQL 18 reference |
 | `sqlc generate`, `sqlc compile` | Regenerate and validate typed access |
 

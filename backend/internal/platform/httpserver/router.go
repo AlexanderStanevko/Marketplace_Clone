@@ -17,10 +17,17 @@ const (
 )
 
 func NewRouter(logger *slog.Logger, register ...func(*http.ServeMux)) http.Handler {
+	return NewRouterWithFrontend(logger, nil, register...)
+}
+
+func NewRouterWithFrontend(logger *slog.Logger, frontend http.Handler, register ...func(*http.ServeMux)) http.Handler {
 	mux := http.NewServeMux()
-	mux.HandleFunc(fallbackRoute, func(w http.ResponseWriter, _ *http.Request) {
-		WriteError(w, NotFound)
-	})
+	if frontend == nil {
+		frontend = http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			WriteError(w, NotFound)
+		})
+	}
+	mux.Handle(fallbackRoute, frontend)
 	for _, routes := range register {
 		routes(mux)
 	}

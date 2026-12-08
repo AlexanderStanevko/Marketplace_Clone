@@ -42,6 +42,9 @@ func (w workflow) verify(ctx context.Context, race bool) (err error) {
 	if err := w.migrate(ctx, owner, "up"); err != nil {
 		return err
 	}
+	if err := w.verifyDemoSeed(ctx, s); err != nil {
+		return err
+	}
 	for _, file := range []string{"seeds/disposable.sql", "seeds/disposable.sql", "verification/seed_replay.sql", "audit.sql"} {
 		if err := w.checkedScratchSQL(ctx, s, file); err != nil {
 			return err

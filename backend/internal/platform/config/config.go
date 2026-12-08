@@ -12,11 +12,14 @@ const (
 	defaultHTTPAddr = "127.0.0.1:8080"
 	defaultLogLevel = slog.LevelInfo
 	httpAddrEnv     = "HTTP_ADDR"
+	portEnv         = "PORT"
+	webRootEnv      = "WEB_ROOT"
 	logLevelEnv     = "LOG_LEVEL"
 )
 
 type Settings struct {
 	HTTPAddr       string
+	WebRoot        string
 	LogLevel       slog.Level
 	Database       Database
 	Auth           Auth
@@ -37,7 +40,14 @@ func load(lookup func(string) (string, bool)) (Settings, error) {
 			return Settings{}, fmt.Errorf("%s must be a host and numeric port between 1 and 65535", httpAddrEnv)
 		}
 		settings.HTTPAddr = address
+	} else if port, present := lookup(portEnv); present {
+		number, err := strconv.ParseUint(port, 10, 16)
+		if err != nil || number == 0 {
+			return Settings{}, fmt.Errorf("%s must be a numeric port between 1 and 65535", portEnv)
+		}
+		settings.HTTPAddr = net.JoinHostPort("0.0.0.0", strconv.FormatUint(number, 10))
 	}
+	settings.WebRoot, _ = lookup(webRootEnv)
 
 	if level, present := lookup(logLevelEnv); present {
 		if err := settings.LogLevel.UnmarshalText([]byte(level)); err != nil {

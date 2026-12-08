@@ -20,7 +20,7 @@
 - HTTP handlers decode/validate/authenticate and delegate; application services enforce business rules and own transaction boundaries. SQL is parameterized; use migrations, constraints and explicit transactions.
 - Store EUR amounts in integer cents. Never trust client prices, ownership, totals, payment status or inventory. Allocate each key once under database locks and unique constraints; retry with the same idempotency key after uncertain checkout outcomes.
 - Use opaque server-side sessions and secure cookie settings, CSRF defenses, password hashing, bounded input/rate limiting and resource ownership checks. Never expose inventory keys outside authenticated owned order details. Do not log secrets, passwords, session identifiers or key values.
-- Never run destructive database or Git commands against user data without explicit authorization. Seed only enrolled local development or run-owned disposable databases. Reset only authorized disposable targets. Never commit secrets, browser profiles, production data or unlicensed assets.
+- Never run destructive database or Git commands against user data without explicit authorization. Automated seeding is limited to enrolled local development and run-owned disposable databases. The production Neon demo fixture uses the explicit manual operator workflow in `docs/DEPLOYMENT.md`. Reset only authorized disposable targets. Never commit secrets, browser profiles, production data or unlicensed assets.
 
 ## Verification and delivery
 - Run applicable formatter, lint, typecheck, unit and integration checks; run production build and relevant E2E tests before completing a vertical slice. Report exactly which commands ran and failures or skipped checks. Do not fabricate results.

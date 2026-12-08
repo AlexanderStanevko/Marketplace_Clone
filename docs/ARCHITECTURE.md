@@ -113,6 +113,8 @@ Quote preparation is a buyer- and navigation-entry-scoped query. The read shares
 
 ## Operations
 
-Task 003 uses explicit Goose migrations and an optional environment-configured pgx pool with a startup connectivity check, bounded SQL execution and shutdown after HTTP draining. Retired application health routes stay retired. PostgreSQL Compose retains its independent database startup check. Forward migration, development enrollment and seeding, and read-only schema comparison are explicit operator workflows. Disposable verification provisions its own role-separated PostgreSQL instances. Runtime packages do not depend on tooling. Run lint/tests/build locally and verify public buyer flows when they exist. Deployment and CI remain later milestones.
+The Go process uses an optional environment-configured pgx pool with a startup connectivity check, bounded SQL execution and shutdown after HTTP draining. Retired application health routes stay retired. PostgreSQL Compose retains its independent database startup check. Forward migration, development enrollment and seeding, Neon demo provisioning, and read-only schema comparison are explicit operator workflows. Disposable verification provisions its own role-separated PostgreSQL instances. Runtime packages do not depend on tooling.
+
+The production Docker image serves the Vite build and API from one Go listener. Go keeps JSON error contracts for API paths and provides the application document for browser deep links. The container runs as a non-root user and opens PostgreSQL with the runtime login. Render terminates HTTPS at the public origin. [Deployment guide](DEPLOYMENT.md)
 
 References: https://vite.dev/guide/features ; https://www.postgresql.org/docs/18/pgtrgm.html ; https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html .

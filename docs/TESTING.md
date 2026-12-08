@@ -103,3 +103,9 @@ Run the checkout browser script against a fresh disposable fixture in each mode.
 ## Task 010.3 Account dropdown
 
 The live auth browser script checks the authenticated Account disclosure at 1440px and with touch at 390px. It checks matching action geometry, hover, keyboard focus, Escape and focus return, outside interaction, panel fit at 320px, My orders navigation and browser Back. It verifies zero new session requests during those interactions, then runs the existing logout, account switching and return-path regressions. Use the same seeded disposable fixture and `node scripts/verify-auth-browser.mjs <vite-origin> <temporary-playwright-entrypoint> production` command as Task 008.
+
+## Task 011 Neon fixtures and production image
+
+The guarded `go run ./cmd/dbverify verify --confirm-disposable --race` command tests demo target refusal and runs the same fixture body inside a disposable PostgreSQL transaction. It checks launch inventory, banner and Best Sellers timing, continued sold-out and inactive fixtures, and preservation of a purchase and its SOLD key across replay. The verification transaction is rolled back before the ordinary disposable seed checks.
+
+Build the image from the repository root with `docker build -t marketplace-task011:local .`. For local browser verification, connect the image to a seeded disposable database with the restricted runtime login. Publish its HTTP port to IPv4 loopback, set `AUTH_MODE=development` and configure `AUTH_ORIGIN` to the exact published origin. Run the existing auth and checkout browser scripts against that origin. Check direct SPA URLs, assets, JSON API errors and termination with SIGTERM. [Render deployment and public smoke checks](DEPLOYMENT.md)

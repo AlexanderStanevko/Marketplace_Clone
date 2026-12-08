@@ -16,8 +16,13 @@ func TestLoadUsesDefaultsAndValidOverrides(t *testing.T) {
 		{name: "defaults", want: Settings{HTTPAddr: "127.0.0.1:8080", LogLevel: slog.LevelInfo}},
 		{
 			name: "overrides",
-			env:  map[string]string{"HTTP_ADDR": "[::1]:8090", "LOG_LEVEL": "debug"},
+			env:  map[string]string{"HTTP_ADDR": "[::1]:8090", "PORT": "10000", "LOG_LEVEL": "debug"},
 			want: Settings{HTTPAddr: "[::1]:8090", LogLevel: slog.LevelDebug},
+		},
+		{
+			name: "hosted port and frontend",
+			env:  map[string]string{"PORT": "10000", "WEB_ROOT": "dist"},
+			want: Settings{HTTPAddr: "0.0.0.0:10000", WebRoot: "dist", LogLevel: slog.LevelInfo},
 		},
 	}
 
@@ -47,6 +52,7 @@ func TestLoadRejectsInvalidSettings(t *testing.T) {
 		{"missing port", "HTTP_ADDR", "localhost"},
 		{"port out of range", "HTTP_ADDR", "localhost:65536"},
 		{"ephemeral port", "HTTP_ADDR", "localhost:0"},
+		{"invalid hosted port", "PORT", "65536"},
 		{"invalid log level", "LOG_LEVEL", "verbose-without-a-level"},
 		{"empty database URL", "DATABASE_URL", ""},
 		{"invalid database URL", "DATABASE_URL", "https://127.0.0.1/db"},

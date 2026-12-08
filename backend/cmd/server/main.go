@@ -64,12 +64,25 @@ func run() error {
 	cart := newCart(pool, auth, settings.Database.QueryTimeout)
 	checkout := newCheckout(pool, auth, settings)
 
+	var frontend http.Handler
+	if settings.WebRoot != "" {
+		root, err := os.OpenRoot(settings.WebRoot)
+		if err != nil {
+			return fmt.Errorf("could not open frontend build directory")
+		}
+		defer root.Close()
+		frontend, err = httpserver.NewFrontend(root.FS())
+		if err != nil {
+			return err
+		}
+	}
+
 	listener, err := net.Listen("tcp", settings.HTTPAddr)
 	if err != nil {
 		return fmt.Errorf("listen: %w", err)
 	}
 	server := &http.Server{
-		Handler:           httpserver.NewRouter(logger, marketplaceRoutes(queries, details, settings.Database.QueryTimeout, logger), auth.Routes, cart.Routes, checkout.Routes),
+		Handler:           httpserver.NewRouterWithFrontend(logger, frontend, marketplaceRoutes(queries, details, settings.Database.QueryTimeout, logger), auth.Routes, cart.Routes, checkout.Routes),
 		ReadHeaderTimeout: readHeaderTimeout,
 		ReadTimeout:       readTimeout,
 		WriteTimeout:      writeTimeout,

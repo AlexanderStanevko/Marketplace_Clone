@@ -10,7 +10,7 @@ Use Node.js 24.15+ on the Node 24 release line (or Node 26+), npm, Go 1.26+ and 
 2. In `frontend/`, run `npm ci` and `npm run dev`. Open `http://127.0.0.1:5173`. Vite forwards requests under `/api` to the Go server.
 3. For PostgreSQL, copy the root `.env.example` to `.env` and set `POSTGRES_USER` and `POSTGRES_PASSWORD` to local Compose administrator values. From the repository root, run `docker compose up -d --wait` and `docker compose ps`. Use `docker compose stop` to stop the service and keep its volume.
 
-Apply migrations explicitly through `013_catalog_quick_add.sql`. Reapply the documented grants to the runtime login and use its URL for `DATABASE_URL`. Configure the authentication environment to enable sign-in, registration and account carts. The verification CLI starts its own disposable databases. [Frontend commands](frontend/README.md) · [Backend setup](backend/README.md#runtime-configuration-and-privileges) · [Engineering report](docs/IMPLEMENTATION_REPORT.md)
+Apply migrations explicitly through `015_order_presentation.sql`. Reapply the documented grants to the runtime login and use its URL for `DATABASE_URL`. Configure the authentication environment to enable sign-in, registration and account carts. The verification CLI starts its own disposable databases. [Frontend commands](frontend/README.md) · [Backend setup](backend/README.md#runtime-configuration-and-privileges) · [Neon and Render deployment](docs/DEPLOYMENT.md) · [Engineering report](docs/IMPLEMENTATION_REPORT.md)
 
 Read in this order:
 
