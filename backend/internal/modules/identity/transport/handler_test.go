@@ -16,12 +16,14 @@ import (
 type testService struct {
 	access  identity.Access
 	logouts int
+	loginIP string
 }
 
 func (s *testService) Register(context.Context, string, string, string, string, string) (identity.Access, error) {
 	return s.access, nil
 }
-func (s *testService) Login(context.Context, string, string, string, string) (identity.Access, error) {
+func (s *testService) Login(_ context.Context, _, _, ip, _ string) (identity.Access, error) {
+	s.loginIP = ip
 	return s.access, nil
 }
 func (s *testService) Authenticate(_ context.Context, cookie string) (identity.Access, error) {
@@ -105,5 +107,28 @@ func TestLogoutRequiresCurrentSessionAndCSRF(t *testing.T) {
 	}
 	if service.logouts != 1 {
 		t.Fatal("rejected requests reached logout")
+	}
+}
+
+func TestLoginRateLimitUsesImmediatePeer(t *testing.T) {
+	const origin = "https://marketplace.example.invalid"
+	const peer = "198.51.100.10"
+	service := &testService{}
+	mux := http.NewServeMux()
+	New(service, origin, true, time.Second).Routes(mux)
+	req := httptest.NewRequest(http.MethodPost, authPath+"login",
+		strings.NewReader(`{"email":"buyer@example.invalid","password":"one long test password"}`))
+	req.RemoteAddr = peer + ":43210"
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Origin", origin)
+	req.Header.Set("X-Forwarded-For", "203.0.113.11")
+	req.Header.Set("X-Real-IP", "203.0.113.12")
+	req.Header.Set("CF-Connecting-IP", "203.0.113.13")
+
+	response := httptest.NewRecorder()
+	mux.ServeHTTP(response, req)
+
+	if response.Code != http.StatusOK || service.loginIP != peer {
+		t.Fatal("login did not use the immediate peer")
 	}
 }

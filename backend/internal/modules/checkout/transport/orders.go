@@ -36,7 +36,7 @@ func (h *Handler) history(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) orderID(w http.ResponseWriter, r *http.Request) (string, bool) {
-	id := strings.ToLower(r.PathValue("orderId"))
+	id := strings.ToLower(r.PathValue(orderIDParam))
 	if r.URL.RawQuery != "" || !cart.ValidID(id) {
 		httpserver.WriteError(w, httpserver.ValidationError)
 		return "", false

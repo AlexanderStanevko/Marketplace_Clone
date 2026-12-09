@@ -13,9 +13,10 @@ import (
 )
 
 const (
-	cartPath  = "/api/v1/cart"
-	itemsPath = cartPath + "/items"
-	offerPath = itemsPath + "/{offerId}"
+	cartPath     = "/api/v1/cart"
+	itemsPath    = cartPath + "/items"
+	offerIDParam = "offerId"
+	offerPath    = itemsPath + "/{" + offerIDParam + "}"
 )
 
 type Service interface {
@@ -96,7 +97,7 @@ func (h *Handler) secure(action cart.Action) http.HandlerFunc {
 
 func parseMutation(w http.ResponseWriter, r *http.Request, action cart.Action) (cart.Mutation, bool) {
 	mutation := cart.Mutation{Action: action}
-	id := strings.ToLower(r.PathValue("offerId"))
+	id := strings.ToLower(r.PathValue(offerIDParam))
 	if action == cart.Remove || action == cart.Update {
 		if !cart.ValidID(id) {
 			return mutation, false

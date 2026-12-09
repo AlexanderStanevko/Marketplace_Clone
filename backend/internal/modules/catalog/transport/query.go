@@ -28,6 +28,13 @@ const (
 
 var referenceCode = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
 
+var catalogParamLimits = map[string]int{
+	typeParam: catalog.MaxFilterValues, platformParam: catalog.MaxFilterValues,
+	regionParam: catalog.MaxFilterValues, genreParam: catalog.MaxFilterValues,
+	searchParam: 1, minPriceParam: 1, maxPriceParam: 1, availabilityParam: 1,
+	sortParam: 1, pageParam: 1, sizeParam: 1,
+}
+
 func readQuery(raw string) (url.Values, bool) {
 	if len(raw) > maxQueryBytes {
 		return nil, false
@@ -50,16 +57,7 @@ func readCatalog(raw string) (catalog.Criteria, int, int, bool) {
 		return criteria, 0, 0, false
 	}
 	for key, received := range values {
-		switch key {
-		case typeParam, platformParam, regionParam, genreParam:
-			if len(received) > catalog.MaxFilterValues {
-				return criteria, 0, 0, false
-			}
-		case searchParam, minPriceParam, maxPriceParam, availabilityParam, sortParam, pageParam, sizeParam:
-			if len(received) != 1 {
-				return criteria, 0, 0, false
-			}
-		default:
+		if len(received) > catalogParamLimits[key] {
 			return criteria, 0, 0, false
 		}
 	}
@@ -96,20 +94,14 @@ func readDimensions(values url.Values, criteria *catalog.Criteria) bool {
 
 func readOrdering(values url.Values, criteria *catalog.Criteria) bool {
 	criteria.Sort = catalog.Sort(values.Get(sortParam))
-	switch criteria.Sort {
-	case catalog.Relevance, catalog.Newest, catalog.NameAsc, catalog.NameDesc, catalog.PriceAsc, catalog.PriceDesc:
-	default:
-		if values.Has(sortParam) {
-			return false
-		}
+	if values.Has(sortParam) && !slices.Contains([]catalog.Sort{
+		catalog.Relevance, catalog.Newest, catalog.NameAsc, catalog.NameDesc, catalog.PriceAsc, catalog.PriceDesc,
+	}, criteria.Sort) {
+		return false
 	}
 	criteria.Availability = catalog.Availability(values.Get(availabilityParam))
-	switch criteria.Availability {
-	case catalog.All, catalog.InStock, catalog.SoldOut:
-	default:
-		if values.Has(availabilityParam) {
-			return false
-		}
+	if values.Has(availabilityParam) && !slices.Contains([]catalog.Availability{catalog.All, catalog.InStock, catalog.SoldOut}, criteria.Availability) {
+		return false
 	}
 	var minOK, maxOK bool
 	criteria.MinPrice, minOK = optionalNumber(values, minPriceParam, catalog.MaxMoneyMinor)

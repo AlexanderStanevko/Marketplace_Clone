@@ -82,7 +82,8 @@ func childEnv(base []string, overrides map[string]string) []string {
 		if key == "DATABASE_URL" || key == demoURLEnv || key == "GOWORK" || strings.HasPrefix(key, "PG") ||
 			strings.HasPrefix(key, "GOOSE_") || strings.HasPrefix(key, "TEST_") ||
 			strings.HasPrefix(key, "MIGRATION_DATABASE_") || strings.HasPrefix(key, "DEVELOPMENT_DATABASE_") ||
-			strings.HasPrefix(key, "SCHEMA_DATABASE_") {
+			strings.HasPrefix(key, "SCHEMA_DATABASE_") || strings.HasPrefix(key, "POSTGRES_") ||
+			key == "AUTH_CSRF_SECRET" || key == "CHECKOUT_QUOTE_SECRET" {
 			continue
 		}
 		child = append(child, pair)

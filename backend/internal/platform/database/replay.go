@@ -31,7 +31,7 @@ type Replay struct {
 
 type replayPayload[T any] struct {
 	Format  int `json:"format"`
-	Outcome T   `json:"outcome"`
+	Outcome *T  `json:"outcome"`
 }
 
 func ClaimReplay[T any](ctx context.Context, q *dbgen.Queries, scope Replay, payload any) (*T, error) {
@@ -57,15 +57,19 @@ func ClaimReplay[T any](ctx context.Context, q *dbgen.Queries, scope Replay, pay
 	if !bytes.Equal(record.RequestHash, digest[:]) {
 		return nil, ErrReplayConflict
 	}
+	return decodeReplay[T](record.ResponseStatus, record.ResponsePayload)
+}
+
+func decodeReplay[T any](status *int32, payload []byte) (*T, error) {
 	var data replayPayload[T]
-	if record.ResponseStatus == nil || json.Unmarshal(record.ResponsePayload, &data) != nil || data.Format != replayFormat {
+	if status == nil || json.Unmarshal(payload, &data) != nil || data.Format != replayFormat || data.Outcome == nil {
 		return nil, errors.New("invalid idempotency record")
 	}
-	return &data.Outcome, nil
+	return data.Outcome, nil
 }
 
 func CompleteReplay[T any](ctx context.Context, q *dbgen.Queries, scope Replay, status int32, outcome T) error {
-	payload, err := json.Marshal(replayPayload[T]{Format: replayFormat, Outcome: outcome})
+	payload, err := json.Marshal(replayPayload[T]{Format: replayFormat, Outcome: &outcome})
 	if err != nil {
 		return err
 	}

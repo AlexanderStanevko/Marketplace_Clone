@@ -6,6 +6,7 @@ import (
 	"net"
 	"net/url"
 	"strconv"
+	"strings"
 )
 
 const (
@@ -43,6 +44,9 @@ func loadAuth(lookup func(string) (string, bool)) (Auth, error) {
 		return Auth{}, fmt.Errorf("%s must be exactly the browser origin", authOriginEnv)
 	}
 	host := address.Hostname()
+	if host != strings.ToLower(host) || !canonicalOriginPort(address) {
+		return Auth{}, fmt.Errorf("%s must be exactly the browser origin", authOriginEnv)
+	}
 	if a.Secure && address.Scheme != "https" ||
 		!a.Secure && (address.Scheme != "http" || (host != "localhost" && !net.ParseIP(host).IsLoopback())) {
 		return Auth{}, fmt.Errorf("%s requires HTTPS in production or loopback HTTP in development", authOriginEnv)
@@ -75,4 +79,15 @@ func loadAuth(lookup func(string) (string, bool)) (Auth, error) {
 		}
 	}
 	return a, nil
+}
+
+func canonicalOriginPort(address *url.URL) bool {
+	port := address.Port()
+	if port == "" {
+		return !strings.HasSuffix(address.Host, ":")
+	}
+	number, err := strconv.ParseUint(port, 10, 16)
+	return err == nil && strconv.FormatUint(number, 10) == port &&
+		!(address.Scheme == "https" && port == "443") &&
+		!(address.Scheme == "http" && port == "80")
 }

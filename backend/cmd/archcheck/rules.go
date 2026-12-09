@@ -3,8 +3,10 @@ package main
 import (
 	"go/ast"
 	"go/token"
+	"net/http"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -91,9 +93,8 @@ func methodLiteral(field, literal ast.Expr) bool {
 	if !ok || selector.Sel.Name != "Method" {
 		return false
 	}
-	switch stringLiteral(literal) {
-	case "GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "CONNECT", "OPTIONS", "TRACE":
-		return true
-	}
-	return false
+	return slices.Contains([]string{
+		http.MethodGet, http.MethodHead, http.MethodPost, http.MethodPut, http.MethodPatch,
+		http.MethodDelete, http.MethodConnect, http.MethodOptions, http.MethodTrace,
+	}, stringLiteral(literal))
 }

@@ -15,7 +15,8 @@ import (
 const (
 	checkoutPath = "/api/v1/checkout"
 	ordersPath   = "/api/v1/orders"
-	orderPath    = ordersPath + "/{orderId}"
+	orderIDParam = "orderId"
+	orderPath    = ordersPath + "/{" + orderIDParam + "}"
 )
 
 type Purchases interface {

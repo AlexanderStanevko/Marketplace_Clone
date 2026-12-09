@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"slices"
 	"time"
 
 	"github.com/AlexanderStanevko/Marketplace_Clone/backend/internal/modules/catalog"
@@ -92,17 +93,8 @@ func valid(config homepage.Config) bool {
 	if config.Limit < 1 || config.Limit > maxItems {
 		return false
 	}
-	switch config.Type {
-	case homepage.Hero, homepage.BestSellers, homepage.Deals, homepage.NewArrivals:
-	default:
+	if !slices.Contains([]homepage.SectionType{homepage.Hero, homepage.BestSellers, homepage.Deals, homepage.NewArrivals}, config.Type) {
 		return false
 	}
-	if config.TitleKey == nil {
-		return true
-	}
-	switch *config.TitleKey {
-	case "homepage.bestSellers", "homepage.deals", "homepage.newArrivals":
-		return true
-	}
-	return false
+	return config.TitleKey == nil || slices.Contains([]string{"homepage.bestSellers", "homepage.deals", "homepage.newArrivals"}, *config.TitleKey)
 }

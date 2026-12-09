@@ -14,7 +14,11 @@ import (
 
 func TestChildEnvironmentAndCommandDoNotPublishSecrets(t *testing.T) {
 	const fake = "fake:password%variant"
-	base := []string{"Path=tools", "pGoptions=unexpected", "GOOSE_DBSTRING=unexpected", "DATABASE_URL=unexpected", "TEST_DATABASE_URL=unexpected", demoURLEnv + "=unexpected"}
+	base := []string{
+		"Path=tools", "pGoptions=unexpected", "GOOSE_DBSTRING=unexpected", "DATABASE_URL=unexpected",
+		"TEST_DATABASE_URL=unexpected", demoURLEnv + "=unexpected", "POSTGRES_PASSWORD=unexpected",
+		"POSTGRES_USER=unexpected", "AUTH_CSRF_SECRET=unexpected", "CHECKOUT_QUOTE_SECRET=unexpected",
+	}
 	env := map[string]string{"POSTGRES_PASSWORD": fake}
 	if got := childEnv(base, env); !slices.Equal(got, []string{"Path=tools", "POSTGRES_PASSWORD=" + fake}) {
 		t.Fatal("child environment is not isolated")

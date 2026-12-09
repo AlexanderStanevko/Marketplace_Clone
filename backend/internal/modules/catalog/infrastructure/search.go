@@ -61,18 +61,17 @@ func (s *Summaries) Filters(ctx context.Context) (catalog.FilterOptions, error) 
 	if err != nil {
 		return options, err
 	}
+	dimensions := map[string]*[]catalog.Reference{
+		"platform": &options.Platforms,
+		"region":   &options.Regions,
+		"genre":    &options.Genres,
+	}
 	for _, row := range rows {
-		value := catalog.Reference{Code: row.Code, Name: row.Name}
-		switch row.Kind {
-		case "platform":
-			options.Platforms = append(options.Platforms, value)
-		case "region":
-			options.Regions = append(options.Regions, value)
-		case "genre":
-			options.Genres = append(options.Genres, value)
-		default:
+		destination, ok := dimensions[row.Kind]
+		if !ok {
 			return options, errors.New("unknown catalog filter dimension")
 		}
+		*destination = append(*destination, catalog.Reference{Code: row.Code, Name: row.Name})
 	}
 	return options, nil
 }
