@@ -38,7 +38,7 @@ func TestPostgreSQLSchemaMatchesApprovedTablesAndTypes(t *testing.T) {
 	if major != 18 || !trgm || !reflect.DeepEqual(actualTables, tables) || !reflect.DeepEqual(actualEnums, enums) {
 		t.Errorf("PostgreSQL %d, pg_trgm=%t; found tables %v and enums %v", major, trgm, actualTables, actualEnums)
 	}
-	if version != 16 || !orderNumberIdentity || !reflect.DeepEqual(actualViews, []string{
+	if version != 17 || !orderNumberIdentity || !reflect.DeepEqual(actualViews, []string{
 		"catalog_priced_summaries", "catalog_product_facts", "catalog_product_summaries", "catalog_variant_facts", "catalog_visible_item_genres",
 		"catalog_visible_items", "catalog_visible_products", "marketplace_active_offers", "marketplace_available_keys",
 		"marketplace_lowest_offers", "marketplace_offer_availability",

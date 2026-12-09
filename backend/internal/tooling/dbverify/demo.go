@@ -15,7 +15,7 @@ const (
 	demoURLEnv   = "NEON_DEMO_DATABASE_URL"
 	demoDatabase = "marketplace"
 	demoOwner    = "marketplace_owner"
-	demoVersion  = 16
+	demoVersion  = 17
 	fixtureGuard = "\\set ON_ERROR_STOP on\nSELECT foundation_seed.assert_seed();\n" +
 		"SAVEPOINT require_fixture_transaction;\nRELEASE SAVEPOINT require_fixture_transaction;\n" +
 		"SET LOCAL search_path = pg_catalog, public;\n"

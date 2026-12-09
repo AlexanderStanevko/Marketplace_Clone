@@ -60,34 +60,83 @@ func (q *Queries) ListCatalogFilterOptions(ctx context.Context, optionLimit int3
 const searchCatalog = `-- name: SearchCatalog :many
 WITH input AS NOT MATERIALIZED (
     SELECT lower($1::text) AS term,
-           char_length($1::text) >= 3 AS use_trigrams,
+           char_length($1::text) >= 3 AS use_substrings,
+           lower($1::text) ~ '^[[:alnum:]]+( [[:alnum:]]+)*$' AS use_words,
            replace(replace(replace(lower($1::text), '!', '!!'), '%', '!%'), '_', '!_') AS literal
 ),
-name_hits AS (
-    SELECT p.id, lower(p.name) AS name
-    FROM input i CROSS JOIN products p
-    WHERE i.term <> '' AND (
-        (NOT i.use_trigrams AND lower(p.name) LIKE i.literal || '%' ESCAPE '!')
-        OR (i.use_trigrams AND (lower(p.name) LIKE '%' || i.literal || '%' ESCAPE '!' OR lower(p.name) % i.term))
-    )
+search_names AS NOT MATERIALIZED (
+    SELECT p.id, false AS is_item, lower(p.name) AS name FROM products p WHERE p.status = 'PUBLISHED'
     UNION ALL
-    SELECT p.id, lower(item.name) AS name
-    FROM input i CROSS JOIN catalog_items item JOIN products p ON p.catalog_item_id = item.id
+    SELECT item.id, true, lower(item.name) FROM catalog_items item WHERE item.status = 'PUBLISHED'
+),
+literal_hits AS MATERIALIZED (
+    SELECT n.id, n.is_item,
+           CASE WHEN n.name = i.term THEN 12
+                WHEN i.use_words AND strpos(words.bounded, ' ' || i.term || ' ') > 0 THEN 10
+                WHEN n.name LIKE i.literal || '%' ESCAPE '!'
+                  OR (i.use_words AND strpos(words.bounded, ' ' || i.term) > 0) THEN 8
+                ELSE 6 END
+           + CASE WHEN n.name LIKE i.literal || '%' ESCAPE '!' THEN 0.5 ELSE 0 END
+           + similarity(n.name, i.term) / 4.0 AS score
+    FROM input i CROSS JOIN search_names n
+    CROSS JOIN LATERAL (SELECT ' ' || regexp_replace(n.name, '[^[:alnum:]]+', ' ', 'g') || ' ' AS bounded) words
     WHERE i.term <> '' AND (
-        (NOT i.use_trigrams AND lower(item.name) LIKE i.literal || '%' ESCAPE '!')
-        OR (i.use_trigrams AND (lower(item.name) LIKE '%' || i.literal || '%' ESCAPE '!' OR lower(item.name) % i.term))
+        (NOT i.use_substrings AND n.name LIKE i.literal || '%' ESCAPE '!')
+        OR (i.use_substrings AND n.name LIKE '%' || i.literal || '%' ESCAPE '!')
     )
 ),
+query_words AS MATERIALIZED (
+    SELECT DISTINCT word, char_length(word) AS size,
+           char_length(word) >= 4 AND word ~ '^[[:alpha:]]+$' AS can_fuzz,
+           CASE WHEN char_length(word) < 6 THEN 2 ELSE 1 END AS substitution_cost
+    FROM input i CROSS JOIN LATERAL unnest(string_to_array(i.term, ' ')) AS parts(word)
+    WHERE i.use_substrings AND i.use_words
+),
+name_words AS MATERIALIZED (
+    SELECT n.id, n.is_item, parts.word
+    FROM search_names n
+    CROSS JOIN LATERAL unnest(regexp_split_to_array(n.name, '[^[:alnum:]]+')) AS parts(word)
+    WHERE EXISTS (SELECT FROM query_words) AND parts.word <> ''
+      AND NOT EXISTS (SELECT FROM literal_hits hit WHERE hit.id = n.id AND hit.is_item = n.is_item)
+),
+word_scores AS MATERIALIZED (
+    SELECT v.word, q.word AS query_word,
+           CASE WHEN v.word = q.word THEN 10
+                WHEN starts_with(v.word, q.word) THEN 8
+                WHEN q.size >= 3 AND strpos(v.word, q.word) > 0 THEN 6
+                WHEN q.can_fuzz AND abs(char_length(v.word) - q.size) <= 2
+                  AND v.word ~ '^[[:alpha:]]+$'
+                  AND char_length(translate(q.word, v.word, '')) <= 2
+                  AND char_length(translate(v.word, q.word, '')) <= 2
+                THEN CASE WHEN similarity(q.word, v.word) >= 0.4 THEN 4 + similarity(q.word, v.word)
+                          -- For 4–5 letters, allow a single substitution or two
+                          -- insertions/deletions, including adjacent swaps.
+                          ELSE greatest(0, 3 - levenshtein_less_equal(q.word, v.word, 1, 1, q.substitution_cost, 2)) END
+                ELSE 0 END AS score
+    FROM (SELECT DISTINCT word FROM name_words) v CROSS JOIN query_words q
+),
+best_word_scores AS (
+    SELECT n.id, n.is_item, s.query_word, max(s.score) AS score
+    FROM name_words n JOIN word_scores s ON s.word = n.word AND s.score > 0
+    GROUP BY n.id, n.is_item, s.query_word
+),
+name_hits AS (
+    SELECT id, is_item, score FROM literal_hits
+    UNION ALL
+    -- Require every query word in one name. Rank by the weakest match class,
+    -- then use the other word scores to distinguish ties within the class.
+    SELECT id, is_item, min(score) + avg(score) / 100
+    FROM best_word_scores
+    GROUP BY id, is_item
+    HAVING count(*) = (SELECT count(*) FROM query_words)
+),
+product_hits AS (
+    SELECT id, score FROM name_hits WHERE NOT is_item
+    UNION ALL
+    SELECT p.id, h.score FROM name_hits h JOIN products p ON p.catalog_item_id = h.id WHERE h.is_item
+),
 matches AS (
-    SELECT hit.id, max(
-        -- Class ranges cannot overlap because similarity() is in [0, 1].
-        CASE WHEN hit.name = i.term THEN 6
-             WHEN hit.name LIKE i.literal || '%' ESCAPE '!' THEN 4
-             WHEN hit.name LIKE '%' || i.literal || '%' ESCAPE '!' THEN 2
-             ELSE 0 END + similarity(hit.name, i.term)
-    ) AS score
-    FROM name_hits hit CROSS JOIN input i
-    GROUP BY hit.id
+    SELECT id, max(score) AS score FROM product_hits GROUP BY id
     UNION ALL
     SELECT p.id, 0::real FROM input i CROSS JOIN products p WHERE i.term = ''
 ),
@@ -169,6 +218,8 @@ type SearchCatalogRow struct {
 	AvailableQuantity   int64
 }
 
+// Evaluate approximate matches once per distinct word. Length and character
+// overlap exclude impossible edits without requiring a trigram match.
 // Typed zero/empty values represent an absent price only at the sqlc boundary.
 func (q *Queries) SearchCatalog(ctx context.Context, arg SearchCatalogParams) ([]SearchCatalogRow, error) {
 	rows, err := q.db.Query(ctx, searchCatalog,

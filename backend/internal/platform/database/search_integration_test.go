@@ -85,6 +85,7 @@ func TestRestrictedCatalogSearchSharesRankingAndFilterSemantics(t *testing.T) {
 
 	minPrice, maxPrice := int64(1400), int64(1600)
 	filtered := searchPage(t, svc, catalog.Criteria{
+		Query: query.Query,
 		Types: []catalog.ProductType{catalog.Game, catalog.DLC}, Platforms: []string{"steam", "console"},
 		Regions: []string{"global"}, Genres: []string{"action", "adventure"},
 		MinPrice: &minPrice, MaxPrice: &maxPrice, Availability: catalog.InStock,
