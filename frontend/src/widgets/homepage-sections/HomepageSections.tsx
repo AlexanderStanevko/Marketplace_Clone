@@ -1,8 +1,9 @@
 import { useTranslation } from 'react-i18next';
 
 import { ShoppableProductGrid } from '@/features/cart';
-import { ActionLink, Artwork, EmptyState, RequestState } from '@/shared/ui';
+import { ActionLink, Artwork, EmptyState, PackageIcon, RequestState } from '@/shared/ui';
 
+import { bannerTitle } from './banner-title';
 import {
   homepageSectionStatuses,
   homepageSectionTypes,
@@ -33,7 +34,7 @@ const emptyCollections = {
   [homepageSectionTypes.newArrivals]: {
     title: 'emptyNewArrivals',
     description: 'emptyNewArrivalsDescription',
-    icon: 'M4 8l8-4 8 4v9l-8 4-8-4V8Zm0 0 8 4 8-4m-8 4v9',
+    icon: null,
   },
 } as const;
 
@@ -74,7 +75,7 @@ export function HomepageSections({ sections, catalogTo }: HomepageSectionsProps)
                 <article className={styles.banner} key={banner.id}>
                   <Artwork path={banner.imagePath} alt="" className={styles.bannerImage} />
                   <div className={styles.bannerCopy}>
-                    <h2 className={styles.bannerTitle}>{banner.title}</h2>
+                    <h2 className={styles.bannerTitle}>{bannerTitle(banner, t)}</h2>
                     {banner.description && <p>{banner.description}</p>}
                     {banner.targetPath === catalogTo && (
                       <ActionLink to={catalogTo}>{t('browse')}</ActionLink>
@@ -98,16 +99,20 @@ export function HomepageSections({ sections, catalogTo }: HomepageSectionsProps)
                 title={t(empty.title)}
                 description={t(empty.description)}
                 icon={
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d={empty.icon} />
-                  </svg>
+                  empty.icon ? (
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d={empty.icon} />
+                    </svg>
+                  ) : (
+                    <PackageIcon />
+                  )
                 }
               />
             )}

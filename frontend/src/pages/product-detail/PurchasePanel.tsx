@@ -10,6 +10,7 @@ import { RequestState } from '@/shared/ui';
 import type { PurchasePanelProps } from './detail.types';
 import { offerDiscount } from './offer-discount';
 import { SellerFeedback } from './SellerFeedback';
+import { SellerStock } from './SellerStock';
 
 import styles from './PurchasePanel.module.css';
 
@@ -63,9 +64,7 @@ export function PurchasePanel({
                 <div className={styles.seller}>
                   <p>{t('seller', { name: selected.seller.name })}</p>
                   <SellerFeedback seller={selected.seller} />
-                  <strong className={styles.stock}>
-                    {t('stock', { count: selected.availableQuantity })}
-                  </strong>
+                  <SellerStock quantity={selected.availableQuantity} />
                 </div>
               </div>
             ) : (

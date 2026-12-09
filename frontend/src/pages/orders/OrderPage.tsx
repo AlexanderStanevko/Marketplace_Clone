@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useOutletContext, useParams } from 'react-router';
 
 import { orderDetails, orderIdParam, ordersPath } from '@/entities/order';
-import { catalogPath } from '@/entities/product';
+import { catalogPath, snapshotReferenceLabel } from '@/entities/product';
 import type { Session } from '@/entities/session';
 import { ApiError, isUuid, publicErrorCodes, settlementCurrency } from '@/shared/api';
 import { usePriceFormat } from '@/shared/currency';
@@ -18,6 +18,7 @@ import styles from './OrdersPage.module.css';
 
 export function OrderPage({ success = false }: OrderPageProps) {
   const { t, i18n } = useTranslation('checkout');
+  const { t: catalog } = useTranslation('catalog');
   const prices = usePriceFormat();
   const session = useOutletContext<Session>();
   const orderId = useParams()[orderIdParam];
@@ -84,7 +85,10 @@ export function OrderPage({ success = false }: OrderPageProps) {
                     <strong>{line.productName}</strong>
                     <p className={styles.muted}>{t('seller', { name: line.seller })}</p>
                     <p className={styles.muted}>
-                      {t('reference', { platform: line.platform, region: line.region })}
+                      {t('reference', {
+                        platform: snapshotReferenceLabel(line.platform, 'platform', catalog),
+                        region: snapshotReferenceLabel(line.region, 'region', catalog),
+                      })}
                     </p>
                     <p className={styles.muted}>
                       {t('line', { quantity: line.quantity, price: money(line.unitPriceMinor) })}

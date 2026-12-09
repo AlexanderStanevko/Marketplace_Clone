@@ -215,6 +215,29 @@ async function verifySelectors(page) {
   await assertPreferences(page, 'ru', 'JPY');
 }
 
+async function verifyCatalogueCopy(page) {
+  await page.goto(origin + '/');
+  await page.getByRole('heading', { name: 'Откройте для себя Neon Harbor' }).waitFor();
+  await apply(page, 'lt', 'JPY');
+  await page.getByRole('heading', { name: 'Atraskite „Neon Harbor“' }).waitFor();
+  await page.goto(origin + '/products/neon-harbor-console-europe');
+  const product = page.getByRole('heading', { name: 'Neon Harbor Deluxe', exact: true });
+  await product.waitFor();
+  await page.getByText('Sutemus tyrinėkite pajūrio miestelį.', { exact: true }).waitFor();
+  await page.getByText('Išplėstinis', { exact: true }).first().waitFor();
+  await page.evaluate(() => (document.body.dataset.localizationVisit = 'same'));
+  await apply(page, 'ru', 'JPY');
+  await page
+    .getByText('Исследуйте прибрежный городок после наступления темноты.', { exact: true })
+    .waitFor();
+  await page.getByText('Расширенное', { exact: true }).first().waitFor();
+  await page.getByText('Консоль · Европа', { exact: true }).first().waitFor();
+  await apply(page, 'en', 'JPY');
+  await page.getByText('Explore a coastal town after dark.', { exact: true }).waitFor();
+  assert.ok(await product.isVisible());
+  assert.equal(await page.locator('body').getAttribute('data-localization-visit'), 'same');
+}
+
 async function verifyPurchase(page) {
   await apply(page, 'en', 'USD');
   await page.goto(origin + '/register');
@@ -230,6 +253,7 @@ async function verifyPurchase(page) {
   await apply(page, 'lt', 'USD');
   await page.getByRole('button', { name: 'Į krepšelį', exact: true }).click();
   await page.getByRole('link', { name: 'Krepšelis, 1 prekė' }).click();
+  await page.getByText('Universali · Visame pasaulyje', { exact: true }).waitFor();
   const quoteReply = page.waitForResponse(
     (response) => response.url().endsWith(checkoutApi + '/quote') && response.ok(),
   );
@@ -251,6 +275,7 @@ async function verifyPurchase(page) {
   await page.goto(origin + '/');
   await apply(page, 'ru', 'JPY');
   await page.goto(origin + '/orders/' + orderId);
+  await page.getByText('Универсальная · Весь мир', { exact: true }).waitFor();
   await page
     .getByText(/EUR\s*\(≈.*[¥￥]/u)
     .first()
@@ -281,6 +306,7 @@ try {
     await responsive(page, width);
   }
   // oxlint-enable eslint/no-await-in-loop
+  await verifyCatalogueCopy(page);
   await verifyPurchase(page);
   const unavailable = await browser.newPage();
   await unavailable.addInitScript(() => {
@@ -297,7 +323,7 @@ try {
   assert.equal(await panel(unavailable).getByRole('option').count(), 1);
   assert.equal(await panel(unavailable).getByRole('combobox').count(), 0);
   console.log(
-    'Preferences, responsive selectors, persistence, EUR filters, checkout and historical order amounts passed.',
+    'Preferences, responsive selectors, localized catalogue copy, EUR filters, checkout and historical order amounts passed.',
   );
 } finally {
   await browser.close();

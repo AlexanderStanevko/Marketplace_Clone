@@ -21,6 +21,125 @@ const brokenArtwork = (route) => route.fulfill({ contentType: 'image/png', body:
 const noOverflow = (page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 
+function feedbackContrast(element) {
+  const context = document.createElement('canvas').getContext('2d');
+  function luminance(color) {
+    context.fillStyle = color;
+    context.fillRect(0, 0, 1, 1);
+    const [red, green, blue] = Array.from(context.getImageData(0, 0, 1, 1).data, (value) => {
+      const channel = value / 255;
+      return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  }
+  const foreground = luminance(getComputedStyle(element).color);
+  const background = luminance(getComputedStyle(element.closest('label, aside')).backgroundColor);
+  return (Math.max(foreground, background) + 0.05) / (Math.min(foreground, background) + 0.05);
+}
+
+async function verifySellerRatings(payload, width, language) {
+  const page = await browser.newPage({ viewport: { width, height: 900 } });
+  const states = [95, 94, 60, 59, null];
+  const names = ['excellent', 'good', 'fair', 'poor'];
+  const unrated = { en: 'No feedback yet', lt: 'Atsiliepimų dar nėra', ru: 'Отзывов пока нет' };
+  const [template] = payload.offers;
+  const offers = states.map((percent, index) => {
+    const suffix = String(index + 1).padStart(12, '0');
+    return {
+      ...template,
+      id: '00000008-0000-4000-8000-' + suffix,
+      seller: {
+        id: '00000007-0000-4000-8000-' + suffix,
+        name: `Seller ${index + 1}`,
+        positivePercent: percent,
+        positiveFeedback: (percent ?? 0) * 15,
+        totalFeedback: percent === null ? 0 : 1500,
+      },
+    };
+  });
+  try {
+    await page.addInitScript(
+      (locale) => localStorage.setItem('marketplace-language', locale),
+      language,
+    );
+    await page.route('**' + detailApi, (route) =>
+      route.fulfill({
+        json: {
+          ...payload,
+          product: { ...payload.product, lowestPricedOfferId: offers[0].id },
+          offers,
+        },
+      }),
+    );
+    await page.goto(origin + detailPath);
+    const rows = page.locator('main fieldset label');
+    const scores = rows.locator('[data-rating]');
+    await scores.last().waitFor();
+    assert.deepEqual(
+      await scores.evaluateAll((elements) => elements.map((element) => element.dataset.rating)),
+      names,
+    );
+    const colors = await scores.evaluateAll((elements) =>
+      elements.map((element) => getComputedStyle(element).color),
+    );
+    assert.equal(new Set(colors).size, states.length - 1);
+    const locale = { en: 'en', lt: 'lt-LT', ru: 'ru-RU' }[language];
+    const percentage = new Intl.NumberFormat(locale, { style: 'percent' });
+    const count = new Intl.NumberFormat(locale).format(1500);
+    assert.deepEqual(
+      await scores.allTextContents(),
+      states.slice(0, -1).map((percent) => percentage.format(percent / 100)),
+    );
+    const firstFeedback = rows.first().locator('[id*="-rating-"]');
+    const wording = { en: 'ratings', lt: 'įvertinimų', ru: 'оценок' }[language];
+    const visibleSuffix = await firstFeedback.evaluate((element) =>
+      Array.from(element.childNodes)
+        .filter((node) => node.nodeType === Node.TEXT_NODE)
+        .map((node) => node.textContent)
+        .join('')
+        .trim(),
+    );
+    assert.equal(visibleSuffix, `·\u00a0${count} ${wording}`);
+    const positive = {
+      en: 'positive feedback',
+      lt: 'teigiamų atsiliepimų',
+      ru: 'положительных отзывов',
+    }[language];
+    const explanation = firstFeedback.getByText(positive, { exact: true });
+    assert.ok(
+      await explanation.evaluate((element) => getComputedStyle(element).clipPath !== 'none'),
+    );
+    assert.ok(
+      (await seller(page, 'Seller 1').getAttribute('aria-describedby')).includes(
+        await firstFeedback.getAttribute('id'),
+      ),
+    );
+    const neutral = rows.last().getByText(unrated[language], { exact: true });
+    const contrast = await Promise.all(
+      [...(await scores.all()), neutral].map((element) => element.evaluate(feedbackContrast)),
+    );
+    assert.ok(contrast.every((ratio) => ratio >= 4.5));
+
+    const rowGeometry = () =>
+      rows.evaluateAll((elements) =>
+        elements.map((row) => {
+          const { width: rowWidth, height } = row.getBoundingClientRect();
+          const price = row.querySelector('[id*="-amount-"]');
+          return [rowWidth, height, price.getBoundingClientRect().right];
+        }),
+      );
+    const before = await rowGeometry();
+    await rows.nth(3).click();
+    const selected = page.getByRole('complementary').locator('[data-rating="poor"]');
+    await selected.waitFor();
+    assert.ok((await selected.evaluate(feedbackContrast)) >= 4.5);
+    assert.deepEqual(await rowGeometry(), before);
+    assert.equal(await noOverflow(page), true);
+  } finally {
+    await page.close();
+  }
+}
+
 function withoutStock(payload) {
   return {
     ...payload,
@@ -56,10 +175,34 @@ async function verifyOfferAvailabilityTransition(page) {
     });
   const before = await firstGeometry();
   const first = rows.first();
-  const stock = await first.getByText('2 available', { exact: true }).boundingBox();
+  const availability = first.getByText('2 available', { exact: true });
+  const stock = await availability.boundingBox();
   const price = await first.getByText('€15.00', { exact: true }).boundingBox();
   const selected = await first.getByText('Selected', { exact: true }).boundingBox();
   assert.ok(stock && price && selected && stock.x < price.x);
+  assert.ok((await availability.evaluate(feedbackContrast)) >= 4.5);
+  assert.ok(
+    await availability.evaluate((element) => {
+      const feedback = element.previousElementSibling;
+      const sellerName = feedback.previousElementSibling;
+      const icon = element.querySelector('svg[aria-hidden="true"]');
+      const text = document.createRange();
+      text.selectNodeContents(element.lastChild);
+      const textLine = text.getClientRects()[0];
+      const iconBox = icon.getBoundingClientRect();
+      const [nameBox, feedbackBox, stockBox] = [sellerName, feedback, element].map((row) =>
+        row.getBoundingClientRect(),
+      );
+      const gaps = [feedbackBox.top - nameBox.bottom, stockBox.top - feedbackBox.bottom];
+      return (
+        getComputedStyle(element).color === getComputedStyle(feedback).color &&
+        getComputedStyle(element).color !==
+          getComputedStyle(feedback.querySelector('[data-rating]')).color &&
+        Math.abs(iconBox.y + iconBox.height / 2 - textLine.y - textLine.height / 2) <= 2 &&
+        gaps.every((space) => space >= 4 && space <= 6)
+      );
+    }),
+  );
   assert.ok(price.y < selected.y);
   assert.ok(Math.abs(price.x + price.width - selected.x - selected.width) <= 1);
   await page.locator(`main a[href="${sibling}"]`).click();
@@ -67,11 +210,19 @@ async function verifyOfferAvailabilityTransition(page) {
   await reason.waitFor();
   await group.getByText('Sold out', { exact: true }).first().waitFor();
   assert.deepEqual(await firstGeometry(), before);
-  const [unavailablePrice, soldOut] = await Promise.all([
-    rows.first().locator('strong[id*="-amount-"]').boundingBox(),
-    rows.first().getByText('Sold out', { exact: true }).boundingBox(),
+  const [unavailablePrice, soldOut, sellerName, feedback, sellerIcon] = await Promise.all([
+    first.locator('strong[id*="-amount-"]').boundingBox(),
+    first.getByText('Sold out', { exact: true }).boundingBox(),
+    first.locator('strong[id]:not([id*="-amount-"])').boundingBox(),
+    first.locator('[id*="-rating-"]').boundingBox(),
+    first.locator(':scope > span:first-of-type > span[aria-hidden="true"]').boundingBox(),
   ]);
-  assert.ok(unavailablePrice && soldOut && unavailablePrice.y < soldOut.y);
+  assert.ok(unavailablePrice && soldOut && sellerName && feedback && sellerIcon);
+  assert.ok(unavailablePrice.y < soldOut.y);
+  const sellerCenter = (sellerName.y + feedback.y + feedback.height) / 2;
+  const priceCenter = (unavailablePrice.y + soldOut.y + soldOut.height) / 2;
+  assert.ok(Math.abs(sellerCenter - priceCenter) <= 1);
+  assert.ok(Math.abs(sellerCenter - sellerIcon.y - sellerIcon.height / 2) <= 1);
   assert.ok(Math.abs(price.x + price.width - unavailablePrice.x - unavailablePrice.width) <= 1);
   assert.ok(Math.abs(unavailablePrice.x + unavailablePrice.width - soldOut.x - soldOut.width) <= 1);
   assert.equal(await page.getByText('Select a seller offer', { exact: true }).count(), 0);
@@ -83,23 +234,7 @@ async function verifyOfferAvailabilityTransition(page) {
   const contrast = await group
     .getByText('Sold out', { exact: true })
     .first()
-    .evaluate((label) => {
-      const canvas = document.createElement('canvas');
-      const context = canvas.getContext('2d');
-      function luminance(color) {
-        context.fillStyle = color;
-        context.fillRect(0, 0, 1, 1);
-        const rgb = [...context.getImageData(0, 0, 1, 1).data].slice(0, 3).map((value) => {
-          const channel = value / 255;
-          return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
-        });
-        return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
-      }
-      return (
-        (luminance(getComputedStyle(label).color) + 0.05) /
-        (luminance(getComputedStyle(label.closest('label')).backgroundColor) + 0.05)
-      );
-    });
+    .evaluate(feedbackContrast);
   assert.ok(contrast >= 4.5);
   const disabled = await Promise.all((await radios.all()).map((radio) => radio.isDisabled()));
   assert.ok(disabled.every(Boolean));
@@ -494,6 +629,11 @@ page.on('response', (response) => {
 
 try {
   const payload = await navigation(page);
+  await Promise.all([
+    verifySellerRatings(payload, 1440, 'en'),
+    verifySellerRatings(payload, 390, 'lt'),
+    verifySellerRatings(payload, 320, 'ru'),
+  ]);
   await Promise.all(
     [390, 600, 639, 640, 768, 1024, 1440, 1920].map(async (width) => {
       const responsive = await browser.newPage({
@@ -544,7 +684,7 @@ try {
     [],
   );
   console.log(
-    'Live detail navigation, pricing, keyboard selection, refresh, history, widths and zoom passed.',
+    'Live detail navigation, pricing, keyboard selection, multilingual seller ratings, refresh, history, widths and zoom passed.',
   );
 } finally {
   await browser.close();

@@ -3,6 +3,11 @@ import type { TranslationResources } from '../resources.types';
 export const homepage = {
   title: 'Площадка цифровых игр',
   banners: 'Избранное',
+  demoBanners: {
+    neonHarbor: 'Откройте для себя Neon Harbor',
+    archived: 'Архивный анонс',
+    upcoming: 'Скоро в каталоге',
+  },
   bestSellers: 'Хиты продаж',
   deals: 'Скидки',
   newArrivals: 'Новинки',

@@ -9,6 +9,9 @@
     &[aria-busy='true'] > :not(h2) {
       visibility: hidden;
     }
+    @media (min-width: 64rem) {
+      grid-area: offers;
+    }
   }
 
   .offers h2 {
@@ -30,6 +33,10 @@
   .offer {
     position: relative;
     display: grid;
+    min-block-size: calc(
+      2 * (var(--space-10) + var(--border-width-default)) + var(--font-size-18) *
+        var(--line-height-compact) + var(--space-3) + var(--size-control-md)
+    );
     grid-template-columns: minmax(0, 1fr) fit-content(48%);
     align-items: center;
     gap: var(--space-8);
@@ -71,80 +78,19 @@
     background: var(--color-background-panel);
   }
 
-  .sellerDetails,
-  .commerce {
+  .sellerDetails {
     display: grid;
     min-inline-size: 0;
-    gap: var(--space-3);
-    line-height: var(--line-height-compact);
+    gap: var(--space-5);
+    line-height: var(--line-height-heading);
   }
 
-  .sellerDetails {
-    grid-template-rows: auto auto minmax(1lh, auto);
-  }
-
-  .sellerDetails strong {
+  .sellerDetails > strong {
     color: var(--color-text-primary);
     font-size: var(--font-size-16);
   }
 
-  .commerce {
-    min-inline-size: 5.25rem;
-    justify-items: end;
-    text-align: end;
-  }
-
-  .amount {
-    color: var(--color-text-primary);
-    font-size: var(--font-size-18);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .stock {
-    color: var(--color-feedback-success);
-  }
-
-  .action {
-    display: inline-flex;
-    min-block-size: var(--size-control-md);
-    align-items: center;
-    gap: var(--space-5);
-    font-size: var(--font-size-12);
-    font-weight: var(--font-weight-bold);
-  }
-
-  .offer:has(input:enabled:not(:checked)) .action {
-    padding-inline: var(--space-8);
-    border: var(--border-width-default) solid var(--color-border-subtle);
-    border-radius: var(--radius-md);
-    color: var(--color-text-primary);
-  }
-
-  .offer:has(input:checked) .action {
-    color: var(--color-action-primary);
-  }
-
-  .offer:has(input:checked) .action::before {
-    inline-size: var(--space-10);
-    block-size: var(--space-5);
-    border: solid currentColor;
-    border-width: 0 0 var(--focus-width) var(--focus-width);
-    content: '';
-    transform: translateY(-20%) rotate(-45deg);
-  }
-
-  .offer:has(input:disabled) {
-    .amount {
-      color: var(--color-text-secondary);
-    }
-    .action {
-      color: var(--color-stock-unavailable);
-    }
-  }
-
-  @media (min-width: 64rem) {
-    .offers {
-      grid-area: offers;
-    }
+  .offer:has(input:disabled) .sellerDetails {
+    padding-block: calc((1lh + var(--space-5)) / 2);
   }
 }

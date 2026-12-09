@@ -65,7 +65,7 @@
   }
 
   .priceNote,
-  .seller span {
+  .seller > span {
     color: var(--color-text-secondary);
     font-size: var(--font-size-14);
   }
@@ -79,11 +79,6 @@
     padding-block-start: var(--space-10);
     border-block-start: var(--border-width-default) solid var(--color-border-subtle);
     margin-block-start: var(--space-5);
-  }
-
-  .stock {
-    color: var(--color-feedback-success);
-    font-size: var(--font-size-14);
   }
 
   .unavailable {

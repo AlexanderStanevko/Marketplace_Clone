@@ -1,0 +1,45 @@
+@layer components {
+  .feedback {
+    color: var(--color-text-secondary);
+  }
+
+  .score {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-5);
+    color: var(--color-rating-poor);
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-bold);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  .score svg {
+    flex: none;
+    inline-size: 1em;
+    block-size: 1em;
+  }
+
+  .spoken {
+    position: absolute;
+    inline-size: var(--border-width-default);
+    block-size: var(--border-width-default);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .score[data-rating='excellent'] {
+    color: var(--color-rating-excellent);
+  }
+
+  .score[data-rating='good'] {
+    color: var(--color-rating-good);
+  }
+
+  .score[data-rating='fair'] {
+    color: var(--color-rating-fair);
+  }
+}

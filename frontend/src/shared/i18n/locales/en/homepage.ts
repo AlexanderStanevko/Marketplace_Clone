@@ -1,6 +1,11 @@
 export const homepage = {
   title: 'Digital games marketplace',
   banners: 'Featured',
+  demoBanners: {
+    neonHarbor: 'Discover Neon Harbor',
+    archived: 'Archived preview',
+    upcoming: 'Upcoming preview',
+  },
   bestSellers: 'Best sellers',
   deals: 'Deals',
   newArrivals: 'New arrivals',

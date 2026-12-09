@@ -70,7 +70,8 @@ export type VariantSelectorsProps = Pick<
 > & { activeSlug: string };
 export type OfferSelectionProps = { detail: ProductDetails; preview: DetailVariant | undefined };
 export type OfferSelectionState = { productId: string; offerId?: string | null };
-export type SellerFeedbackProps = { seller: DetailOffer['seller'] };
+export type SellerFeedbackProps = { seller: DetailOffer['seller']; id?: string };
+export type SellerStockProps = { quantity: number; id?: string };
 export type OfferListProps = {
   offers: DetailOffer[];
   hasMore: boolean;

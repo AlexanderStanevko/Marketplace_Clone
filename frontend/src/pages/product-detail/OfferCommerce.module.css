@@ -1,0 +1,77 @@
+@layer components {
+  .commerce {
+    display: grid;
+    min-inline-size: 5.25rem;
+    justify-items: end;
+    gap: var(--space-3);
+    line-height: var(--line-height-compact);
+    text-align: end;
+  }
+
+  .amount {
+    color: var(--color-text-primary);
+    font-size: var(--font-size-18);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .action {
+    display: grid;
+    min-block-size: var(--size-control-md);
+    align-items: center;
+    font-size: var(--font-size-12);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .action[data-kind='selectOffer'],
+  .action[data-kind='selectedOffer']::after {
+    padding-inline: var(--space-8);
+    border: var(--border-width-default) solid transparent;
+  }
+
+  .action[data-kind='selectOffer'] {
+    border-color: var(--color-border-subtle);
+    border-radius: var(--radius-md);
+    color: var(--color-text-primary);
+  }
+
+  .action[data-kind='selectedOffer'] {
+    color: var(--color-action-primary);
+    justify-items: end;
+
+    > span,
+    &::after {
+      grid-area: 1 / 1;
+    }
+
+    &::after {
+      visibility: hidden;
+      content: attr(data-select-label);
+    }
+
+    > span {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-5);
+    }
+
+    > span::before {
+      inline-size: var(--space-10);
+      block-size: var(--space-5);
+      border: solid currentColor;
+      border-width: 0 0 var(--focus-width) var(--focus-width);
+      content: '';
+      transform: translateY(-20%) rotate(-45deg);
+    }
+  }
+
+  .commerce:has(.action[data-kind='soldOut']) {
+    .amount {
+      color: var(--color-text-secondary);
+    }
+
+    .action {
+      min-block-size: auto;
+      color: var(--color-stock-unavailable);
+    }
+  }
+}

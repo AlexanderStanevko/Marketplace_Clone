@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { referenceLabel } from '@/entities/product';
+import { catalogDescription, referenceLabel } from '@/entities/product';
 import { localeForLanguage } from '@/shared/i18n';
 import { Artwork } from '@/shared/ui';
 
@@ -35,7 +35,9 @@ export function DetailContent({ detail, pending }: DetailContentProps) {
     <div className={styles.details} inert={pending}>
       <section>
         <h2>{t('about')}</h2>
-        <p className={styles.description}>{description}</p>
+        <p className={styles.description}>
+          {catalogDescription(product.catalogItemSlug, description, t)}
+        </p>
       </section>
       {facts.length > 0 && (
         <section className={styles.characteristics}>

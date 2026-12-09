@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
-import { productPath, settlementCurrency } from '@/entities/product';
+import { productPath, settlementCurrency, snapshotReferenceLabel } from '@/entities/product';
 import { availableIssue, useCartMutation } from '@/features/cart';
 import { usePriceFormat } from '@/shared/currency';
 import { getApiErrorKey } from '@/shared/i18n';
@@ -13,6 +13,7 @@ import styles from './CartPage.module.css';
 
 export function CartRow({ line, limit, disabled }: CartRowProps) {
   const { t } = useTranslation('cart');
+  const { t: catalog } = useTranslation('catalog');
   const prices = usePriceFormat();
   const { t: errorText } = useTranslation('errors');
   const mutation = useCartMutation();
@@ -32,7 +33,12 @@ export function CartRow({ line, limit, disabled }: CartRowProps) {
       <div className={styles.description}>
         <h2>{href ? <Link to={href}>{name}</Link> : name}</h2>
         {product && (
-          <p>{t('platformRegion', { platform: product.platform, region: product.region })}</p>
+          <p>
+            {t('platformRegion', {
+              platform: snapshotReferenceLabel(product.platform, 'platform', catalog),
+              region: snapshotReferenceLabel(product.region, 'region', catalog),
+            })}
+          </p>
         )}
         {seller && <p>{t('seller', { name: seller })}</p>}
         <p className={available ? styles.available : styles.unavailable}>

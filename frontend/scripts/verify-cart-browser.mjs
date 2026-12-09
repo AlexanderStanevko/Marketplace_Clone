@@ -49,6 +49,49 @@ async function loseCommittedEdit(route) {
   await route.abort();
 }
 
+async function verifyBadge(width, count) {
+  const page = await browser.newPage({ viewport: { width, height: 900 } });
+  try {
+    await page.addInitScript(
+      ({ key, quantity }) => {
+        const items = Array.from({ length: Math.ceil(quantity / 10) }, (_, index) => ({
+          offerId: '00000008-0000-4000-8000-' + String(index + 1).padStart(12, '0'),
+          quantity: Math.min(quantity - index * 10, 10),
+        }));
+        localStorage.setItem(key, JSON.stringify({ version: 1, items }));
+      },
+      { key: guestStorage, quantity: count },
+    );
+    await page.goto(origin);
+    const cart = cartLink(page, count);
+    const badge = cart.getByText(String(count), { exact: true });
+    await badge.waitFor();
+    const [link, notification] = await Promise.all([cart.boundingBox(), badge.boundingBox()]);
+    assert.ok(link && notification);
+    assert.ok(notification.y < link.y && notification.y + notification.height > link.y);
+    assert.ok(notification.x + notification.width > link.x + link.width);
+    assert.ok(notification.y >= 0 && notification.x + notification.width <= width);
+    assert.equal(await badge.getAttribute('aria-hidden'), 'true');
+    assert.ok(notification.width >= notification.height);
+    if (count < 10) {
+      assert.equal(notification.width, notification.height);
+    }
+    assert.ok(
+      await badge.evaluate((element) => {
+        const { alignItems, justifyItems, borderTopLeftRadius } = getComputedStyle(element);
+        return (
+          alignItems === 'center' &&
+          justifyItems === 'center' &&
+          Number.parseFloat(borderTopLeftRadius) >= element.offsetHeight / 2
+        );
+      }),
+    );
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  } finally {
+    await page.close();
+  }
+}
+
 async function verify() {
   const context = await browser.newContext({ viewport: { width: 1440, height: 980 } });
   const page = await context.newPage();
@@ -219,8 +262,9 @@ async function verify() {
 
 try {
   await verify();
+  await Promise.all([verifyBadge(1440, 1), verifyBadge(390, 12), verifyBadge(320, 100)]);
   console.log(
-    'Live cart, responsive layout, protected writes, lost merge replay and ambiguous PATCH/DELETE reconciliation passed.',
+    'Live cart, responsive layout, notification badge, protected writes, lost merge replay and ambiguous PATCH/DELETE reconciliation passed.',
   );
 } finally {
   await browser.close();

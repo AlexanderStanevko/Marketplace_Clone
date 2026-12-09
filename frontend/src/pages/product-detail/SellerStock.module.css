@@ -1,0 +1,15 @@
+@layer components {
+  .stock {
+    display: inline-flex;
+    align-items: start;
+    gap: var(--space-5);
+    color: var(--color-text-secondary);
+  }
+
+  .stock svg {
+    flex: none;
+    inline-size: var(--font-size-16);
+    block-size: var(--font-size-16);
+    margin-block-start: calc((1lh - var(--font-size-16)) / 2);
+  }
+}

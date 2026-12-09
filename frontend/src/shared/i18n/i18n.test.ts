@@ -64,6 +64,22 @@ describe('marketplace locales', () => {
     expect(setItem).toHaveBeenLastCalledWith(languagePreferenceKey, 'ru');
   });
 
+  it.each([
+    ['en', 1, '· 1 rating'],
+    ['en', 100, '· 100 ratings'],
+    ['lt', 1, '· 1 įvertinimas'],
+    ['lt', 2, '· 2 įvertinimai'],
+    ['lt', 100, '· 100 įvertinimų'],
+    ['ru', 1, '· 1 оценка'],
+    ['ru', 2, '· 2 оценки'],
+    ['ru', 100, '· 100 оценок'],
+  ] as const)('uses the correct rating count wording for %s and %d', (language, count, label) => {
+    const t = i18n.getFixedT(language, 'product');
+    expect(t('feedback', { count, formattedCount: String(count) })).toBe(
+      label.replace(' ', '\u00a0'),
+    );
+  });
+
   it('falls back to English for invalid preferences even when storage is inaccessible', async () => {
     vi.stubGlobal('localStorage', {
       setItem: () => {

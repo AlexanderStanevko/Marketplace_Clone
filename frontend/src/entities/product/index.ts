@@ -1,4 +1,5 @@
 export { ProductCard } from './ProductCard';
+export { catalogDescription } from './catalog-description';
 export { catalogPath, productPath, productRoute, productSlugParam } from './product-path';
 export { formatMoney } from './format-money';
 export { ProductGrid } from './ProductGrid';
@@ -13,7 +14,7 @@ export {
   productTypes,
 } from './product.constants';
 export type { ProductType, Reference } from './product.types';
-export { referenceLabel } from './reference-label';
+export { referenceLabel, snapshotReferenceLabel } from './reference-label';
 export type {
   Availability,
   CatalogCriteria,

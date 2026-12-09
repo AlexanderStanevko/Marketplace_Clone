@@ -5,7 +5,9 @@ import { usePriceFormat } from '@/shared/currency';
 
 import type { OfferListProps } from './detail.types';
 import { SellerFeedback } from './SellerFeedback';
+import { SellerStock } from './SellerStock';
 
+import commerce from './OfferCommerce.module.css';
 import styles from './OfferList.module.css';
 
 export function OfferList({ offers, hasMore, selectedId, onSelect, pending }: OfferListProps) {
@@ -23,6 +25,12 @@ export function OfferList({ offers, hasMore, selectedId, onSelect, pending }: Of
         {offers.map(({ id, seller, price, purchasable, availableQuantity }) => {
           const amount = `${group}-amount-${id}`;
           const status = `${group}-status-${id}`;
+          const rating = `${group}-rating-${id}`;
+          const action = purchasable
+            ? selectedId === id
+              ? 'selectedOffer'
+              : 'selectOffer'
+            : 'soldOut';
           return (
             <label key={id} className={styles.offer}>
               <input
@@ -32,7 +40,7 @@ export function OfferList({ offers, hasMore, selectedId, onSelect, pending }: Of
                 checked={selectedId === id}
                 disabled={!purchasable}
                 aria-labelledby={`${group}-${id}`}
-                aria-describedby={`${amount} ${status}`}
+                aria-describedby={`${rating} ${amount} ${status}`}
                 onChange={() => onSelect(id)}
               />
               <span className={styles.seller}>
@@ -49,26 +57,22 @@ export function OfferList({ offers, hasMore, selectedId, onSelect, pending }: Of
                 </span>
                 <span className={styles.sellerDetails}>
                   <strong id={`${group}-${id}`}>{seller.name}</strong>
-                  <SellerFeedback seller={seller} />
-                  {purchasable && (
-                    <span id={status} className={styles.stock}>
-                      {t('stock', { count: availableQuantity })}
-                    </span>
-                  )}
+                  <SellerFeedback id={rating} seller={seller} />
+                  {purchasable && <SellerStock id={status} quantity={availableQuantity} />}
                 </span>
               </span>
-              <span className={styles.commerce}>
-                <strong id={amount} className={styles.amount}>
+              <span className={commerce.commerce}>
+                <strong id={amount} className={commerce.amount}>
                   {prices.display(price)}
                 </strong>
                 <span
                   id={purchasable ? undefined : status}
-                  className={styles.action}
+                  className={commerce.action}
+                  data-kind={action}
+                  data-select-label={action === 'selectedOffer' ? t('selectOffer') : undefined}
                   aria-hidden={purchasable}
                 >
-                  {t(
-                    purchasable ? (selectedId === id ? 'selectedOffer' : 'selectOffer') : 'soldOut',
-                  )}
+                  <span>{t(action)}</span>
                 </span>
               </span>
             </label>

@@ -3,6 +3,11 @@ import type { TranslationResources } from '../resources.types';
 export const homepage = {
   title: 'Skaitmeninių žaidimų prekyvietė',
   banners: 'Rekomenduojama',
+  demoBanners: {
+    neonHarbor: 'Atraskite „Neon Harbor“',
+    archived: 'Ankstesnė peržiūra',
+    upcoming: 'Netrukus pasirodys',
+  },
   bestSellers: 'Populiariausios prekės',
   deals: 'Nuolaidos',
   newArrivals: 'Naujienos',
