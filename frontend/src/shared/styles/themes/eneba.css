@@ -31,5 +31,6 @@
   --color-feedback-success: var(--palette-mint);
   --color-feedback-warning: var(--palette-yellow);
   --color-feedback-error: var(--palette-red);
+  --color-stock-unavailable: color-mix(in srgb, var(--palette-pink) 70%, var(--palette-white));
   --opacity-disabled: .55;
 }

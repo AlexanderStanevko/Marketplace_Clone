@@ -91,12 +91,7 @@ export function CartPage() {
         <RequestState kind="loading" />
       )}
       {empty && (
-        <EmptyState
-          headingLevel={1}
-          title={t('empty')}
-          description={t('emptyDescription')}
-          icon={<CartIcon />}
-        >
+        <EmptyState headingLevel={1} title={t('empty')} icon={<CartIcon />}>
           <ActionLink to={catalogPath}>{t('continueShopping')}</ActionLink>
         </EmptyState>
       )}

@@ -67,6 +67,7 @@
   .lineActions strong,
   .subtotal strong {
     font-size: var(--font-size-22);
+    font-variant-numeric: tabular-nums;
   }
   .quantity {
     display: flex;
@@ -76,6 +77,7 @@
   }
   .quantity output {
     min-inline-size: 2ch;
+    font-variant-numeric: tabular-nums;
     text-align: center;
   }
   .iconOnly {
@@ -96,12 +98,17 @@
   .available {
     color: var(--color-feedback-success);
   }
+  .unavailable {
+    color: var(--color-stock-unavailable);
+  }
   .warning {
     color: var(--color-feedback-warning);
   }
   @media (min-width: 39rem) {
     .row {
-      grid-template-columns: auto minmax(0, 1fr) auto;
+      --quantity-controls-width: calc(3 * var(--size-control-touch) + 2ch + 3 * var(--space-5));
+
+      grid-template-columns: auto minmax(0, 1fr) minmax(0, max(26%, var(--quantity-controls-width)));
     }
     .lineActions {
       grid-column: 3;

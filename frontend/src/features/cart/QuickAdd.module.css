@@ -58,4 +58,8 @@
     font-weight: var(--font-weight-bold);
     pointer-events: auto;
   }
+
+  .unavailable {
+    color: var(--color-stock-unavailable);
+  }
 }

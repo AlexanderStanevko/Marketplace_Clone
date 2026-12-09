@@ -8,53 +8,72 @@ import { SellerFeedback } from './SellerFeedback';
 
 import styles from './OfferList.module.css';
 
-export function OfferList({ offers, hasMore, selectedId, onSelect }: OfferListProps) {
+export function OfferList({ offers, hasMore, selectedId, onSelect, pending }: OfferListProps) {
   const { t, i18n } = useTranslation('product');
   const group = useId();
+  if (offers.length === 0) {
+    return null;
+  }
+
   return (
-    <section className={styles.offers}>
-      <h2>{t('sellers')}</h2>
-      {offers.length === 0 ? (
-        <p>{t('noOffers')}</p>
-      ) : (
-        <fieldset className={styles.list}>
-          <legend>{t('selectSeller')}</legend>
-          {offers.every((offer) => !offer.purchasable) && <p>{t('onlySoldOut')}</p>}
-          {offers.map(({ id, seller, price, purchasable, availableQuantity }) => (
-            <label key={id} className={styles.offer} aria-labelledby={`${group}-${id}`}>
+    <section className={styles.offers} aria-busy={pending}>
+      <h2 id={group}>{t('sellers')}</h2>
+      <fieldset className={styles.list} aria-labelledby={group} inert={pending}>
+        {offers.map(({ id, seller, price, purchasable, availableQuantity }) => {
+          const amount = `${group}-amount-${id}`;
+          const status = `${group}-status-${id}`;
+          return (
+            <label key={id} className={styles.offer}>
               <input
                 type="radio"
                 name={group}
                 value={id}
                 checked={selectedId === id}
                 disabled={!purchasable}
-                aria-describedby={`${group}-amount-${id}`}
+                aria-labelledby={`${group}-${id}`}
+                aria-describedby={`${amount} ${status}`}
                 onChange={() => onSelect(id)}
               />
-              <span className={styles.sellerIcon} aria-hidden="true" />
               <span className={styles.seller}>
-                <strong id={`${group}-${id}`}>{seller.name}</strong>
-                <SellerFeedback seller={seller} />
-              </span>
-              <span id={`${group}-amount-${id}`} className={styles.amount}>
-                <strong>{formatMoney(price, i18n.language)}</strong>
-                <span className={purchasable ? styles.stock : undefined}>
-                  {purchasable ? t('stock', { count: availableQuantity }) : t('soldOut')}
+                <span className={styles.sellerIcon} aria-hidden="true">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M5 10v10h14V10M3 10l2-6h14l2 6H3Zm7 10v-6h4v6" />
+                  </svg>
+                </span>
+                <span className={styles.sellerDetails}>
+                  <strong id={`${group}-${id}`}>{seller.name}</strong>
+                  <SellerFeedback seller={seller} />
+                  {purchasable && (
+                    <span id={status} className={styles.stock}>
+                      {t('stock', { count: availableQuantity })}
+                    </span>
+                  )}
                 </span>
               </span>
-              <span className={styles.action} aria-hidden="true">
-                {t(
-                  purchasable
-                    ? selectedId === id
-                      ? 'selectedOffer'
-                      : 'selectOffer'
-                    : 'offerUnavailable',
-                )}
+              <span className={styles.commerce}>
+                <strong id={amount} className={styles.amount}>
+                  {formatMoney(price, i18n.language)}
+                </strong>
+                <span
+                  id={purchasable ? undefined : status}
+                  className={styles.action}
+                  aria-hidden={purchasable}
+                >
+                  {t(
+                    purchasable ? (selectedId === id ? 'selectedOffer' : 'selectOffer') : 'soldOut',
+                  )}
+                </span>
               </span>
             </label>
-          ))}
-        </fieldset>
-      )}
+          );
+        })}
+      </fieldset>
       {hasMore && <p>{t('moreOffers', { count: offers.length })}</p>}
     </section>
   );

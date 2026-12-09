@@ -7,7 +7,7 @@ import { variantTrait } from './variant-trait';
 
 import styles from './ProductHero.module.css';
 
-export function ProductHero({ product, characteristics }: ProductHeroProps) {
+export function ProductHero({ product, characteristics, variantNames }: ProductHeroProps) {
   const { t, i18n } = useTranslation('product');
   const { t: catalog } = useTranslation('catalog');
   const trait = variantTrait(characteristics, i18n.language, t);
@@ -26,7 +26,16 @@ export function ProductHero({ product, characteristics }: ProductHeroProps) {
       />
       <div className={styles.identity}>
         <p className={styles.type}>{catalog(`productType.${product.type}`)}</p>
-        <h1>{product.name}</h1>
+        <div className={styles.title}>
+          <h1>{product.name}</h1>
+          {[...new Set(variantNames)]
+            .filter((name) => name !== product.name)
+            .map((name) => (
+              <span key={name} aria-hidden="true">
+                {name}
+              </span>
+            ))}
+        </div>
       </div>
       <dl className={styles.facts}>
         {facts.map(({ label, value }) => (

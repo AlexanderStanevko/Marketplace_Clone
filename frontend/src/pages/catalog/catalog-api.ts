@@ -28,8 +28,9 @@ export function parseCatalog(value: unknown, requested: Pagination): CatalogResp
 export function catalogQuery(criteria: CatalogCriteria) {
   const params = catalogParamsFor(criteria).toString();
   const pagination = { page: criteria.page, pageSize: criteria.pageSize };
-  return queryOptions({
+  return queryOptions<CatalogResponse>({
     queryKey: [marketplaceKeys.catalog, params],
+    placeholderData: (previous) => (previous?.items.length ? previous : undefined),
     queryFn: async ({ signal }) =>
       parseCatalog(
         await getJSON(params ? `${productsPath}?${params}` : productsPath, signal),

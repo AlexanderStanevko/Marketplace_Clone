@@ -10,7 +10,7 @@ import {
   signInPath,
 } from '@/entities/session';
 import { getApiErrorKey } from '@/shared/i18n';
-import { Button, IconButton } from '@/shared/ui';
+import { Button } from '@/shared/ui';
 
 import { AccountDisclosure } from './AccountDisclosure';
 
@@ -34,15 +34,21 @@ export function AccountControl() {
   };
   const icon = <span className={icons.person} aria-hidden="true" />;
   const label = <span className={styles.label}>{shell('account')}</span>;
+  const triggerClass = `${styles.control} ${styles.accountTrigger}`;
 
   if (query.isPending) {
-    return <IconButton label={t('checking')} icon={icon} collapseLabelOnNarrowViewport disabled />;
+    return (
+      <button type="button" className={triggerClass} aria-label={t('checking')} disabled>
+        {icon}
+        {label}
+      </button>
+    );
   }
 
   if (query.isError) {
     return (
       <details className={styles.account}>
-        <summary className={styles.control}>
+        <summary className={triggerClass}>
           {icon}
           {label}
         </summary>
@@ -59,7 +65,7 @@ export function AccountControl() {
 
   if (!query.data) {
     return (
-      <Link className={styles.control} to={signIn} aria-label={t('signIn')}>
+      <Link className={triggerClass} to={signIn} aria-label={t('signIn')}>
         {icon}
         {label}
       </Link>

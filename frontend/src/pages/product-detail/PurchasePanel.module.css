@@ -16,6 +16,24 @@
     font-weight: var(--font-weight-semibold);
   }
 
+  .body,
+  .actions {
+    display: grid;
+  }
+
+  .body > * {
+    grid-area: 1 / 1;
+    align-self: start;
+  }
+
+  .actions {
+    gap: var(--space-15);
+  }
+
+  .actions[inert] {
+    visibility: hidden;
+  }
+
   .selection,
   .seller {
     display: grid;
@@ -27,6 +45,7 @@
     font-size: clamp(var(--font-size-30), 4vw, 2.5rem);
     font-weight: var(--font-weight-extrabold);
     line-height: var(--line-height-compact);
+    font-variant-numeric: tabular-nums;
   }
 
   .reference {
@@ -45,10 +64,15 @@
     line-height: var(--line-height-compact);
   }
 
-  .minimum,
+  .priceNote,
   .seller span {
     color: var(--color-text-secondary);
     font-size: var(--font-size-14);
+  }
+
+  .priceNote {
+    min-block-size: 1lh;
+    font-variant-numeric: tabular-nums;
   }
 
   .seller {
@@ -60,6 +84,10 @@
   .stock {
     color: var(--color-feedback-success);
     font-size: var(--font-size-14);
+  }
+
+  .unavailable {
+    color: var(--color-stock-unavailable);
   }
 
   @media (min-width: 64rem) {

@@ -33,7 +33,7 @@ export function CartRow({ line, limit, disabled }: CartRowProps) {
           <p>{t('platformRegion', { platform: product.platform, region: product.region })}</p>
         )}
         {seller && <p>{t('seller', { name: seller })}</p>}
-        <p className={available ? styles.available : styles.warning}>
+        <p className={available ? styles.available : styles.unavailable}>
           {t(`issue.${line.availability}`)}
         </p>
         {line.priceChanged && line.initialPriceMinor !== null && (

@@ -9,19 +9,24 @@ export function EmptyState({
   description,
   icon,
   headingLevel = 2,
+  compact = false,
   children,
 }: EmptyStateProps) {
   const titleId = useId();
+  const Panel = compact ? 'div' : 'section';
   const Heading = headingLevel === 1 ? 'h1' : 'h2';
 
   return (
-    <section className={styles.state} aria-labelledby={titleId}>
+    <Panel
+      className={compact ? `${styles.state} ${styles.compact}` : styles.state}
+      aria-labelledby={compact ? undefined : titleId}
+    >
       <span className={styles.icon} aria-hidden="true">
         {icon}
       </span>
-      <Heading id={titleId}>{title}</Heading>
-      <p>{description}</p>
+      {compact ? <p className={styles.title}>{title}</p> : <Heading id={titleId}>{title}</Heading>}
+      {description && <p className={styles.description}>{description}</p>}
       {children}
-    </section>
+    </Panel>
   );
 }

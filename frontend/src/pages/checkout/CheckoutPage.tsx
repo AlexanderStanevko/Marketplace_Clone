@@ -57,10 +57,7 @@ export function CheckoutPage() {
   return (
     <section className={styles.page}>
       <title>{t('heading')}</title>
-      <header className={styles.heading}>
-        <h1>{t('heading')}</h1>
-        <p className={styles.muted}>{t('checkoutIntro')}</p>
-      </header>
+      <h1>{t('heading')}</h1>
       <nav className={styles.links} aria-label={t('navigation')}>
         <Link to={cartPath}>{t('backToCart')}</Link>
         <Link to={ordersPath}>{t('orders')}</Link>

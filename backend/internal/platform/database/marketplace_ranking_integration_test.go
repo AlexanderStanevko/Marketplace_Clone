@@ -57,10 +57,9 @@ func TestMarketplaceBestSellerWindowQuantitiesAndTies(t *testing.T) {
 	if _, err := tx.Exec(t.Context(), `UPDATE offers SET status='INACTIVE' WHERE product_id=$1`, expansion); err != nil {
 		t.Fatal(err)
 	}
-	var unavailable int
-	if err := tx.QueryRow(t.Context(), `SELECT count(*) FROM public.marketplace_completed_units_at($1)
-		WHERE product_id IN ($2,$3)`, now, standard, expansion).Scan(&unavailable); err != nil || unavailable != 0 {
-		t.Fatal("sales were exposed for products without a purchasable offer", err)
+	if err := tx.QueryRow(t.Context(), `SELECT product_id::text FROM public.marketplace_completed_units_at($1)
+		WHERE product_id IN ($2,$3)`, now, standard, expansion).Scan(&first); err != nil || first != expansion {
+		t.Fatal("public historical sales should remain visible without a purchasable offer", err)
 	}
 }
 

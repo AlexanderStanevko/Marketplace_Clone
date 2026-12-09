@@ -10,7 +10,13 @@ import { cartPath } from './cart-policy';
 import { purchaseCapacity } from './purchase-capacity';
 import { useCartMutation, usePurchaseCart } from './use-cart';
 
-export function AddToCart({ offerId, availableQuantity }: AddToCartProps) {
+import styles from './AddToCart.module.css';
+
+export function AddToCart({
+  offerId,
+  availableQuantity,
+  unavailableDescriptionId,
+}: AddToCartProps) {
   const { t } = useTranslation('cart');
   const { t: errorText } = useTranslation('errors');
   const messageID = useId();
@@ -20,15 +26,21 @@ export function AddToCart({ offerId, availableQuantity }: AddToCartProps) {
   const canAdd = cart.status === 'ready' && (capacity.remaining ?? 0) > 0;
   const message =
     offerId && !mutation.isPending && (cart.status === 'ready' ? capacity.reason : cart.status);
+  const unavailable = unavailableDescriptionId || message === 'soldOut';
   return (
     <>
-      {offerId && capacity.quantity !== undefined && (
-        <output>{t('inCart', { count: capacity.quantity })}</output>
+      {offerId && (
+        <div className={styles.quantity}>
+          {capacity.quantity !== undefined && (
+            <output>{t('inCart', { count: capacity.quantity })}</output>
+          )}
+        </div>
       )}
       <Button
         disabled={!canAdd}
         loading={mutation.isPending}
-        aria-describedby={message ? messageID : undefined}
+        className={unavailable ? styles.unavailableAction : undefined}
+        aria-describedby={message ? messageID : unavailableDescriptionId}
         onClick={() => {
           if (offerId && canAdd) {
             mutation.mutate({ kind: 'add', offerId });
@@ -37,9 +49,13 @@ export function AddToCart({ offerId, availableQuantity }: AddToCartProps) {
       >
         {t('add')}
       </Button>
-      {message && <p id={messageID}>{t(message)}</p>}
-      {mutation.error && <p role="alert">{errorText(getApiErrorKey(mutation.error))}</p>}
       {(offerId || cart.status === 'pending') && <Link to={cartPath}>{t('view')}</Link>}
+      {message && (
+        <p id={messageID} className={message === 'soldOut' ? styles.unavailable : undefined}>
+          {t(message)}
+        </p>
+      )}
+      {mutation.error && <p role="alert">{errorText(getApiErrorKey(mutation.error))}</p>}
     </>
   );
 }

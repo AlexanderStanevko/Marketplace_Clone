@@ -1,4 +1,8 @@
 @layer components {
+  .details[inert] {
+    visibility: hidden;
+  }
+
   .details {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -56,6 +60,7 @@
   .gallery img {
     inline-size: 100%;
     max-block-size: 22rem;
+    aspect-ratio: 16 / 9;
     border-radius: var(--radius-md);
     object-fit: contain;
     background: var(--color-background-card);

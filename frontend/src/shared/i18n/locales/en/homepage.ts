@@ -6,5 +6,11 @@ export const homepage = {
   newArrivals: 'New arrivals',
   browse: 'Browse catalog',
   empty: 'There are no featured collections to show right now.',
+  emptyBestSellers: 'No recent best sellers',
+  emptyBestSellersDescription: 'Popular products will appear here.',
+  emptyDeals: 'No active deals',
+  emptyDealsDescription: 'Check back later for new offers.',
+  emptyNewArrivals: 'No new arrivals yet',
+  emptyNewArrivalsDescription: 'New products will appear here.',
   unavailable: 'This collection is temporarily unavailable.',
 } as const;

@@ -19,7 +19,6 @@ export const cart = {
   cartCount_one: 'Cart, {{count}} item',
   cartCount_other: 'Cart, {{count}} items',
   empty: 'Your cart is empty.',
-  emptyDescription: 'Browse the catalog to find something you like.',
   continueShopping: 'Continue shopping',
   clear: 'Clear cart',
   remove: 'Remove {{product}}',

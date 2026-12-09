@@ -13,10 +13,13 @@ export function VariantSelectors({
   characteristics,
   variants,
   hasMoreVariants,
+  activeSlug,
 }: VariantSelectorsProps) {
   const { t, i18n } = useTranslation('product');
   const { t: catalog } = useTranslation('catalog');
-  const choices = [{ ...product, ...characteristics }, ...variants];
+  const choices = [{ ...product, ...characteristics }, ...variants].sort((a, b) =>
+    a.slug.localeCompare(b.slug),
+  );
 
   return (
     <section className={styles.variants}>
@@ -25,7 +28,7 @@ export function VariantSelectors({
         {choices.map((variant) => {
           const to = productPath(variant.slug);
           const trait = variantTrait(variant, i18n.language, t);
-          const current = variant.id === product.id;
+          const current = variant.slug === activeSlug;
           const label = trait?.value ?? variant.platform.name;
           const context = trait
             ? catalog('variant', { platform: variant.platform.name, region: variant.region.name })

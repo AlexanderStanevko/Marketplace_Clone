@@ -38,9 +38,18 @@
     border-block-end: var(--border-width-default) solid var(--color-border-subtle);
   }
 
+  .title {
+    min-block-size: var(--size-control-touch);
+  }
+
+  .dialogHeading .title {
+    flex: 1 1 auto;
+  }
+
   .dialogBody {
     overflow: auto;
     padding: var(--space-15) var(--space-20) var(--space-20);
+    scrollbar-gutter: stable;
   }
 
   @media (min-width: 64rem) {

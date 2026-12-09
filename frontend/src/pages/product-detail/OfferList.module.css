@@ -1,12 +1,14 @@
 @layer components {
   .offers {
     display: grid;
-    min-inline-size: 0;
     gap: var(--space-10);
     padding: var(--space-15);
     border-radius: var(--radius-md);
     background: var(--color-background-panel);
     overflow-wrap: anywhere;
+    &[aria-busy='true'] > :not(h2) {
+      visibility: hidden;
+    }
   }
 
   .offers h2 {
@@ -22,38 +24,29 @@
     border: 0;
     margin: 0;
     color: var(--color-text-secondary);
-    font-size: var(--font-size-14);
-  }
-
-  .list legend {
-    margin-block-end: var(--space-8);
+    font-size: var(--font-size-13);
   }
 
   .offer {
     position: relative;
     display: grid;
-    grid-template:
-      'icon seller price'
-      '. seller action' / auto minmax(0, 1fr) minmax(0, auto);
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    gap: var(--space-5) var(--space-8);
+    gap: var(--space-8);
     padding: var(--space-10);
     border: var(--border-width-default) solid var(--color-border-subtle);
     border-radius: var(--radius-md);
     background: var(--color-background-card);
-  }
-
-  .offer:has(input:checked) {
-    border-color: var(--color-action-primary);
-  }
-
-  .offer:has(input:enabled:not(:checked)):hover {
-    border-color: var(--color-border-default);
-  }
-
-  .offer:has(input:focus-visible) {
-    outline: var(--focus-width) solid var(--color-focus);
-    outline-offset: var(--focus-offset);
+    &:has(input:checked) {
+      border-color: var(--color-action-primary);
+    }
+    &:has(input:enabled:not(:checked)):hover {
+      border-color: var(--color-border-default);
+    }
+    &:has(input:focus-visible) {
+      outline: var(--focus-width) solid var(--color-focus);
+      outline-offset: var(--focus-offset);
+    }
   }
 
   .offer input {
@@ -63,80 +56,89 @@
     clip-path: inset(50%);
   }
 
-  .sellerIcon {
+  .seller {
     display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-8);
+  }
+
+  .sellerIcon {
     inline-size: var(--size-control-md);
-    block-size: var(--size-control-md);
-    grid-area: icon;
-    place-items: center;
+    aspect-ratio: 1;
+    padding: var(--space-8);
     border-radius: 50%;
     background: var(--color-background-panel);
-    color: var(--color-text-secondary);
   }
 
-  .sellerIcon::before {
-    inline-size: var(--space-15);
-    block-size: var(--space-15);
-    border: var(--border-width-default) solid currentColor;
-    border-block-start-width: var(--space-5);
-    content: '';
-  }
-
-  .seller {
-    grid-area: seller;
-  }
-  .amount {
-    grid-area: price;
-    text-align: end;
-  }
-
-  .seller,
-  .amount {
+  .sellerDetails,
+  .commerce {
     display: grid;
     min-inline-size: 0;
     gap: var(--space-3);
     line-height: var(--line-height-compact);
   }
 
-  .seller strong,
-  .amount strong {
+  .sellerDetails {
+    grid-template-rows: auto auto minmax(1lh, auto);
+  }
+
+  .sellerDetails strong {
     color: var(--color-text-primary);
     font-size: var(--font-size-16);
   }
 
-  .amount strong {
-    font-size: var(--font-size-18);
+  .commerce {
+    min-inline-size: 5.25rem;
+    justify-items: end;
+    text-align: end;
   }
+
+  .amount {
+    color: var(--color-text-primary);
+    font-size: var(--font-size-18);
+    font-variant-numeric: tabular-nums;
+  }
+
   .stock {
     color: var(--color-feedback-success);
   }
 
   .action {
-    justify-self: end;
-    grid-area: action;
-    padding: var(--space-3) var(--space-7);
-    border: var(--border-width-default) solid var(--color-border-default);
-    border-radius: var(--radius-md);
-    color: var(--color-text-primary);
+    display: inline-flex;
+    min-block-size: var(--size-control-md);
+    align-items: center;
+    gap: var(--space-5);
     font-size: var(--font-size-12);
     font-weight: var(--font-weight-bold);
   }
 
+  .offer:has(input:enabled:not(:checked)) .action {
+    padding-inline: var(--space-8);
+    border: var(--border-width-default) solid var(--color-border-subtle);
+    border-radius: var(--radius-md);
+    color: var(--color-text-primary);
+  }
+
   .offer:has(input:checked) .action {
-    border-color: var(--color-action-primary);
-    background: var(--color-action-primary);
-    color: var(--color-text-on-primary);
+    color: var(--color-action-primary);
   }
 
-  .offer:has(input:disabled) .action {
-    border-color: var(--color-border-subtle);
-    color: var(--color-text-secondary);
+  .offer:has(input:checked) .action::before {
+    inline-size: var(--space-10);
+    block-size: var(--space-5);
+    border: solid currentColor;
+    border-width: 0 0 var(--focus-width) var(--focus-width);
+    content: '';
+    transform: translateY(-20%) rotate(-45deg);
   }
 
-  @media (min-width: 40rem) {
-    .offer {
-      grid-template: 'icon seller price action' / auto minmax(0, 1fr) auto 6rem;
-      gap: var(--space-15);
+  .offer:has(input:disabled) {
+    .amount {
+      color: var(--color-text-secondary);
+    }
+    .action {
+      color: var(--color-stock-unavailable);
     }
   }
 

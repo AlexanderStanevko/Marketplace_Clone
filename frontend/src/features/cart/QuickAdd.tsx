@@ -83,7 +83,11 @@ export function QuickAdd({ offerId, name, capacity, cartStatus }: QuickAddProps)
       <output className={styles.announcement}>{isSuccess && t('quickAdded', { name })}</output>
       {error && (
         <div className={styles.feedback}>
-          <p role="alert" aria-label={errorText(errorKey)}>
+          <p
+            role="alert"
+            aria-label={errorText(errorKey)}
+            className={stockChanged ? styles.unavailable : undefined}
+          >
             {t(stockChanged ? 'quickUnavailable' : limited ? 'quickLimit' : 'quickError')}
           </p>
           {canReview && <Link to={cartPath}>{t('view')}</Link>}

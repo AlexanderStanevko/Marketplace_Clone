@@ -57,23 +57,32 @@ export type ProductDetails = {
 };
 
 export type ProductDetailPageProps = { homeTo: string };
-export type DetailContentProps = { detail: ProductDetails };
-export type ProductHeroProps = Pick<ProductDetails, 'product' | 'characteristics'>;
+export type DetailContentProps = { detail: ProductDetails; pending: boolean };
+export type ProductHeroProps = {
+  product: ProductSummary;
+  characteristics: VariantCharacteristics;
+  variantNames: string[];
+};
 export type ProductBackdropProps = Pick<ProductDetails, 'artwork' | 'product'>;
 export type VariantSelectorsProps = Pick<
   ProductDetails,
   'product' | 'characteristics' | 'variants' | 'hasMoreVariants'
->;
-export type OfferSelectionProps = { detail: ProductDetails };
+> & { activeSlug: string };
+export type OfferSelectionProps = { detail: ProductDetails; preview: DetailVariant | undefined };
+export type OfferSelectionState = { productId: string; offerId?: string | null };
 export type SellerFeedbackProps = { seller: DetailOffer['seller'] };
 export type OfferListProps = {
   offers: DetailOffer[];
   hasMore: boolean;
   selectedId: string | undefined;
   onSelect: (offerId: string) => void;
+  pending: boolean;
 };
 export type PurchasePanelProps = {
   product: ProductSummary;
   selected: DetailOffer | undefined;
   selectionLost: boolean;
+  pending: boolean;
+  pricesVary: boolean;
+  hasOffers: boolean;
 };

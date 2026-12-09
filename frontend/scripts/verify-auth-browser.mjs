@@ -79,9 +79,11 @@ async function verifyAccountDropdown(page, name, width) {
   const menu = control.locator('..');
   const orders = menu.getByRole('link', { name: 'My orders', exact: true });
   const signOut = menu.getByRole('button', { name: 'Sign out', exact: true });
-  const chevron = control.locator('span').last();
+  const chevronTransform = () =>
+    control.evaluate((target) => getComputedStyle(target, '::after').transform);
   await showIdentity(page, name);
-  const expanded = await chevron.evaluate((target) => getComputedStyle(target).transform);
+  const expanded = await chevronTransform();
+  const triggerBox = await control.boundingBox();
   const [linkBox, buttonBox] = await Promise.all([orders.boundingBox(), signOut.boundingBox()]);
   assert.ok(linkBox && buttonBox);
   assert.equal(linkBox.x, buttonBox.x);
@@ -107,7 +109,8 @@ async function verifyAccountDropdown(page, name, width) {
   await signOut.press('Escape');
   assert.equal(await menu.getAttribute('open'), null);
   assert.ok(await control.evaluate((target) => target === document.activeElement));
-  assert.notEqual(await chevron.evaluate((target) => getComputedStyle(target).transform), expanded);
+  assert.notEqual(await chevronTransform(), expanded);
+  assert.deepEqual(await control.boundingBox(), triggerBox);
 
   if (width < 600) {
     await page.setViewportSize({ width: 320, height: 900 });

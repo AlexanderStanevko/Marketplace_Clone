@@ -69,6 +69,29 @@ function responseFor(page, key, value) {
   });
 }
 
+function filterGeometry(panel) {
+  return Promise.all(
+    [
+      panel.getByRole('heading', { name: 'Filters' }),
+      panel.getByLabel('Minimum price'),
+      panel.getByRole('group', { name: 'Platform', exact: true }).getByRole('checkbox').first(),
+    ].map((locator) =>
+      locator.evaluate((element) => {
+        const { x, y, width, height } = element.getBoundingClientRect();
+        let top = y + scrollY;
+        for (
+          let parent = element.parentElement;
+          parent && parent !== document.body;
+          parent = parent.parentElement
+        ) {
+          top += parent.scrollTop;
+        }
+        return [x, top, width, height].map(Math.round);
+      }),
+    ),
+  );
+}
+
 async function verifyChoices(page) {
   const { reads, release } = await fixture(page);
   await page.goto(origin + start + '&page=3');
@@ -93,7 +116,10 @@ async function verifyChoices(page) {
   assert.equal(reads.length, 1);
 
   const first = platforms.getByRole('checkbox', { name: 'Platform 1', exact: true });
+  const before = await filterGeometry(side);
   await Promise.all([page.waitForRequest(firstUrl), first.press('Space')]);
+  await clear.waitFor();
+  assert.deepEqual(await filterGeometry(side), before);
   assert.equal(await first.evaluate((element) => element === document.activeElement), true);
   const second = platforms.getByRole('checkbox', { name: 'Platform 2', exact: true });
   const canceled = page.waitForEvent('requestfailed', firstUrl);
@@ -106,6 +132,7 @@ async function verifyChoices(page) {
     release();
   }
   await settled;
+  assert.deepEqual(await filterGeometry(side), before);
   assert.equal(await first.isChecked(), true);
   assert.equal(await second.isChecked(), true);
   assert.equal(await platforms.getByRole('button', { name: 'Show less' }).count(), 1);
@@ -136,9 +163,17 @@ async function verifyChoices(page) {
     }),
   ]);
   assert.equal(new URL(page.url()).searchParams.getAll('platform').length, 3);
+  const beforeRemove = await filterGeometry(side);
+  await Promise.all([
+    responseFor(page, 'platform', 'platform-2,platform-9'),
+    platforms.getByRole('checkbox', { name: 'Platform 1', exact: true }).press('Space'),
+  ]);
+  assert.deepEqual(await filterGeometry(side), beforeRemove);
   await clear.focus();
+  const beforeClear = await filterGeometry(side);
   await clear.press('Enter');
   await clear.waitFor({ state: 'hidden' });
+  assert.deepEqual(await filterGeometry(side), beforeClear);
   assert.equal(new URL(page.url()).search, '?q=harbor&sort=price-desc&pageSize=8');
 }
 
@@ -315,12 +350,14 @@ async function verifyMobile(page) {
       errorBox.width >= maxBox.x + maxBox.width - minBox.x - 1,
   );
   await min.clear();
+  const before = await filterGeometry(dialog);
   const selected = responseFor(page, 'availability', 'in-stock');
   await dialog.getByRole('radio', { name: 'All products' }).press('ArrowDown');
   await selected;
   assert.equal(await dialog.isVisible(), true);
   assert.equal(await inStock.isChecked(), true);
   assert.equal(await inStock.evaluate((element) => element === document.activeElement), true);
+  assert.deepEqual(await filterGeometry(dialog), before);
   const expand = dialog.getByRole('group', { name: 'Platform', exact: true });
   await expand.getByRole('button', { name: '1 more' }).click();
   await dialog.getByRole('button', { name: 'Clear all' }).click();

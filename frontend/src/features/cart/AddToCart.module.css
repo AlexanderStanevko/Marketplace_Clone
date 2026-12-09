@@ -1,0 +1,15 @@
+@layer components {
+  .quantity {
+    min-block-size: 1lh;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .unavailable,
+  .unavailableAction[aria-describedby]:disabled {
+    color: var(--color-stock-unavailable);
+  }
+
+  .unavailableAction[aria-describedby]:disabled {
+    border-color: currentColor;
+  }
+}

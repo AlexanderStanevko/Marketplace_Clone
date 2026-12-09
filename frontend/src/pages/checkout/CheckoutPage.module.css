@@ -1,6 +1,5 @@
 @layer components {
   .page,
-  .heading,
   .panel,
   .item,
   .totals {
@@ -13,7 +12,6 @@
     gap: var(--space-20);
   }
 
-  .heading :is(h1, p),
   .panel :is(h2, p) {
     margin: 0;
   }
@@ -82,6 +80,7 @@
 
   .lineAmount {
     font-size: var(--font-size-16);
+    font-variant-numeric: tabular-nums;
   }
 
   .totals {
@@ -93,6 +92,7 @@
   .total strong {
     color: var(--color-checkout-amount);
     font-size: var(--font-size-24);
+    font-variant-numeric: tabular-nums;
   }
 
   .problem,

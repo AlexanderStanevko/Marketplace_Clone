@@ -19,15 +19,19 @@ export function ProductDetailPage({ homeTo }: ProductDetailPageProps) {
   const slug = useParams()[productSlugParam] ?? '';
   const query = useQuery(productDetailQuery(slug));
   const detail = query.data;
+  const preview = query.isPlaceholderData
+    ? detail?.variants.find((variant) => variant.slug === slug)
+    : undefined;
+  const name = preview?.name ?? detail?.product.name;
   const missing = query.error instanceof ApiError && query.error.code === publicErrorCodes.notFound;
 
   return (
     <div className={styles.page}>
-      {detail && !missing && <ProductBackdrop key={detail.product.id} {...detail} />}
+      {detail && !missing && <ProductBackdrop key={detail.product.catalogItemId} {...detail} />}
       <Container className={styles.content}>
         <title>
           {t('pageTitle', {
-            product: detail?.product.name ?? t(missing ? 'unavailableTitle' : 'detailsTitle'),
+            product: name ?? t(missing ? 'unavailableTitle' : 'detailsTitle'),
             brand: shell('brand'),
           })}
         </title>
@@ -39,7 +43,7 @@ export function ProductDetailPage({ homeTo }: ProductDetailPageProps) {
             <li>
               <Link to={catalogPath}>{shell('catalog')}</Link>
             </li>
-            {detail && <li aria-current="page">{detail.product.name}</li>}
+            {name && <li aria-current="page">{name}</li>}
           </ol>
         </nav>
         {query.isPending && <RequestState kind="loading" />}
@@ -53,7 +57,7 @@ export function ProductDetailPage({ homeTo }: ProductDetailPageProps) {
         {query.isError && !missing && (
           <RequestState kind="error" error={query.error} retry={() => void query.refetch()} />
         )}
-        {detail && !missing && <OfferSelection key={detail.product.id} detail={detail} />}
+        {detail && !missing && <OfferSelection detail={detail} preview={preview} />}
       </Container>
     </div>
   );

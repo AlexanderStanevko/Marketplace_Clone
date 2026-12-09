@@ -33,12 +33,28 @@
   }
 
   .results {
-    display: flex;
+    display: grid;
     min-inline-size: 0;
     grid-area: results;
-    flex-direction: column;
     align-self: stretch;
+  }
+
+  .resultContent {
+    display: flex;
+    min-inline-size: 0;
+    grid-area: 1 / 1;
+    flex-direction: column;
     gap: var(--layout-grid-gap);
+  }
+
+  .resultContent[inert] {
+    opacity: var(--opacity-disabled);
+  }
+
+  .resultsProgress {
+    z-index: 1;
+    grid-area: 1 / 1;
+    align-self: start;
   }
 
   @media (min-width: 64rem) {

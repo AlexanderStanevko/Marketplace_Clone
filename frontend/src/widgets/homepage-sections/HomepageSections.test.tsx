@@ -24,7 +24,7 @@ const banner = {
 };
 
 describe('homepage sections', () => {
-  it('keeps API order, omits ready empty sections and displays a failed provider', () => {
+  it('keeps configured empty product sections in API order and distinguishes failed providers', () => {
     const data = parseHomepage({
       sections: [
         { ...sectionBase, id: '00000014-0000-4000-8000-000000000002', type: 'BEST_SELLERS' },
@@ -35,6 +35,7 @@ describe('homepage sections', () => {
           type: 'DEALS',
           status: 'unavailable',
         },
+        { ...sectionBase, id: '00000014-0000-4000-8000-000000000004', type: 'NEW_ARRIVALS' },
       ],
     });
 
@@ -47,9 +48,30 @@ describe('homepage sections', () => {
     );
 
     expect(markup.indexOf(banner.title)).toBeLessThan(markup.indexOf('Deals'));
-    expect(markup).not.toContain('Best sellers');
+    expect(markup.indexOf('Best sellers')).toBeLessThan(markup.indexOf(banner.title));
+    expect(markup).toContain('No recent best sellers');
+    expect(markup).toContain('Popular products will appear here.');
+    expect(markup).toContain('No new arrivals yet');
+    expect(markup).toContain('New products will appear here.');
     expect(markup).toContain('This collection is temporarily unavailable.');
-    expect(markup).toContain('Browse catalog');
+    expect(markup.match(/Browse catalog/gu)).toHaveLength(1);
+  });
+
+  it('renders a compact notice for an empty deals collection', () => {
+    const data = parseHomepage({ sections: [{ ...sectionBase, type: 'DEALS' }] });
+    const markup = renderToStaticMarkup(
+      <I18nextProvider i18n={i18n}>
+        <HomepageSections {...data} catalogTo={banner.targetPath} />
+      </I18nextProvider>,
+    );
+
+    expect(markup).toContain('Deals');
+    expect(markup).toContain('No active deals');
+    expect(markup).toContain('Check back later for new offers.');
+    expect(markup).toContain('<svg');
+    expect(markup).not.toContain('Browse catalog');
+    expect(markup).not.toContain('temporarily unavailable');
+    expect(markup).not.toContain('<article');
   });
 
   it('rejects external banner targets and failed sections containing payloads', () => {

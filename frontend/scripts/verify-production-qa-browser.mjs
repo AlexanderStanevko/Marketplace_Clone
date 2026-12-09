@@ -35,10 +35,22 @@ function row(page, name) {
 
 async function add(page, slug, count) {
   await page.goto(origin + '/products/' + slug);
-  await page.getByRole('button', { name: 'Add to cart', exact: true }).click();
+  const button = page.getByRole('button', { name: 'Add to cart', exact: true });
+  const before = await button.boundingBox();
+  assert.ok(before);
+  const hold = await holdRequest(page, preview);
+  await button.click();
+  try {
+    await hold.request;
+    await button.locator('xpath=self::*[@aria-busy="true"]').waitFor(timeout);
+    assert.deepEqual(await button.boundingBox(), before);
+  } finally {
+    hold.release();
+  }
   await page
     .getByRole('link', { name: `Cart, ${count} item${count === 1 ? '' : 's'}` })
     .waitFor(timeout);
+  assert.deepEqual(await button.boundingBox(), before);
 }
 
 async function holdRequest(page, pattern) {
@@ -61,7 +73,9 @@ async function summary(page) {
   const button = panel.getByRole('button', { name: 'Continue to checkout' });
   assert.equal(await button.isEnabled(), true);
   assert.equal(await panel.getByText(/remove unavailable items to continue/i).count(), 0);
-  return { height: (await panel.boundingBox()).height, text: await panel.innerText() };
+  const [panelBox, buttonBox] = await Promise.all([panel.boundingBox(), button.boundingBox()]);
+  assert.ok(panelBox && buttonBox);
+  return { panelBox, buttonBox, text: await panel.innerText() };
 }
 
 async function waitForControls(active) {
@@ -89,7 +103,10 @@ async function guestEdits(page) {
   }
   await first.count(2);
   await waitForControls(first);
-  assert.equal((await summary(page)).height, initial.height);
+  const updated = await summary(page);
+  assert.deepEqual(updated.panelBox, initial.panelBox);
+  assert.deepEqual(updated.buttonBox, initial.buttonBox);
+  assert.notEqual(updated.text, initial.text);
   await page.route(preview, (route) => route.abort(), { times: 1 });
   await first.minus.click();
   await first.item.getByRole('alert').waitFor(timeout);
@@ -170,7 +187,9 @@ async function accountEdits(page) {
   await first.count(2);
   await second.item.waitFor({ state: 'detached', ...timeout });
   assert.deepEqual(writes, ['PATCH', 'DELETE']);
-  assert.equal((await summary(page)).height, initial.height);
+  const updated = await summary(page);
+  assert.deepEqual(updated.panelBox, initial.panelBox);
+  assert.deepEqual(updated.buttonBox, initial.buttonBox);
   await first.minus.click();
   await first.count(1);
   await waitForControls(first);

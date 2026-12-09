@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { ShoppableProductGrid } from '@/features/cart';
-import { ActionLink, Artwork, RequestState } from '@/shared/ui';
+import { ActionLink, Artwork, EmptyState, RequestState } from '@/shared/ui';
 
 import {
   homepageSectionStatuses,
@@ -19,10 +19,31 @@ const defaultTitles = {
   [homepageSectionTypes.newArrivals]: 'newArrivals',
 } as const;
 
+const emptyCollections = {
+  [homepageSectionTypes.bestSellers]: {
+    title: 'emptyBestSellers',
+    description: 'emptyBestSellersDescription',
+    icon: 'M4 20h16M6 17v-4m6 4V8m6 9V4',
+  },
+  [homepageSectionTypes.deals]: {
+    title: 'emptyDeals',
+    description: 'emptyDealsDescription',
+    icon: 'M3 4h8l10 10-7 7L4 11V4Zm4 4h.01',
+  },
+  [homepageSectionTypes.newArrivals]: {
+    title: 'emptyNewArrivals',
+    description: 'emptyNewArrivalsDescription',
+    icon: 'M4 8l8-4 8 4v9l-8 4-8-4V8Zm0 0 8 4 8-4m-8 4v9',
+  },
+} as const;
+
 export function HomepageSections({ sections, catalogTo }: HomepageSectionsProps) {
   const { t } = useTranslation('homepage');
   const visible = sections.filter(
-    (section) => section.status === homepageSectionStatuses.unavailable || section.items.length > 0,
+    (section) =>
+      section.type !== homepageSectionTypes.hero ||
+      section.status === homepageSectionStatuses.unavailable ||
+      section.items.length > 0,
   );
 
   if (visible.length === 0) {
@@ -65,10 +86,31 @@ export function HomepageSections({ sections, catalogTo }: HomepageSectionsProps)
           );
         }
 
+        const empty = emptyCollections[section.type];
         return (
           <section className={styles.section} key={section.id} aria-labelledby={headingId}>
             <h2 id={headingId}>{heading}</h2>
-            <ShoppableProductGrid products={section.items} layout="collection" />
+            {section.items.length > 0 ? (
+              <ShoppableProductGrid products={section.items} layout="collection" />
+            ) : (
+              <EmptyState
+                compact
+                title={t(empty.title)}
+                description={t(empty.description)}
+                icon={
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d={empty.icon} />
+                  </svg>
+                }
+              />
+            )}
           </section>
         );
       })}

@@ -1,21 +1,4 @@
 @layer components {
-  .trigger {
-    gap: var(--space-5);
-  }
-
-  .chevron {
-    flex: none;
-    inline-size: var(--space-7);
-    block-size: var(--space-7);
-    border-inline-end: var(--border-width-default) solid currentColor;
-    border-block-end: var(--border-width-default) solid currentColor;
-    transform: translateY(-25%) rotate(45deg);
-  }
-
-  [open] > .trigger .chevron {
-    transform: translateY(25%) rotate(225deg);
-  }
-
   .panel {
     gap: 0;
     padding: var(--space-5);

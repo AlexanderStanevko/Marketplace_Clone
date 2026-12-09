@@ -6,7 +6,7 @@ import type { DetailContentProps } from './detail.types';
 
 import styles from './DetailContent.module.css';
 
-export function DetailContent({ detail }: DetailContentProps) {
+export function DetailContent({ detail, pending }: DetailContentProps) {
   const { t, i18n } = useTranslation('product');
   const { product, description, genres, artwork } = detail;
   const { game } = detail.characteristics;
@@ -23,7 +23,7 @@ export function DetailContent({ detail }: DetailContentProps) {
   ].filter(({ value }) => value);
 
   return (
-    <div className={styles.details}>
+    <div className={styles.details} inert={pending}>
       <section>
         <h2>{t('about')}</h2>
         <p className={styles.description}>{description}</p>

@@ -19,7 +19,6 @@ SELECT sqlc.embed(summary),
                  WHERE offer_id = summary.lowest_priced_offer_id), 0)::bigint AS available_quantity
 FROM marketplace_completed_units() AS sales(product_id, sold_units)
 JOIN catalog_priced_summaries summary ON summary.id = sales.product_id
-WHERE summary.price_minor IS NOT NULL
 ORDER BY sales.sold_units DESC, summary.id
 LIMIT sqlc.arg(item_limit)::integer;
 
@@ -38,6 +37,5 @@ SELECT sqlc.embed(summary),
        coalesce((SELECT available_quantity FROM marketplace_offer_availability
                  WHERE offer_id = summary.lowest_priced_offer_id), 0)::bigint AS available_quantity
 FROM catalog_priced_summaries summary
-WHERE summary.price_minor IS NOT NULL
 ORDER BY summary.created_at DESC, summary.id DESC
 LIMIT sqlc.arg(item_limit)::integer;

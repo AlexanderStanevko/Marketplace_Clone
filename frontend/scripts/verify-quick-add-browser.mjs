@@ -239,6 +239,7 @@ async function signedIn() {
   const after = await (await page.request.get(origin + api + '/cart')).json();
   assert.deepEqual(after, before);
   assert.deepEqual(reads, [api + '/auth/me', api + '/auth/me', api + '/auth/me']);
+  await page.unrouteAll({ behavior: 'wait' });
   await context.close();
 }
 

@@ -57,50 +57,57 @@ export function CatalogPage() {
           controlsClassName={styles.controls}
         />
         <div className={styles.results}>
-          {query.isPending && <RequestState kind="loading" />}
-          {query.isError && (
-            <RequestState kind="error" error={query.error} retry={() => void query.refetch()} />
-          )}
-          {query.data &&
-            (query.data.items.length > 0 ? (
-              <>
-                <ShoppableProductGrid products={query.data.items} layout="catalog" />
-                <CatalogPagination
-                  page={page}
-                  hasNext={query.data.hasNext}
-                  onPageChange={(number) => void navigate(pageLink(number))}
-                />
-              </>
-            ) : (
-              <EmptyState
-                title={t(`${emptyState}.title`)}
-                description={t(`${emptyState}.message`)}
-                icon={
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                  >
-                    <circle cx="10.5" cy="10.5" r="6.5" />
-                    <path d="m16 16 4 4" />
-                  </svg>
-                }
-              >
-                {laterPage ? (
-                  <ActionLink variant="quiet" to={pageLink(firstCatalogPage)}>
-                    {t('emptyPage.recover')}
-                  </ActionLink>
-                ) : (
-                  criteria.query && (
-                    <ActionLink variant="quiet" to={{ search: newCatalogSearch('') }}>
-                      {t('clearSearch')}
+          <div className={styles.resultContent} inert={query.isPlaceholderData}>
+            {query.isPending && <RequestState kind="loading" />}
+            {query.isError && (
+              <RequestState kind="error" error={query.error} retry={() => void query.refetch()} />
+            )}
+            {query.data &&
+              (query.data.items.length > 0 ? (
+                <>
+                  <ShoppableProductGrid products={query.data.items} layout="catalog" />
+                  <CatalogPagination
+                    page={query.data.page}
+                    hasNext={query.data.hasNext}
+                    onPageChange={(number) => void navigate(pageLink(number))}
+                  />
+                </>
+              ) : (
+                <EmptyState
+                  title={t(`${emptyState}.title`)}
+                  description={t(`${emptyState}.message`)}
+                  icon={
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                    >
+                      <circle cx="10.5" cy="10.5" r="6.5" />
+                      <path d="m16 16 4 4" />
+                    </svg>
+                  }
+                >
+                  {laterPage ? (
+                    <ActionLink variant="quiet" to={pageLink(firstCatalogPage)}>
+                      {t('emptyPage.recover')}
                     </ActionLink>
-                  )
-                )}
-              </EmptyState>
-            ))}
+                  ) : (
+                    criteria.query && (
+                      <ActionLink variant="quiet" to={{ search: newCatalogSearch('') }}>
+                        {t('clearSearch')}
+                      </ActionLink>
+                    )
+                  )}
+                </EmptyState>
+              ))}
+          </div>
+          {query.isPlaceholderData && (
+            <div className={styles.resultsProgress}>
+              <RequestState kind="loading" />
+            </div>
+          )}
         </div>
       </div>
     </Container>

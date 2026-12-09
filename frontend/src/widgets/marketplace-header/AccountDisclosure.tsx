@@ -47,10 +47,9 @@ export function AccountDisclosure({ name, pending, error, onSignOut }: AccountDi
 
   return (
     <details ref={ref} className={control.account}>
-      <summary ref={summary} className={`${control.control} ${styles.trigger}`}>
+      <summary ref={summary} className={`${control.control} ${control.accountTrigger}`}>
         <span className={icons.person} aria-hidden="true" />
         <span className={control.label}>{shell('account')}</span>
-        <span className={styles.chevron} aria-hidden="true" />
       </summary>
       <div className={`${control.panel} ${styles.panel}`}>
         <div className={styles.identity}>

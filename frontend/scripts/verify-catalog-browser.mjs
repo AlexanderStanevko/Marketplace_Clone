@@ -23,6 +23,13 @@ async function settledProducts(page) {
   await page.locator('article').first().waitFor();
 }
 
+function documentBox(locator) {
+  return locator.evaluate((element) => {
+    const { x, y, width, height } = element.getBoundingClientRect();
+    return { x: x + scrollX, y: y + scrollY, width, height };
+  });
+}
+
 async function catalogRead(page, action, parameters = {}) {
   const [response] = await Promise.all([
     page.waitForResponse((candidate) => {
@@ -88,9 +95,35 @@ async function verifyCatalog(page) {
   const sidebar = page.getByRole('complementary', { name: 'Filters' });
   assert.equal(await sidebar.getByRole('checkbox', { name: 'Steam' }).isChecked(), true);
   assert.equal(await sidebar.getByRole('checkbox', { name: 'Console' }).isChecked(), true);
-  await catalogRead(page, () => sidebar.getByRole('checkbox', { name: 'Global' }).click(), {
-    region: 'global',
-  });
+  const started = Promise.withResolvers();
+  const release = Promise.withResolvers();
+  await page.route(
+    '**' + products + '?*region=global*',
+    async (route) => {
+      started.resolve();
+      await release.promise;
+      await route.continue();
+    },
+    { times: 1 },
+  );
+  const firstCard = page.locator('main article').first();
+  const [sortBox, cardBox] = await Promise.all([documentBox(sort), documentBox(firstCard)]);
+  await catalogRead(
+    page,
+    async () => {
+      await sidebar.getByRole('checkbox', { name: 'Global' }).click();
+      try {
+        await started.promise;
+        await page.getByText('Loading marketplace data…', { exact: true }).waitFor();
+        assert.deepEqual(await documentBox(sort), sortBox);
+        assert.deepEqual(await documentBox(firstCard), cardBox);
+        assert.equal(await firstCard.evaluate((card) => !!card.closest('[inert]')), true);
+      } finally {
+        release.resolve();
+      }
+    },
+    { region: 'global' },
+  );
   await catalogRead(
     page,
     async () => {

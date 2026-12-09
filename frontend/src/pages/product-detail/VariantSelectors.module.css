@@ -45,4 +45,10 @@
     color: var(--color-action-primary);
     font-weight: var(--font-weight-bold);
   }
+
+  .choice:any-link::after {
+    min-block-size: 1lh;
+    font-size: var(--font-size-12);
+    content: '';
+  }
 }

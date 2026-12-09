@@ -96,11 +96,9 @@ export function CatalogFiltersPanel({
           >
             <span className={toolbar.filterIcon} aria-hidden="true" />
             {t('filter.heading')}
-            {count > 0 && (
-              <span className={toolbar.count} aria-hidden="true">
-                {count}
-              </span>
-            )}
+            <span className={toolbar.count} aria-hidden="true" data-empty={count === 0}>
+              {count}
+            </span>
           </button>
           <CatalogSortControl sort={sort} onChange={onSortChange} />
         </div>

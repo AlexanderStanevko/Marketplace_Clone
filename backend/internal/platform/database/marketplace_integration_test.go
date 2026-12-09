@@ -80,7 +80,7 @@ func TestMarketplaceCatalogPagesWithRestrictedRuntime(t *testing.T) {
 		t.Fatalf("unexpected deals: %v", err)
 	}
 	arrivals, err := reads.NewArrivals(t.Context(), 2)
-	if err != nil || len(arrivals) != 2 || arrivals[0].Slug != "cloud-atlas-pass-annual" {
+	if err != nil || len(arrivals) != 2 || arrivals[0].Slug != "canvas-workshop-global" || arrivals[0].Available() {
 		t.Fatalf("unexpected arrivals: %v", err)
 	}
 	source := content.New(dbgen.New(runtime))

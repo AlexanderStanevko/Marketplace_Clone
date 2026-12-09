@@ -84,7 +84,10 @@
   }
 
   .unavailable {
-    color: var(--color-text-secondary);
+    display: inline-flex;
+    min-block-size: calc(var(--font-size-22) * var(--line-height-base));
+    align-items: center;
+    color: var(--color-stock-unavailable);
     font-weight: var(--font-weight-bold);
   }
 

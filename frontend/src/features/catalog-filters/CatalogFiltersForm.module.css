@@ -49,6 +49,7 @@
   .scrollOptions {
     max-block-size: 20rem;
     overflow: auto;
+    scrollbar-gutter: stable;
   }
 
   .option {

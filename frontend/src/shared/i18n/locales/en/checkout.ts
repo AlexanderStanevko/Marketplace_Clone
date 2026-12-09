@@ -1,6 +1,5 @@
 export const checkout = {
   heading: 'Checkout',
-  checkoutIntro: 'Review your items before placing your order.',
   navigation: 'Checkout navigation',
   orders: 'My orders',
   orderDetails: 'Order details',
