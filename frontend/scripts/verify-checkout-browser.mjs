@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { mkdir } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const [origin, playwrightModule, output, mode = 'production'] = process.argv.slice(2);
-assert.ok(origin && playwrightModule && output);
+const [origin, playwrightModule, mode = 'production'] = process.argv.slice(2);
+assert.ok(origin && playwrightModule);
 const playwright = await import(pathToFileURL(resolve(playwrightModule)).href);
 const browser = await (playwright.default ?? playwright).chromium.launch();
 const checkout = '/api/v1/checkout';
@@ -13,7 +12,7 @@ const orders = '/api/v1/orders';
 const password = 'Synthetic buyer password';
 const product = '/products/neon-harbor-steam-global';
 const draftStorage = 'marketplace-cart-operation';
-const screenshots = [390, 768, 1440, 1920];
+const widths = [390, 768, 1440, 1920];
 
 async function signUp(page) {
   await page.getByRole('textbox', { name: 'Display name' }).fill('Checkout Synthetic Buyer');
@@ -25,12 +24,14 @@ async function signUp(page) {
   await page.getByRole('button', { name: 'Create account', exact: true }).click();
 }
 
-async function capture(page, name) {
-  // oxlint-disable eslint/no-await-in-loop -- One page must settle at each viewport before capture.
-  for (const width of screenshots) {
+async function verifyLayout(page, view) {
+  // oxlint-disable eslint/no-await-in-loop -- Check each viewport sequentially on the same page.
+  for (const width of widths) {
     await page.setViewportSize({ width, height: 980 });
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    await page.screenshot({ path: join(output, `${name}-${width}.png`), fullPage: true });
+    assert.ok(
+      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+      `${view} overflows at ${width}px`,
+    );
   }
   // oxlint-enable eslint/no-await-in-loop
 }
@@ -218,12 +219,12 @@ async function verify() {
   await page.getByRole('button', { name: 'Prepare a new quote' }).click();
   await confirm.waitFor();
   assert.equal(quoteRequests.length, 2);
-  await capture(page, 'checkout');
+  await verifyLayout(page, 'checkout');
 
   await page.getByRole('radio', { name: 'Simulate decline' }).check();
   await confirm.click();
   await page.getByText('Payment declined', { exact: true }).waitFor();
-  await capture(page, 'payment-declined');
+  await verifyLayout(page, 'payment-declined');
   const afterDecline = await context.request.get(origin + '/api/v1/cart');
   assert.equal((await afterDecline.json()).quantity, 1);
 
@@ -234,7 +235,7 @@ async function verify() {
   await page.getByRole('link', { name: 'My orders', exact: true }).click();
   const orderLink = page.getByRole('link', { name: /^View order #/u });
   await orderLink.waitFor();
-  await capture(page, 'my-orders');
+  await verifyLayout(page, 'my-orders');
   await page.goBack();
   await page.getByRole('button', { name: 'Retry confirmation' }).click();
   await page.getByRole('heading', { name: 'Thank you for your purchase' }).waitFor();
@@ -242,7 +243,7 @@ async function verify() {
   assert.notEqual(attempts[1].key, attempts[2].key);
   assert.ok(attempts[2].key === attempts[3].key && attempts[2].payload === attempts[3].payload);
 
-  await capture(page, 'purchase-completed');
+  await verifyLayout(page, 'purchase-completed');
   const orderID = new URL(page.url()).pathname.split('/').at(-1);
   const ordinary = await (await context.request.get(origin + orders + '/' + orderID)).json();
   assert.ok(ordinary.data.items.every((line) => !('value' in line) && !('keys' in line)));
@@ -262,7 +263,7 @@ async function verify() {
   assert.equal(await orderLink.count(), 1);
   await orderLink.click();
   await page.getByRole('heading', { name: /^Order #/u }).waitFor();
-  await capture(page, 'order-details');
+  await verifyLayout(page, 'order-details');
   await verifyLongKeys(page, orderID, ordinary);
   const orderURL = new URL(page.url());
   assert.equal(await page.locator('code').count(), 0);
@@ -290,7 +291,6 @@ async function verify() {
 }
 
 try {
-  await mkdir(output, { recursive: true });
   await verify();
 } finally {
   await browser.close();

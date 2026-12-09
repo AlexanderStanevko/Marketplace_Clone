@@ -12,6 +12,15 @@ coverage/
 bin/
 playwright-report/
 test-results/
+# Generated review captures. Retain the images linked directly from AI transcripts.
+/docs/screenshots/**/*.png
+!/docs/screenshots/task-004/marketplace-390.png
+!/docs/screenshots/task-004/marketplace-768.png
+!/docs/screenshots/task-004/marketplace-1440.png
+!/docs/screenshots/task-004/marketplace-1920.png
+!/docs/screenshots/task-005/catalog-390.png
+!/docs/screenshots/task-005/homepage-1440.png
+/docs/screenshots/task-004/README.md
 reports/
 *.zip
 *.log

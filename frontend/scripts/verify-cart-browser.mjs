@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { mkdir } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const [origin, playwrightModule, output] = process.argv.slice(2);
-assert.ok(origin && playwrightModule && output);
+const [origin, playwrightModule] = process.argv.slice(2);
+assert.ok(origin && playwrightModule);
 const playwright = await import(pathToFileURL(resolve(playwrightModule)).href);
 const { chromium } = playwright.default ?? playwright;
 const browser = await chromium.launch();
@@ -36,11 +35,10 @@ async function signOut(page) {
   await page.getByRole('link', { name: 'Sign in' }).waitFor();
 }
 
-async function capture(page, width) {
+async function verifyLayout(page, width) {
   await page.setViewportSize({ width, height: 980 });
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   assert.equal(await page.getByRole('button', { name: 'Continue to checkout' }).isEnabled(), true);
-  await page.screenshot({ path: join(output, `cart-${width}.png`), fullPage: true });
 }
 
 async function loseCommittedEdit(route) {
@@ -162,10 +160,10 @@ async function verify() {
   assert.equal(await add.isDisabled(), true);
   await cartLink(page, 3).click();
   await page.getByText('Sold by Relay Digital').waitFor();
-  await capture(page, 390);
-  await capture(page, 768);
-  await capture(page, 1440);
-  await capture(page, 1920);
+  await verifyLayout(page, 390);
+  await verifyLayout(page, 768);
+  await verifyLayout(page, 1440);
+  await verifyLayout(page, 1920);
   await signOut(page);
   await cartLink(page, 0).waitFor();
   assert.equal(await page.getByText('Sold by Relay Digital').count(), 0);
@@ -217,10 +215,9 @@ async function verify() {
 }
 
 try {
-  await mkdir(output, { recursive: true });
   await verify();
   console.log(
-    'Live cart, responsive screenshots, protected writes, lost merge replay and ambiguous PATCH/DELETE reconciliation passed.',
+    'Live cart, responsive layout, protected writes, lost merge replay and ambiguous PATCH/DELETE reconciliation passed.',
   );
 } finally {
   await browser.close();

@@ -277,7 +277,7 @@ Pixel Relay has an independent marketplace shell with a responsive header, main 
 
 - `frontend/src/app/`, `frontend/src/main.tsx` and `frontend/index.html` contain the route composition, provider wiring, stylesheet entry point and favicon reference.
 - `frontend/src/{pages,widgets,shared/ui}/`, the typed English locale resources, and `frontend/public/favicon.png` implement the shell, primitives and artwork. Vitest files cover control semantics and both route outcomes. CSS lives in co-located modules in the established components layer. The design system tokens, API contract, package manifests, backend and database files retain their accepted baseline.
-- Updated the project and frontend README, architecture, design system, testing, roadmap, project tree and AI index. Added four original browser captures. [Task 004 screenshots](screenshots/task-004/README.md)
+- Updated the project and frontend README, architecture, design system, testing, roadmap, project tree and AI index. Added four original browser captures. [Task 004 screenshots](screenshots/task-004/)
 
 ### Executed verification
 

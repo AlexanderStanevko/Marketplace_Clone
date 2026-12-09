@@ -1,15 +1,12 @@
 import assert from 'node:assert/strict';
-import { mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const [origin, playwrightModule, screenshotDirectory] = process.argv.slice(2);
-assert.ok(origin && playwrightModule && screenshotDirectory);
+const [origin, playwrightModule] = process.argv.slice(2);
+assert.ok(origin && playwrightModule);
 const playwright = await import(pathToFileURL(resolve(playwrightModule)).href);
 const { chromium } = playwright.default ?? playwright;
 const browser = await chromium.launch();
-const output = resolve(screenshotDirectory);
-await mkdir(output, { recursive: true });
 
 const slug = 'neon-harbor-steam-global';
 const detailPath = '/products/' + slug;
@@ -348,10 +345,6 @@ try {
             .locator('main img:not([alt=""])')
             .first()
             .evaluate((image) => image.decode());
-          await responsive.screenshot({
-            path: resolve(output, `${width}-product-details.png`),
-            fullPage: true,
-          });
         }
       } finally {
         await responsive.close();

@@ -1,13 +1,9 @@
 import assert from 'node:assert/strict';
-import { mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const [origin, playwrightModule, screenshotDirectory] = process.argv.slice(2);
-assert.ok(
-  origin && playwrightModule && screenshotDirectory,
-  'Supply the local Vite origin, Playwright module and screenshot directory',
-);
+const [origin, playwrightModule] = process.argv.slice(2);
+assert.ok(origin && playwrightModule, 'Supply the local Vite origin and Playwright module');
 const playwright = await import(pathToFileURL(resolve(playwrightModule)).href);
 const { chromium } = playwright.default ?? playwright;
 const api = '/api/v1';
@@ -16,10 +12,8 @@ const suggestions = api + '/search/suggestions';
 const filters = products + '/filters';
 const sessionPath = api + '/auth/me';
 const widths = [390, 600, 768, 864, 1024, 1200, 1440, 1920];
-const screenshots = new Set([390, 768, 1440, 1920]);
+const artworkCheckWidths = new Set([390, 768, 1440, 1920]);
 const browser = await chromium.launch();
-const output = resolve(screenshotDirectory);
-await mkdir(output, { recursive: true });
 
 function isRequest(url, path) {
   return new URL(url).pathname === path;
@@ -245,9 +239,6 @@ async function verifyResponsive(page, width) {
     await opener.click();
     const dialog = page.getByRole('dialog', { name: 'Filters' });
     await dialog.getByRole('checkbox', { name: 'Steam' }).waitFor();
-    if (width === 390) {
-      await page.screenshot({ path: resolve(output, '390-filter-panel.png') });
-    }
     assert.deepEqual(
       requests.filter((path) => path === products),
       [],
@@ -277,13 +268,12 @@ async function verifyResponsive(page, width) {
       .getByRole('checkbox', { name: 'Steam' })
       .waitFor();
   }
-  if (screenshots.has(width)) {
+  if (artworkCheckWidths.has(width)) {
     await page.waitForFunction(() =>
       [...document.querySelectorAll('article img')]
         .filter((image) => image.getBoundingClientRect().top < window.innerHeight)
         .every((image) => image.complete && image.naturalWidth > 0),
     );
-    await page.screenshot({ path: resolve(output, `${width}-catalog.png`) });
   }
   await input.click();
   const [expected] = await Promise.all([
@@ -306,9 +296,6 @@ async function verifyResponsive(page, width) {
     ),
     true,
   );
-  if (width === 1440 || width === 390) {
-    await page.screenshot({ path: resolve(output, `${width}-suggestions.png`) });
-  }
   if (expected) {
     const { items: matches } = await expected.json();
     await options.first().click();

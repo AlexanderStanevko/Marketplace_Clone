@@ -8,6 +8,7 @@ const playwright = await import(pathToFileURL(resolve(playwrightModule)).href);
 const { chromium } = playwright.default ?? playwright;
 const products = '/api/v1/products';
 const filterOptions = products + '/filters';
+const sessionPath = '/api/v1/auth/me';
 const start = '/products?q=harbor&sort=price-desc&pageSize=8';
 const priceDelay = 550;
 const browser = await chromium.launch();
@@ -24,6 +25,10 @@ async function fixture(page, regionCount = 7) {
   const held = Promise.withResolvers();
   await page.route('**/api/v1/**', async (route) => {
     const url = new URL(route.request().url());
+    if (url.pathname === sessionPath) {
+      await route.fulfill({ status: 401, json: { error: { code: 'AUTHENTICATION_REQUIRED' } } });
+      return;
+    }
     if (url.pathname === filterOptions) {
       await route.fulfill({
         json: {
@@ -334,7 +339,9 @@ async function visit(width, exercise) {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
-    if (message.type() === 'error') {
+    const expectedSessionStatus =
+      message.location().url === origin + sessionPath && /status of 401\b/.test(message.text());
+    if (message.type() === 'error' && !expectedSessionStatus) {
       errors.push(message.text());
     }
   });

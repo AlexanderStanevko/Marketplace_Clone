@@ -1,15 +1,12 @@
 import assert from 'node:assert/strict';
-import { mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const [origin, playwrightModule, screenshotDirectory] = process.argv.slice(2);
-assert.ok(origin && playwrightModule && screenshotDirectory);
+const [origin, playwrightModule] = process.argv.slice(2);
+assert.ok(origin && playwrightModule);
 const playwright = await import(pathToFileURL(resolve(playwrightModule)).href);
 const { chromium } = playwright.default ?? playwright;
-const output = resolve(screenshotDirectory);
 const browser = await chromium.launch();
-await mkdir(output, { recursive: true });
 
 const catalog = '/products';
 const activeSearch =
@@ -27,7 +24,7 @@ async function noOverflow(page) {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 }
 
-async function verifyMobile(page, width) {
+async function verifyMobile(page) {
   await page.goto(origin + catalog);
   assert.equal(await heading(page).innerText(), 'Catalog');
   assert.equal(
@@ -61,7 +58,6 @@ async function verifyMobile(page, width) {
     .locator('article img')
     .first()
     .evaluate((image) => image.decode());
-  await page.screenshot({ path: resolve(output, `${width}-mobile-catalog-filters.png`) });
 
   await page.getByRole('button', { name: 'Next page' }).click();
   await page.waitForURL((url) => url.searchParams.get('page') === '2');
@@ -118,7 +114,7 @@ try {
         hasTouch: true,
       });
       try {
-        await verifyMobile(page, width);
+        await verifyMobile(page);
       } finally {
         await page.close();
       }

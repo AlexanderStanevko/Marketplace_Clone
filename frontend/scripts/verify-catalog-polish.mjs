@@ -1,17 +1,11 @@
 import assert from 'node:assert/strict';
-import { mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const [origin, playwrightModule, screenshotDirectory] = process.argv.slice(2);
-assert.ok(
-  origin && playwrightModule && screenshotDirectory,
-  'Supply Vite, Playwright and a screenshot directory',
-);
+const [origin, playwrightModule] = process.argv.slice(2);
+assert.ok(origin && playwrightModule, 'Supply the local Vite origin and Playwright module');
 const playwright = await import(pathToFileURL(resolve(playwrightModule)).href);
 const { chromium } = playwright.default ?? playwright;
-const output = resolve(screenshotDirectory);
-await mkdir(output, { recursive: true });
 
 const catalogApi = '/api/v1/products';
 const sessionPath = '/api/v1/auth/me';
@@ -77,7 +71,7 @@ async function mockCatalog(page) {
   });
 }
 
-async function verifyEmpty(page, width) {
+async function verifyEmpty(page) {
   await page.goto(origin + '/products?q=paper+moons');
   const empty = page.getByRole('region', { name: 'No matching products' });
   await empty.waitFor();
@@ -92,9 +86,6 @@ async function verifyEmpty(page, width) {
   assert.ok(
     region && heading && Math.abs(region.x + region.width / 2 - heading.x - heading.width / 2) <= 1,
   );
-  if (width === 1440) {
-    await page.screenshot({ path: resolve(output, '1440-empty-catalog.png') });
-  }
 
   await page.goto(origin + '/products?q=harbor&platform=steam&sort=price-desc&page=9&pageSize=8');
   const recovery = page.getByRole('link', { name: 'Back to first page' });
@@ -175,9 +166,6 @@ async function verifyPrice(page, width) {
   assert.ok(a && b && a.x + a.width < b.x && Math.abs(a.y - b.y) <= 1);
   assert.equal(await prices.getByText('Min', { exact: true }).count(), 1);
   assert.equal(await prices.getByText('Max', { exact: true }).count(), 1);
-  if (width === 390) {
-    await page.screenshot({ path: resolve(output, '390-price-filter.png') });
-  }
   await min.fill('6.07');
   await min.press('Enter');
   await page.waitForURL((url) => url.searchParams.get('minPrice') === '607');
@@ -211,10 +199,6 @@ async function verifySuggestions(page, width) {
   );
   assert.equal(await list.evaluate((element) => getComputedStyle(element).scrollbarWidth), 'none');
   assert.equal(await list.evaluate((element) => element.scrollWidth === element.clientWidth), true);
-
-  if (width === 768) {
-    await page.screenshot({ path: resolve(output, '768-search-suggestions.png') });
-  }
 
   if (width === 390) {
     const cdp = await page.context().newCDPSession(page);
@@ -276,7 +260,7 @@ async function visit(width) {
   });
   try {
     await mockCatalog(page);
-    await verifyEmpty(page, width);
+    await verifyEmpty(page);
     await verifyPagination(page);
     await verifyPrice(page, width);
     await verifySuggestions(page, width);
@@ -298,7 +282,9 @@ try {
   await visit(768);
   await visit(1440);
   await visit(1920);
-  console.log('Catalog polish passed at 390, 768, 1440 and 1920px. Three screenshots captured.');
+  console.log(
+    'Catalog layout, pagination, price entry and suggestions passed at 390, 768, 1440 and 1920px.',
+  );
 } finally {
   await browser.close();
 }
