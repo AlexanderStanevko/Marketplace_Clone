@@ -3,8 +3,11 @@ import { randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+import { requireLoopbackOrigin } from './browser-test-origin.mjs';
+
 const [origin, playwrightModule] = process.argv.slice(2);
-const target = new URL(origin);
+assert.ok(origin && playwrightModule);
+const target = requireLoopbackOrigin(origin);
 assert.ok(target.protocol === 'https:' && target.hostname === 'localhost');
 const playwright = await import(pathToFileURL(resolve(playwrightModule)).href);
 const { chromium } = playwright.default ?? playwright;
@@ -16,7 +19,7 @@ const edit = '**' + cartAPI + '/items/*';
 const firstProduct = 'Neon Harbor Standard';
 const secondProduct = 'Orbit Store Credit EUR 20';
 const guestStorage = 'marketplace-guest-cart';
-const password = 'Synthetic buyer password';
+const password = randomUUID();
 const timeout = { timeout: 8000 };
 
 function row(page, name) {

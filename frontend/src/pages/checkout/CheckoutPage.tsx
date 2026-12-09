@@ -11,7 +11,7 @@ import { getApiErrorKey } from '@/shared/i18n';
 import { Button, RequestState } from '@/shared/ui';
 
 import { checkoutQuote } from './checkout-api';
-import { paymentOptions } from './checkout-policy';
+import { defaultPaymentSimulation } from './checkout-policy';
 import type { PaymentSimulation } from './checkout.types';
 import { requiresConfirmationReview } from './confirmation-review';
 import { PaymentOptions } from './PaymentOptions';
@@ -27,7 +27,7 @@ export function CheckoutPage() {
   const { user } = useOutletContext<Session>();
   const { key: entry } = useLocation();
   const cart = useCart();
-  const [payment, setPayment] = useState<PaymentSimulation>(paymentOptions[0]);
+  const [payment, setPayment] = useState<PaymentSimulation>(defaultPaymentSimulation);
   const [needsRenewal, setNeedsRenewal] = useState(false);
   const confirmation = useCheckoutConfirmation(user.id, () => setNeedsRenewal(true));
   const { attempt } = confirmation;

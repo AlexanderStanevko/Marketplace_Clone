@@ -6,9 +6,10 @@ export {
   revealPurchasedKeys,
 } from './order-api';
 export type { HistoryEntry, OrderItem, PurchasedKey, Receipt } from './order.types';
-export { isReceipt, owned, positiveInteger, timestamp, unexpected } from './order-validation';
+export { isReceipt } from './order-validation';
 export {
   checkoutPath,
+  orderIdParam,
   orderPath,
   orderRoute,
   ordersPath,

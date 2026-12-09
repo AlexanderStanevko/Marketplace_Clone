@@ -3,8 +3,11 @@ import { randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+import { requireLoopbackOrigin } from './browser-test-origin.mjs';
+
 const [origin, playwrightModule] = process.argv.slice(2);
 assert.ok(origin && playwrightModule);
+requireLoopbackOrigin(origin);
 const playwright = await import(pathToFileURL(resolve(playwrightModule)).href);
 const { chromium } = playwright.default ?? playwright;
 const browser = await chromium.launch();
@@ -192,7 +195,7 @@ async function signedIn() {
     data: {
       displayName: 'Quick Add Buyer',
       email: `quick-add-${randomUUID()}@example.invalid`,
-      password: 'Synthetic browser password',
+      password: randomUUID(),
     },
   });
   assert.equal(login.status(), 201);

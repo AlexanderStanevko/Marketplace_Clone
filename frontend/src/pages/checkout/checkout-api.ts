@@ -1,15 +1,7 @@
 import { queryOptions } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
 
-import {
-  checkoutPath,
-  isReceipt,
-  orderHistory,
-  owned,
-  positiveInteger,
-  timestamp,
-  unexpected,
-} from '@/entities/order';
+import { checkoutPath, isReceipt, orderHistory } from '@/entities/order';
 import { maxMoneyMinor, settlementCurrency } from '@/entities/product';
 import { csrfHeader } from '@/entities/session';
 import {
@@ -23,10 +15,14 @@ import {
   ApiError,
   accountQueryNamespace,
   idempotencyHeader,
+  isPositiveInteger,
   isRecord,
+  isTimestamp,
   isUuid,
   postJSON,
   publicErrorCodes,
+  readOwnedPayload,
+  unexpectedResponse,
 } from '@/shared/api';
 import { requestTimeoutMs } from '@/shared/config';
 
@@ -41,9 +37,9 @@ function isLine(value: unknown): value is CheckoutLine {
   return (
     isRecord(value) &&
     isUuid(value.offerId) &&
-    positiveInteger(value.quantity) &&
+    isPositiveInteger(value.quantity) &&
     value.quantity <= cartLimits.perOffer &&
-    positiveInteger(value.unitPriceMinor) &&
+    isPositiveInteger(value.unitPriceMinor) &&
     value.unitPriceMinor <= maxMoneyMinor &&
     typeof value.productName === 'string' &&
     typeof value.seller === 'string'
@@ -56,10 +52,10 @@ export function parseQuote(value: unknown): CheckoutQuote {
     typeof value.quoteToken !== 'string' ||
     value.quoteToken.length > maxTokenBytes ||
     !tokenPattern.test(value.quoteToken) ||
-    !timestamp(value.expiresAt) ||
-    !positiveInteger(value.cartVersion) ||
+    !isTimestamp(value.expiresAt) ||
+    !isPositiveInteger(value.cartVersion) ||
     value.currency !== settlementCurrency ||
-    !positiveInteger(value.totalMinor) ||
+    !isPositiveInteger(value.totalMinor) ||
     !Array.isArray(value.items) ||
     !value.items.length ||
     value.items.length > cartLimits.offers ||
@@ -72,7 +68,7 @@ export function parseQuote(value: unknown): CheckoutQuote {
     value.items.reduce((sum, line) => sum + line.quantity * line.unitPriceMinor, 0) !==
       value.totalMinor
   ) {
-    return unexpected();
+    return unexpectedResponse();
   }
   return {
     cartVersion: value.cartVersion,
@@ -110,7 +106,7 @@ function requestQuote(client: QueryClient, owner: string) {
         );
       }
       const result = await postJSON(endpoints.quote, {}, { [csrfHeader]: session.csrfToken });
-      return parseQuote(owned(result, owner));
+      return parseQuote(readOwnedPayload(result, owner));
     },
     AbortSignal.timeout(requestTimeoutMs),
   );
@@ -119,7 +115,7 @@ function requestQuote(client: QueryClient, owner: string) {
 export function confirmQuote(client: QueryClient, owner: string, attempt: CheckoutAttempt) {
   return withCheckoutCart(client, owner, async (session) => {
     const { key, ...input } = attempt;
-    const value = owned(
+    const value = readOwnedPayload(
       await postJSON(endpoints.confirm, input, {
         [csrfHeader]: session.csrfToken,
         [idempotencyHeader]: key,
@@ -127,7 +123,7 @@ export function confirmQuote(client: QueryClient, owner: string, attempt: Checko
       owner,
     );
     if (!isReceipt(value)) {
-      return unexpected();
+      return unexpectedResponse();
     }
     refreshAfterPurchase(client, owner);
     return value;

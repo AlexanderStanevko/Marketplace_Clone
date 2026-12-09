@@ -1,15 +1,15 @@
 import { queryOptions } from '@tanstack/react-query';
 
-import { accountQueryNamespace, getJSON, isRecord, isUuid } from '@/shared/api';
-
 import {
-  orderPageSize,
-  owned,
-  parseHistoryEntry,
-  parseKeys,
-  parseOrder,
-  unexpected,
-} from './order-validation';
+  accountQueryNamespace,
+  getJSON,
+  isRecord,
+  isUuid,
+  readOwnedPayload,
+  unexpectedResponse,
+} from '@/shared/api';
+
+import { orderPageSize, parseHistoryEntry, parseKeys, parseOrder } from './order-validation';
 import { orderPath, ordersPath } from './routes';
 
 const orderPolicy = { staleTime: 30_000, retry: false } as const;
@@ -24,16 +24,16 @@ export function orderHistory(owner: string, cursor?: string) {
     ...orderPolicy,
     queryKey: [...orderScope(owner), 'history', cursor ?? null],
     queryFn: async ({ signal }) => {
-      const data = owned(await getJSON(path, signal), owner);
+      const data = readOwnedPayload(await getJSON(path, signal), owner);
       if (!isRecord(data) || !Array.isArray(data.items) || data.items.length > orderPageSize) {
-        return unexpected();
+        return unexpectedResponse();
       }
       const items = data.items.map(parseHistoryEntry);
       if (
         data.nextCursor !== null &&
         (!isUuid(data.nextCursor) || items.at(-1)?.id !== data.nextCursor)
       ) {
-        return unexpected();
+        return unexpectedResponse();
       }
       return { items, nextCursor: data.nextCursor };
     },
@@ -45,10 +45,10 @@ export function orderDetails(owner: string, id: string) {
     ...orderPolicy,
     queryKey: [...orderScope(owner), 'detail', id],
     queryFn: async ({ signal }) =>
-      parseOrder(owned(await getJSON(orderPath(id), signal), owner), id),
+      parseOrder(readOwnedPayload(await getJSON(orderPath(id), signal), owner), id),
   });
 }
 
 export async function revealPurchasedKeys(owner: string, id: string, signal: AbortSignal) {
-  return parseKeys(owned(await getJSON(orderPath(id) + '/keys', signal), owner));
+  return parseKeys(readOwnedPayload(await getJSON(orderPath(id) + '/keys', signal), owner));
 }

@@ -1,11 +1,12 @@
 import {
-  ApiError,
   cartLimits,
-  clientErrorCodes,
+  isPositiveInteger,
   isRecord,
+  isTimestamp,
   isUuid,
   maxMoneyMinor,
   settlementCurrency,
+  unexpectedResponse,
 } from '@/shared/api';
 import { isArtworkPath } from '@/shared/ui';
 
@@ -14,25 +15,6 @@ import type { HistoryEntry, OrderItem, OrderPreview, PurchasedKey, Receipt } fro
 const maxOrderTotal = maxMoneyMinor * cartLimits.units;
 const previewLimit = 3;
 export const orderPageSize = 20;
-
-export function unexpected(): never {
-  throw new ApiError(clientErrorCodes.unexpected);
-}
-
-export function owned(value: unknown, owner: string): unknown {
-  if (!isRecord(value) || value.ownerId !== owner) {
-    return unexpected();
-  }
-  return value.data;
-}
-
-export function positiveInteger(value: unknown): value is number {
-  return typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
-}
-
-export function timestamp(value: unknown): value is string {
-  return typeof value === 'string' && Number.isFinite(Date.parse(value));
-}
 
 function nonempty(value: unknown): value is string {
   return typeof value === 'string' && value.length > 0;
@@ -49,7 +31,7 @@ function validPreview(value: unknown): value is OrderPreview {
 
 export function parseHistoryEntry(value: unknown): HistoryEntry {
   if (!isRecord(value) || !isReceipt(value)) {
-    return unexpected();
+    return unexpectedResponse();
   }
   const { totalQuantity, lineCount, preview, ...receipt } = value;
   if (
@@ -60,9 +42,9 @@ export function parseHistoryEntry(value: unknown): HistoryEntry {
     return receipt;
   }
   if (
-    !positiveInteger(totalQuantity) ||
+    !isPositiveInteger(totalQuantity) ||
     totalQuantity > cartLimits.units ||
-    !positiveInteger(lineCount) ||
+    !isPositiveInteger(lineCount) ||
     lineCount > cartLimits.offers ||
     lineCount > totalQuantity ||
     totalQuantity > lineCount * cartLimits.perOffer ||
@@ -71,7 +53,7 @@ export function parseHistoryEntry(value: unknown): HistoryEntry {
     !preview.every(validPreview) ||
     new Set(preview.map(({ id }) => id)).size !== preview.length
   ) {
-    return unexpected();
+    return unexpectedResponse();
   }
   return { ...receipt, totalQuantity, lineCount, preview };
 }
@@ -82,11 +64,11 @@ export function isReceipt(value: unknown): value is Receipt {
     isUuid(value.id) &&
     typeof value.orderNumber === 'string' &&
     /^[1-9][0-9]*$/u.test(value.orderNumber) &&
-    positiveInteger(value.totalMinor) &&
+    isPositiveInteger(value.totalMinor) &&
     value.totalMinor <= maxOrderTotal &&
     value.currency === settlementCurrency &&
     value.status === 'COMPLETED' &&
-    timestamp(value.createdAt)
+    isTimestamp(value.createdAt)
   );
 }
 
@@ -99,11 +81,11 @@ function isLine(value: unknown): value is OrderItem {
     nonempty(value.seller) &&
     nonempty(value.platform) &&
     nonempty(value.region) &&
-    positiveInteger(value.quantity) &&
+    isPositiveInteger(value.quantity) &&
     value.quantity <= cartLimits.perOffer &&
-    positiveInteger(value.unitPriceMinor) &&
+    isPositiveInteger(value.unitPriceMinor) &&
     value.unitPriceMinor <= maxMoneyMinor &&
-    positiveInteger(value.lineTotalMinor) &&
+    isPositiveInteger(value.lineTotalMinor) &&
     (value.imageUrl === null || value.imageUrl === undefined || isArtworkPath(value.imageUrl)) &&
     value.lineTotalMinor === value.quantity * value.unitPriceMinor
   );
@@ -122,7 +104,7 @@ export function parseOrder(value: unknown, id: string) {
     value.items.reduce((sum, line) => sum + line.quantity, 0) > cartLimits.units ||
     value.items.reduce((sum, line) => sum + line.lineTotalMinor, 0) !== value.order.totalMinor
   ) {
-    return unexpected();
+    return unexpectedResponse();
   }
   return { order: value.order, items: value.items };
 }
@@ -138,7 +120,7 @@ export function parseKeys(value: unknown) {
     !value.every(isKey) ||
     new Set(value.map((key) => key.id)).size !== value.length
   ) {
-    return unexpected();
+    return unexpectedResponse();
   }
   return value;
 }

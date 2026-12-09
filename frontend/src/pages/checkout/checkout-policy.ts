@@ -1,6 +1,7 @@
 import { accountQueryNamespace, publicErrorCodes } from '@/shared/api';
 
-export const paymentOptions = ['SUCCESS', 'DECLINE'] as const;
+export const defaultPaymentSimulation = 'SUCCESS';
+export const paymentOptions = [defaultPaymentSimulation, 'DECLINE'] as const;
 export const checkoutAttemptKey = (owner: string) =>
   [accountQueryNamespace, owner, 'checkout-attempt'] as const;
 export const checkoutMutationPolicy = {

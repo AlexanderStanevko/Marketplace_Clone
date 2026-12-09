@@ -1,11 +1,11 @@
 import { QueryClient } from '@tanstack/react-query';
 import { describe, expect, it, vi } from 'vitest';
 
-import { getJSON } from '@/shared/api';
+import { getJSON, readOwnedPayload } from '@/shared/api';
 import type * as apiModule from '@/shared/api';
 
 import { orderHistory } from './order-api';
-import { owned, parseHistoryEntry, parseKeys, parseOrder } from './order-validation';
+import { parseHistoryEntry, parseKeys, parseOrder } from './order-validation';
 
 vi.mock('@/shared/api', async (importOriginal) => ({
   ...(await importOriginal<typeof apiModule>()),
@@ -40,8 +40,10 @@ const detail = {
 
 describe('order responses', () => {
   it('requires the requested session owner and order ID', () => {
-    expect(parseOrder(owned({ ownerId: owner, data: detail }, owner), id)).toEqual(detail);
-    expect(() => owned({ ownerId: id, data: detail }, owner)).toThrow();
+    expect(parseOrder(readOwnedPayload({ ownerId: owner, data: detail }, owner), id)).toEqual(
+      detail,
+    );
+    expect(() => readOwnedPayload({ ownerId: id, data: detail }, owner)).toThrow();
     expect(() => parseOrder(detail, owner)).toThrow();
   });
 

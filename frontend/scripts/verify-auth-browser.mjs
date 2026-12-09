@@ -3,8 +3,11 @@ import { randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+import { requireLoopbackOrigin } from './browser-test-origin.mjs';
+
 const [origin, playwrightModule, buildMode = 'production'] = process.argv.slice(2);
 assert.ok(origin && playwrightModule);
+requireLoopbackOrigin(origin);
 assert.ok(['production', 'development'].includes(buildMode));
 const playwright = await import(pathToFileURL(resolve(playwrightModule)).href);
 const { chromium } = playwright.default ?? playwright;
@@ -14,7 +17,7 @@ const sessionPath = api + 'me';
 const isSession = (entry) => new URL(entry.url()).pathname === sessionPath;
 const account = (page) => page.locator('header summary').filter({ hasText: 'Account' });
 const email = () => `buyer-${randomUUID()}@example.invalid`;
-const password = '  Long 雪 rocket password  ';
+const password = `  ? ${randomUUID()}  `;
 
 function observeSession(page) {
   let started = 0;

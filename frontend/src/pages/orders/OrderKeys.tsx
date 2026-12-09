@@ -20,6 +20,7 @@ export function OrderKeys({ owner, id, items }: OrderKeysProps) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<unknown>();
   const { notice, announce } = useToast();
+  const expanded = keys !== undefined || pending;
   useEffect(() => () => request.current?.abort(), []);
 
   function hide() {
@@ -32,6 +33,7 @@ export function OrderKeys({ owner, id, items }: OrderKeysProps) {
   }
 
   async function reveal() {
+    request.current?.abort();
     const controller = new AbortController();
     request.current = controller;
     setPending(true);
@@ -74,21 +76,17 @@ export function OrderKeys({ owner, id, items }: OrderKeysProps) {
           <p>{t('keyInstructions')}</p>
         </div>
         <Button
-          variant={keys || pending ? 'quiet' : 'primary'}
-          aria-expanded={!!keys || pending || error !== undefined}
+          variant={expanded ? 'quiet' : 'primary'}
+          aria-expanded={expanded}
           aria-controls={contentId}
-          onClick={keys || pending ? hide : () => void reveal()}
+          onClick={expanded ? hide : () => void reveal()}
         >
-          {t(keys || pending ? 'hideKeys' : 'reveal')}
+          {t(expanded ? 'hideKeys' : 'reveal')}
         </Button>
       </header>
-      <div
-        className={styles.content}
-        id={contentId}
-        hidden={!keys && !pending && error === undefined}
-      >
+      {error !== undefined && <p role="alert">{errorText(getApiErrorKey(error))}</p>}
+      <div className={styles.content} id={contentId} hidden={!expanded}>
         {pending && <output>{t('loadingKeys')}</output>}
-        {error !== undefined && <p role="alert">{errorText(getApiErrorKey(error))}</p>}
         {keys && !keys.length && <p>{t('noKeys')}</p>}
         {keys &&
           items.map((item) => {

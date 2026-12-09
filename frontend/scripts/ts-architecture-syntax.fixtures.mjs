@@ -43,3 +43,22 @@ test('reports literal JSX expressions and local types while allowing localized a
     'translate static JSX copy through the shared locale',
   ]);
 });
+
+test('checks static copy returned by logical expressions', () => {
+  const { violations } = inspectTypeScript(
+    'pages/home/ui/Home.tsx',
+    `
+    export const view = <section>
+      <p>{ready && 'Ready'}</p>
+      <p>{title || 'Fallback'}</p>
+      <p>{'Default' ?? title}</p>
+      <p>{'feature' && title}</p>
+      <p>{value + 1}</p>
+    </section>;
+  `,
+  );
+  assert.deepEqual(
+    violations,
+    Array(3).fill('translate static JSX copy through the shared locale'),
+  );
+});

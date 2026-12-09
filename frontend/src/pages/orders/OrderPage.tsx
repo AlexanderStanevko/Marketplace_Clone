@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useOutletContext, useParams } from 'react-router';
 
-import { orderDetails, ordersPath } from '@/entities/order';
+import { orderDetails, orderIdParam, ordersPath } from '@/entities/order';
 import { catalogPath, formatMoney } from '@/entities/product';
 import type { Session } from '@/entities/session';
 import { ApiError, isUuid, publicErrorCodes, settlementCurrency } from '@/shared/api';
@@ -17,7 +17,7 @@ import styles from './OrdersPage.module.css';
 export function OrderPage({ success = false }: OrderPageProps) {
   const { t, i18n } = useTranslation('checkout');
   const session = useOutletContext<Session>();
-  const { orderId } = useParams();
+  const orderId = useParams()[orderIdParam];
   const id = isUuid(orderId) ? orderId.toLowerCase() : undefined;
   const query = useQuery({ ...orderDetails(session.user.id, id ?? ''), enabled: !!id });
   const title = success ? t('success') : t('orderDetails');

@@ -3,8 +3,11 @@ import { randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+import { requireLoopbackOrigin } from './browser-test-origin.mjs';
+
 const [origin, playwrightModule] = process.argv.slice(2);
 assert.ok(origin && playwrightModule);
+requireLoopbackOrigin(origin);
 const playwright = await import(pathToFileURL(resolve(playwrightModule)).href);
 const { chromium } = playwright.default ?? playwright;
 const browser = await chromium.launch();
@@ -13,7 +16,7 @@ const product = '/products/neon-harbor-steam-global';
 const pendingStorage = 'marketplace-cart-operation';
 const guestStorage = 'marketplace-guest-cart';
 const authMe = '/api/v1/auth/me';
-const password = 'Synthetic buyer password';
+const password = randomUUID();
 const close = { timeout: 10_000 };
 
 function cartLink(page, count) {

@@ -16,13 +16,15 @@ function staticCopy(node) {
     return staticCopy(node.whenTrue) || staticCopy(node.whenFalse);
   }
   if (ts.isBinaryExpression(node)) {
-    switch (node.operatorToken.kind) {
-      case ts.SyntaxKind.AmpersandAmpersandToken:
-        return staticCopy(node.right);
-      case ts.SyntaxKind.BarBarToken:
-      case ts.SyntaxKind.QuestionQuestionToken:
-        return staticCopy(node.left) || staticCopy(node.right);
+    const operator = node.operatorToken.kind;
+    if (operator === ts.SyntaxKind.AmpersandAmpersandToken) {
+      return staticCopy(node.right);
     }
+    return (
+      (operator === ts.SyntaxKind.BarBarToken ||
+        operator === ts.SyntaxKind.QuestionQuestionToken) &&
+      (staticCopy(node.left) || staticCopy(node.right))
+    );
   }
   return false;
 }

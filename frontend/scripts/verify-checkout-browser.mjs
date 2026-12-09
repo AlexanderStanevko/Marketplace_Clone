@@ -3,13 +3,16 @@ import { randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+import { requireLoopbackOrigin } from './browser-test-origin.mjs';
+
 const [origin, playwrightModule, mode = 'production'] = process.argv.slice(2);
 assert.ok(origin && playwrightModule);
+requireLoopbackOrigin(origin);
 const playwright = await import(pathToFileURL(resolve(playwrightModule)).href);
 const browser = await (playwright.default ?? playwright).chromium.launch();
 const checkout = '/api/v1/checkout';
 const orders = '/api/v1/orders';
-const password = 'Synthetic buyer password';
+const password = randomUUID();
 const product = '/products/neon-harbor-steam-global';
 const draftStorage = 'marketplace-cart-operation';
 const widths = [390, 768, 1440, 1920];
@@ -75,14 +78,26 @@ async function verifyLongKeys(page, orderID, ordinary) {
     { id: randomUUID(), lineId, value: 'A'.repeat(160) },
     { id: randomUUID(), lineId, value: 'B'.repeat(160) },
   ];
+  const keysPath = '**' + orders + '/' + orderID + '/keys';
+  const keys = page.getByRole('region', { name: 'Activation keys' });
+  const reveal = keys.getByRole('button', { name: 'Reveal purchased keys' });
   await page.route(
-    '**' + orders + '/' + orderID + '/keys',
+    keysPath,
+    (route) => route.fulfill({ json: { ownerId: randomUUID(), data: fixtures } }),
+    { times: 1 },
+  );
+  await reveal.click();
+  await keys.getByText('The request could not be completed. Try again.').waitFor();
+  assert.equal(await reveal.getAttribute('aria-expanded'), 'false');
+  assert.equal(await keys.locator('code').count(), 0);
+
+  await page.route(
+    keysPath,
     (route) => route.fulfill({ json: { ownerId: ordinary.ownerId, data: fixtures } }),
     { times: 1 },
   );
   await page.setViewportSize({ width: 320, height: 980 });
-  const keys = page.getByRole('region', { name: 'Activation keys' });
-  await keys.getByRole('button', { name: 'Reveal purchased keys' }).click();
+  await reveal.click();
   await keys.getByRole('button', { name: /^Copy key 2 for /u }).waitFor();
   assert.equal(
     await keys.getByRole('heading', { name: ordinary.data.items[0].productName }).count(),

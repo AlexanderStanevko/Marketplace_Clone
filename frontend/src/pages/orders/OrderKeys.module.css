@@ -28,15 +28,15 @@
     font-size: var(--font-size-14);
   }
 
-  .content:not([hidden]),
+  .content:not([hidden]) {
+    display: grid;
+    gap: var(--space-20);
+  }
+
   .product,
   .list {
     display: grid;
     gap: var(--space-10);
-  }
-
-  .content:not([hidden]) {
-    gap: var(--space-20);
   }
 
   .product h3 {
