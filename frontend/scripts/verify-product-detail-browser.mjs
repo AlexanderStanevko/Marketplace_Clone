@@ -186,7 +186,8 @@ async function unavailableStates(page, payload) {
   await page.route('**' + detailApi, (route) => route.fulfill({ json: soldOut }), { times: 1 });
   await page.goto(origin + detailPath);
   await page.getByText('All current offers are sold out.').waitFor();
-  await page.locator('main img[src="/images/demo-placeholder.png"]').waitFor();
+  await page.locator(`main img[src="${missingArtwork}"]`).waitFor({ state: 'detached' });
+  assert.equal(await page.locator('main img').count(), 0);
   assert.equal(await noOverflow(page), true);
   assert.equal(
     await purchase(page)
@@ -200,7 +201,7 @@ async function unavailableStates(page, payload) {
 async function artworkFallback(page, payload) {
   const banner = {
     id: payload.product.id,
-    path: '/images/demo-placeholder.png',
+    path: '/images/cloud-atlas.webp',
     alt: null,
     type: 'BANNER',
   };
@@ -221,6 +222,16 @@ async function artworkFallback(page, payload) {
   }
 }
 
+async function verifyCover(page, name, path) {
+  const cover = page.getByRole('img', { name: `Cover artwork for ${name}` });
+  assert.equal(await cover.getAttribute('src'), path);
+  const dimensions = await cover.evaluate(async (image) => {
+    await image.decode();
+    return [image.naturalWidth, image.naturalHeight];
+  });
+  assert.deepEqual(dimensions, [480, 270]);
+}
+
 async function verifySubtypes(page) {
   await page.goto(origin + detailPath);
   await page.getByRole('heading', { name: 'Product characteristics' }).waitFor();
@@ -231,12 +242,32 @@ async function verifySubtypes(page) {
   await page.goto(origin + '/products/orbit-credit-usd-25');
   await variant(page).getByText('$25.00', { exact: true }).waitFor();
   await purchase(page).getByText('€23.00', { exact: true }).waitFor();
+  await verifyCover(page, 'Orbit Store Credit USD 25', '/images/orbit-store-credit.webp');
   await page.goto(origin + '/products/cloud-atlas-pass-annual');
   await variant(page).getByText('1 year', { exact: true }).waitFor();
+  await verifyCover(page, 'Cloud Atlas Pass Annual', '/images/cloud-atlas.webp');
   await page.goto(origin + '/products/canvas-workshop-global');
   await variant(page).getByText('Universal', { exact: true }).waitFor();
-  await page.getByText('There are no active offers for this variant.').waitFor();
+  await page.getByText('No offers for this version right now.').waitFor();
+  await verifyCover(page, 'Canvas Workshop', '/images/canvas-workshop.webp');
   assert.equal(await page.getByText('Edition', { exact: true }).count(), 0);
+}
+
+async function verifyCatalogArtwork(page) {
+  await page.goto(origin + '/products?pageSize=48');
+  await Promise.all(
+    ['cloud-atlas', 'orbit-store-credit', 'canvas-workshop'].map((asset) =>
+      page.locator(`main img[src="/images/${asset}.webp"]`).first().waitFor(),
+    ),
+  );
+  const imagePaths = await page
+    .locator('main article img')
+    .evaluateAll((images) => images.map((image) => new URL(image.src).pathname));
+  assert.equal(await page.locator('main article').count(), imagePaths.length);
+  assert.ok(imagePaths.every((path) => path.endsWith('.webp')));
+  const footer = page.getByRole('contentinfo');
+  assert.equal(await footer.getByText(/^© \d{4} Pixel Relay$/u).count(), 1);
+  assert.equal(await footer.getByRole('link', { name: 'Marketplace' }).count(), 1);
 }
 
 async function canceledNavigation(page) {
@@ -333,6 +364,7 @@ try {
   await artworkFallback(page, payload);
   await unavailableStates(page, payload);
   await verifySubtypes(page);
+  await verifyCatalogArtwork(page);
   await page.goto(origin + '/products/nonexistent-product');
   await page.getByRole('heading', { name: 'Product unavailable', level: 1 }).waitFor();
   await page.getByRole('link', { name: 'Browse catalog' }).waitFor();

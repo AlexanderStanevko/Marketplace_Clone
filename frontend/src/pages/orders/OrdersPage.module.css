@@ -14,7 +14,6 @@
   }
 
   .links,
-  .key,
   .cardHeader,
   .orderTotal {
     display: flex;
@@ -24,10 +23,22 @@
     gap: var(--space-10);
   }
 
-  .links a {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: var(--size-control-touch);
+  .links {
+    justify-content: flex-start;
+  }
+
+  .pageTitle,
+  .cardTitle {
+    line-height: var(--line-height-heading);
+    font-weight: var(--font-weight-extrabold);
+  }
+
+  .pageTitle {
+    font-size: clamp(var(--font-size-24), 4vw, var(--font-size-30));
+  }
+
+  .cardTitle {
+    font-size: var(--font-size-19);
   }
 
   .panel,
@@ -37,10 +48,6 @@
     padding: var(--space-20);
     border-radius: var(--radius-md);
     background: var(--color-background-panel);
-  }
-
-  .page :is(h1, h2, h3, p) {
-    margin: 0;
   }
 
   .muted,
@@ -92,12 +99,9 @@
 
   .detailLine {
     display: grid;
+    grid-template-columns: 3.25rem minmax(0, 1fr) max-content;
     align-items: center;
     gap: var(--space-10);
-  }
-
-  .detailLine {
-    grid-template-columns: 3.25rem minmax(0, 1fr) max-content;
     padding-block-end: var(--space-10);
     border-block-end: 1px solid var(--color-border-subtle);
   }
@@ -109,18 +113,5 @@
   .amount {
     color: var(--color-checkout-amount);
     font-size: var(--font-size-24);
-  }
-
-  .reveal {
-    justify-self: start;
-  }
-
-  .key {
-    border-block-start: 1px solid var(--color-border-subtle);
-    padding-block-start: var(--space-5);
-  }
-
-  .key code {
-    overflow-wrap: anywhere;
   }
 }

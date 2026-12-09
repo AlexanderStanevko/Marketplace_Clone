@@ -2,7 +2,6 @@ export const catalog = {
   title: 'Browse the catalog',
   mobileTitle: 'Catalog',
   documentTitle: 'Catalog | {{brand}}',
-  introduction: 'Explore games, gift cards, subscriptions, and software.',
   searchTitle: 'Search results for “{{query}}”',
   mobileSearchTitle: 'Results for “{{query}}”',
   clearSearch: 'Browse all products',
@@ -16,7 +15,7 @@ export const catalog = {
   },
   emptyPage: {
     title: 'No products on this page',
-    message: 'Return to the first page to see the available results.',
+    message: 'Go back to the first page to see results.',
     recover: 'Back to first page',
   },
   pagination: 'Catalog pagination',

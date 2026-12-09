@@ -14,7 +14,7 @@ const fixture: ProductDetails = {
     catalogItemSlug: 'sample-gift',
     name: 'Fictional credit',
     type: 'GIFT_CARD',
-    imagePath: '/images/demo-placeholder.png',
+    imagePath: '/images/neon-harbor.webp',
     imageAlt: null,
     platform: { code: 'example', name: 'Example' },
     region: { code: 'global', name: 'Global' },

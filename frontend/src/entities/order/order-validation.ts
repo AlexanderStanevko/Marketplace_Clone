@@ -47,26 +47,33 @@ function validPreview(value: unknown): value is OrderPreview {
   );
 }
 
-export function isHistoryEntry(value: unknown): value is HistoryEntry {
+export function parseHistoryEntry(value: unknown): HistoryEntry {
   if (!isRecord(value) || !isReceipt(value)) {
-    return false;
+    return unexpected();
   }
-  const { totalQuantity, lineCount, preview } = value;
-  if (totalQuantity === undefined && lineCount === undefined && preview === undefined) {
-    return true;
+  const { totalQuantity, lineCount, preview, ...receipt } = value;
+  if (
+    (totalQuantity === undefined && lineCount === undefined && preview === undefined) ||
+    // The Go DTO emits zero counts and a nil preview for receipts returned by migration 014.
+    (totalQuantity === 0 && lineCount === 0 && preview === null)
+  ) {
+    return receipt;
   }
-  return (
-    positiveInteger(totalQuantity) &&
-    totalQuantity <= cartLimits.units &&
-    positiveInteger(lineCount) &&
-    lineCount <= cartLimits.offers &&
-    lineCount <= totalQuantity &&
-    totalQuantity <= lineCount * cartLimits.perOffer &&
-    Array.isArray(preview) &&
-    preview.length === Math.min(previewLimit, lineCount) &&
-    preview.every(validPreview) &&
-    new Set(preview.map(({ id }) => id)).size === preview.length
-  );
+  if (
+    !positiveInteger(totalQuantity) ||
+    totalQuantity > cartLimits.units ||
+    !positiveInteger(lineCount) ||
+    lineCount > cartLimits.offers ||
+    lineCount > totalQuantity ||
+    totalQuantity > lineCount * cartLimits.perOffer ||
+    !Array.isArray(preview) ||
+    preview.length !== Math.min(previewLimit, lineCount) ||
+    !preview.every(validPreview) ||
+    new Set(preview.map(({ id }) => id)).size !== preview.length
+  ) {
+    return unexpected();
+  }
+  return { ...receipt, totalQuantity, lineCount, preview };
 }
 
 export function isReceipt(value: unknown): value is Receipt {

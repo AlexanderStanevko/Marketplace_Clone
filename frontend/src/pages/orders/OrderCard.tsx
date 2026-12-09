@@ -1,9 +1,8 @@
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
 
 import { orderPath } from '@/entities/order';
 import { formatMoney } from '@/entities/product';
-import { Artwork } from '@/shared/ui';
+import { ActionLink, Artwork } from '@/shared/ui';
 
 import type { OrderCardProps } from './OrderPage.types';
 import { OrderStatus } from './OrderStatus';
@@ -21,7 +20,7 @@ export function OrderCard({ order }: OrderCardProps) {
     <article className={styles.panel}>
       <header className={styles.cardHeader}>
         <div>
-          <h2>{t('order', { number: order.orderNumber })}</h2>
+          <h2 className={styles.cardTitle}>{t('order', { number: order.orderNumber })}</h2>
           <time className={styles.muted} dateTime={order.createdAt}>
             {date}
           </time>
@@ -51,13 +50,13 @@ export function OrderCard({ order }: OrderCardProps) {
             <p className={styles.muted}>{t('quantity', { count: order.totalQuantity })}</p>
           )}
         </div>
-        <Link
-          className={card.viewOrder}
+        <ActionLink
+          variant="quiet"
           to={orderPath(order.id)}
           aria-label={t('viewOrderLabel', { number: order.orderNumber })}
         >
           {t('openOrder')}
-        </Link>
+        </ActionLink>
       </footer>
     </article>
   );

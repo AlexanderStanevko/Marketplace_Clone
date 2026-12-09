@@ -29,13 +29,13 @@ ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO catalog_items (id, product_type, name, slug, description, status, created_at, updated_at)
 VALUES
-    ('00000004-0000-4000-8000-000000000001', 'GAME', 'Neon Harbor', 'neon-harbor', 'A fictional adventure along a luminous coast.', 'PUBLISHED', current_setting('marketplace.seed_clock')::timestamptz - interval '60 days', current_setting('marketplace.seed_clock')::timestamptz - interval '60 days'),
-    ('00000004-0000-4000-8000-000000000002', 'DLC', 'Neon Harbor Expansion', 'neon-harbor-expansion', 'An additional chapter in the same fictional world.', 'PUBLISHED', current_setting('marketplace.seed_clock')::timestamptz - interval '60 days', current_setting('marketplace.seed_clock')::timestamptz - interval '60 days'),
-    ('00000004-0000-4000-8000-000000000003', 'GIFT_CARD', 'Orbit Store Credit', 'orbit-store-credit', 'Fictional store credit in regional denominations.', 'PUBLISHED', current_setting('marketplace.seed_clock')::timestamptz - interval '60 days', current_setting('marketplace.seed_clock')::timestamptz - interval '60 days'),
-    ('00000004-0000-4000-8000-000000000004', 'SUBSCRIPTION', 'Cloud Atlas Pass', 'cloud-atlas-pass', 'A fictional annual digital subscription.', 'PUBLISHED', current_setting('marketplace.seed_clock')::timestamptz - interval '60 days', current_setting('marketplace.seed_clock')::timestamptz - interval '60 days'),
-    ('00000004-0000-4000-8000-000000000005', 'SOFTWARE', 'Canvas Workshop', 'canvas-workshop', 'A fictional graphics application.', 'PUBLISHED', current_setting('marketplace.seed_clock')::timestamptz - interval '60 days', current_setting('marketplace.seed_clock')::timestamptz - interval '60 days'),
-    ('00000004-0000-4000-8000-000000000006', 'GAME', 'Quiet Signal', 'quiet-signal', 'A fictional strategy game for the catalog.', 'PUBLISHED', current_setting('marketplace.seed_clock')::timestamptz - interval '60 days', current_setting('marketplace.seed_clock')::timestamptz - interval '60 days'),
-    ('00000004-0000-4000-8000-000000000007', 'SOFTWARE', 'Foundry Notes', 'foundry-notes', 'An unpublished fictional catalog entry.', 'DRAFT', current_setting('marketplace.seed_clock')::timestamptz - interval '60 days', current_setting('marketplace.seed_clock')::timestamptz - interval '60 days')
+    ('00000004-0000-4000-8000-000000000001', 'GAME', 'Neon Harbor', 'neon-harbor', 'Explore a coastal town after dark.', 'PUBLISHED', current_setting('marketplace.seed_clock')::timestamptz - interval '60 days', current_setting('marketplace.seed_clock')::timestamptz - interval '60 days'),
+    ('00000004-0000-4000-8000-000000000002', 'DLC', 'Neon Harbor Expansion', 'neon-harbor-expansion', 'An extra chapter for Neon Harbor.', 'PUBLISHED', current_setting('marketplace.seed_clock')::timestamptz - interval '60 days', current_setting('marketplace.seed_clock')::timestamptz - interval '60 days'),
+    ('00000004-0000-4000-8000-000000000003', 'GIFT_CARD', 'Orbit Store Credit', 'orbit-store-credit', 'Store credit for the listed currency and region.', 'PUBLISHED', current_setting('marketplace.seed_clock')::timestamptz - interval '60 days', current_setting('marketplace.seed_clock')::timestamptz - interval '60 days'),
+    ('00000004-0000-4000-8000-000000000004', 'SUBSCRIPTION', 'Cloud Atlas Pass', 'cloud-atlas-pass', 'Cloud Atlas access for the selected subscription period.', 'PUBLISHED', current_setting('marketplace.seed_clock')::timestamptz - interval '60 days', current_setting('marketplace.seed_clock')::timestamptz - interval '60 days'),
+    ('00000004-0000-4000-8000-000000000005', 'SOFTWARE', 'Canvas Workshop', 'canvas-workshop', 'Drawing and design software.', 'PUBLISHED', current_setting('marketplace.seed_clock')::timestamptz - interval '60 days', current_setting('marketplace.seed_clock')::timestamptz - interval '60 days'),
+    ('00000004-0000-4000-8000-000000000006', 'GAME', 'Quiet Signal', 'quiet-signal', 'A strategy game set around a remote listening station.', 'PUBLISHED', current_setting('marketplace.seed_clock')::timestamptz - interval '60 days', current_setting('marketplace.seed_clock')::timestamptz - interval '60 days'),
+    ('00000004-0000-4000-8000-000000000007', 'SOFTWARE', 'Foundry Notes', 'foundry-notes', 'Software for organizing notes.', 'DRAFT', current_setting('marketplace.seed_clock')::timestamptz - interval '60 days', current_setting('marketplace.seed_clock')::timestamptz - interval '60 days')
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO products (id, catalog_item_id, platform_id, region_id, name, slug, sku,
@@ -91,10 +91,10 @@ INSERT INTO catalog_item_images (id, catalog_item_id, image_url, image_type)
 VALUES
     ('00000006-0000-4000-8000-000000000001', '00000004-0000-4000-8000-000000000001', '/images/neon-harbor.webp', 'COVER'),
     ('00000006-0000-4000-8000-000000000002', '00000004-0000-4000-8000-000000000002', '/images/neon-harbor.webp', 'COVER'),
-    ('00000006-0000-4000-8000-000000000003', '00000004-0000-4000-8000-000000000003', '/images/demo-placeholder.png', 'COVER'),
-    ('00000006-0000-4000-8000-000000000004', '00000004-0000-4000-8000-000000000004', '/images/demo-placeholder.png', 'COVER'),
-    ('00000006-0000-4000-8000-000000000005', '00000004-0000-4000-8000-000000000005', '/images/demo-placeholder.png', 'COVER'),
-    ('00000006-0000-4000-8000-000000000006', '00000004-0000-4000-8000-000000000006', '/images/demo-placeholder.png', 'COVER')
+    ('00000006-0000-4000-8000-000000000003', '00000004-0000-4000-8000-000000000003', '/images/orbit-store-credit.webp', 'COVER'),
+    ('00000006-0000-4000-8000-000000000004', '00000004-0000-4000-8000-000000000004', '/images/cloud-atlas.webp', 'COVER'),
+    ('00000006-0000-4000-8000-000000000005', '00000004-0000-4000-8000-000000000005', '/images/canvas-workshop.webp', 'COVER'),
+    ('00000006-0000-4000-8000-000000000006', '00000004-0000-4000-8000-000000000006', '/images/quiet-signal.webp', 'COVER')
 ON CONFLICT (id) DO NOTHING;
 
 -- Additional synthetic variants provide two catalog pages without new buyer activity.

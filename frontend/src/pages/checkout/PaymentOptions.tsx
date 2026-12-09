@@ -10,7 +10,7 @@ export function PaymentOptions({ disabled, payment, onChange }: PaymentOptionsPr
   return (
     <fieldset disabled={disabled} className={styles.payment}>
       <legend>{t('payment')}</legend>
-      <p>{t('demoNote')}</p>
+      <p>{t('paymentNote')}</p>
       <div className={styles.options}>
         {paymentOptions.map((option) => (
           <label key={option}>

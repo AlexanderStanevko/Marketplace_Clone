@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import type { productTypes, settlementCurrency } from './product.constants';
 
 export type Money = { amountMinor: number; currency: typeof settlementCurrency };
@@ -34,4 +36,3 @@ export type ProductGridProps = {
   layout: ProductLayout;
   renderArtworkAction?: (product: ProductSummary) => ReactNode;
 };
-import type { ReactNode } from 'react';

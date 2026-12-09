@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
 
 import {
   catalogParamsFor,
@@ -11,7 +10,7 @@ import {
 } from '@/entities/product';
 import { ShoppableProductGrid } from '@/features/cart';
 import { CatalogFiltersPanel } from '@/features/catalog-filters';
-import { Container, RequestState } from '@/shared/ui';
+import { ActionLink, Container, EmptyState, RequestState } from '@/shared/ui';
 
 import { catalogQuery } from './catalog-api';
 import { CatalogPagination } from './CatalogPagination';
@@ -28,7 +27,7 @@ export function CatalogPage() {
   const query = useQuery(catalogQuery(criteria));
   const restricted = Boolean(criteria.query) || hasCatalogFilters(criteria);
   const laterPage = page > firstCatalogPage;
-  const emptyTitleId = useId();
+  const emptyState = laterPage ? 'emptyPage' : restricted ? 'noResults' : 'empty';
 
   function pageLink(number: number) {
     return { search: catalogParamsFor({ ...criteria, page: number }).toString() };
@@ -37,7 +36,7 @@ export function CatalogPage() {
   return (
     <Container className={styles.page}>
       <title>{t('documentTitle', { brand: shell('brand') })}</title>
-      <header className={styles.intro}>
+      <header>
         <h1 className={styles.title}>
           <span className={styles.desktopTitle}>
             {criteria.query ? t('searchTitle', { query: criteria.query }) : t('title')}
@@ -46,7 +45,6 @@ export function CatalogPage() {
             {criteria.query ? t('mobileSearchTitle', { query: criteria.query }) : t('mobileTitle')}
           </span>
         </h1>
-        {!criteria.query && <p>{t('introduction')}</p>}
       </header>
       <div className={styles.catalog}>
         <CatalogFiltersPanel
@@ -74,34 +72,34 @@ export function CatalogPage() {
                 />
               </>
             ) : (
-              <section className={styles.empty} aria-labelledby={emptyTitleId}>
-                <span className={styles.emptyIcon} aria-hidden="true" />
-                <h2 id={emptyTitleId}>
-                  {t(
-                    laterPage ? 'emptyPage.title' : restricted ? 'noResults.title' : 'empty.title',
-                  )}
-                </h2>
-                <p>
-                  {t(
-                    laterPage
-                      ? 'emptyPage.message'
-                      : restricted
-                        ? 'noResults.message'
-                        : 'empty.message',
-                  )}
-                </p>
+              <EmptyState
+                title={t(`${emptyState}.title`)}
+                description={t(`${emptyState}.message`)}
+                icon={
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                  >
+                    <circle cx="10.5" cy="10.5" r="6.5" />
+                    <path d="m16 16 4 4" />
+                  </svg>
+                }
+              >
                 {laterPage ? (
-                  <Link className={styles.link} to={pageLink(firstCatalogPage)}>
+                  <ActionLink variant="quiet" to={pageLink(firstCatalogPage)}>
                     {t('emptyPage.recover')}
-                  </Link>
+                  </ActionLink>
                 ) : (
                   criteria.query && (
-                    <Link className={styles.link} to={{ search: newCatalogSearch('') }}>
+                    <ActionLink variant="quiet" to={{ search: newCatalogSearch('') }}>
                       {t('clearSearch')}
-                    </Link>
+                    </ActionLink>
                   )
                 )}
-              </section>
+              </EmptyState>
             ))}
         </div>
       </div>

@@ -16,7 +16,7 @@ const product: ProductSummary = {
   catalogItemSlug: 'item',
   name: 'Fictional variant',
   type: 'GAME',
-  imagePath: '/images/demo-placeholder.png',
+  imagePath: '/images/neon-harbor.webp',
   imageAlt: null,
   platform: { code: 'steam', name: 'Steam' },
   region: { code: 'global', name: 'Global' },
@@ -49,7 +49,7 @@ describe('ProductCard', () => {
     expect(markup).toContain('href="/products/variant"');
   });
 
-  it('shows an unavailable state and safely falls back from an invalid artwork path', () => {
+  it('shows an unavailable state without requesting an unsafe or generic image', () => {
     const unavailable = {
       ...product,
       available: false,
@@ -65,7 +65,16 @@ describe('ProductCard', () => {
 
     expect(markup).toContain('Unavailable');
     expect(markup).not.toContain('€');
-    expect(markup).toContain('/images/demo-placeholder.png');
+    expect(markup).not.toContain('<img');
+  });
+
+  it('renders the supplied cover lazily and keeps a product with no artwork visible', () => {
+    const withoutArtwork = { ...product, imagePath: '' };
+    expect(render(product)).toContain('src="/images/neon-harbor.webp"');
+    expect(render(product)).toContain('loading="lazy"');
+    expect(isProductSummary(withoutArtwork)).toBe(true);
+    expect(render(withoutArtwork)).not.toContain('<img');
+    expect(render(withoutArtwork)).toContain(product.name);
   });
 
   it('rejects inconsistent availability, unavailable zero prices, and wrong currencies', () => {

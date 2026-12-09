@@ -51,4 +51,27 @@ describe('cart server state', () => {
     expect(() => parseCart({ ...fixture, version: -1 }, owner)).toThrow();
     expect(() => parseCart(fixture, other)).toThrow();
   });
+
+  it('keeps cart lines with missing artwork and rejects unsafe artwork URLs', () => {
+    const product = { slug: 'variant', name: 'Test variant', platform: 'Steam', region: 'Global' };
+    const line = {
+      offerId: other,
+      quantity: 1,
+      seller: 'Test seller',
+      availability: 'AVAILABLE',
+      availableQuantity: 1,
+      initialPriceMinor: 1200,
+      unitPriceMinor: 1200,
+      lineTotalMinor: 1200,
+      priceChanged: false,
+    };
+    const cart = { ...fixture, quantity: 1, subtotalMinor: 1200 };
+    const response = (imageUrl: string) => ({
+      ...cart,
+      items: [{ ...line, product: { ...product, imageUrl } }],
+    });
+
+    expect(parseCart(response(''), owner).items[0]?.product?.imageUrl).toBe('');
+    expect(() => parseCart(response('https://example.invalid/art.webp'), owner)).toThrow();
+  });
 });

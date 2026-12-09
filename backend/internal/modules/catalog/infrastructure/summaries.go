@@ -56,7 +56,7 @@ func mapRows[T any](rows []T, err error, summary func(T) catalog.ProductSummary)
 func mapSummary(r dbgen.CatalogPricedSummary, availableQuantity int64) catalog.ProductSummary {
 	image, alt := r.ImageURL, r.AltText
 	if !publicmedia.ValidPath(image) {
-		image, alt = publicmedia.FallbackPath, nil
+		image, alt = "", nil
 	}
 	p := catalog.ProductSummary{
 		ID: r.ID.String(), Slug: r.Slug, CatalogItemID: r.CatalogItemID.String(), CatalogItemSlug: r.CatalogItemSlug, Name: r.Name,

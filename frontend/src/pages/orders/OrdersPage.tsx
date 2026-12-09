@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Link, useOutletContext, useSearchParams } from 'react-router';
+import { useOutletContext, useSearchParams } from 'react-router';
 
 import { orderCursorParam, orderHistory, ordersPath } from '@/entities/order';
+import { catalogPath } from '@/entities/product';
 import type { Session } from '@/entities/session';
 import { isUuid } from '@/shared/api';
-import { RequestState } from '@/shared/ui';
+import { ActionLink, RequestState } from '@/shared/ui';
 
 import { OrderCard } from './OrderCard';
 
@@ -21,7 +22,12 @@ export function OrdersPage() {
   return (
     <section className={styles.page}>
       <title>{t('orders')}</title>
-      <h1>{t('orders')}</h1>
+      <header className={styles.cardHeader}>
+        <h1 className={styles.pageTitle}>{t('orders')}</h1>
+        <ActionLink variant="quiet" to={catalogPath}>
+          {t('continueShopping')}
+        </ActionLink>
+      </header>
       {history.isPending && <RequestState kind="loading" />}
       {history.isError && (
         <RequestState kind="error" error={history.error} retry={() => void history.refetch()} />
@@ -38,9 +44,14 @@ export function OrdersPage() {
           </ul>
           {(cursor || history.data.nextCursor) && (
             <nav className={styles.links} aria-label={t('orders')}>
-              {cursor && <Link to={ordersPath}>{t('newestOrders')}</Link>}
+              {cursor && (
+                <ActionLink variant="quiet" to={ordersPath}>
+                  {t('newestOrders')}
+                </ActionLink>
+              )}
               {history.data.nextCursor && (
-                <Link
+                <ActionLink
+                  variant="quiet"
                   to={{
                     pathname: ordersPath,
                     search: new URLSearchParams({
@@ -49,7 +60,7 @@ export function OrdersPage() {
                   }}
                 >
                   {t('olderOrders')}
-                </Link>
+                </ActionLink>
               )}
             </nav>
           )}

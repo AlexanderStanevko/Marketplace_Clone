@@ -9,5 +9,5 @@ export const shell = {
   footerNavigationLabel: 'Footer navigation',
   account: 'Account',
   cart: 'Cart',
-  demoNotice: 'Unofficial educational demonstration',
+  copyright: '© {{year}} {{brand}}',
 } as const;

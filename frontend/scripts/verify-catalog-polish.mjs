@@ -14,6 +14,7 @@ const output = resolve(screenshotDirectory);
 await mkdir(output, { recursive: true });
 
 const catalogApi = '/api/v1/products';
+const sessionPath = '/api/v1/auth/me';
 const fixtureNames = [
   'Harbor Lights',
   'Harbor Lights Beyond the Breakwater — Collector’s Edition With Original Soundtrack and Field Guide',
@@ -31,7 +32,7 @@ const items = fixtureNames.map((name, index) => ({
   slug: `harbor-lights-${index + 1}`,
   name,
   type: 'GAME',
-  imagePath: '/images/demo-placeholder.png',
+  imagePath: '/images/neon-harbor.webp',
   imageAlt: null,
   platform: { code: 'steam', name: 'Steam' },
   region: { code: 'global', name: 'Global' },
@@ -45,7 +46,9 @@ const items = fixtureNames.map((name, index) => ({
 async function mockCatalog(page) {
   await page.route('**/api/v1/**', async (route) => {
     const url = new URL(route.request().url());
-    if (url.pathname === catalogApi + '/filters') {
+    if (url.pathname === sessionPath) {
+      await route.fulfill({ status: 401, json: { error: { code: 'AUTHENTICATION_REQUIRED' } } });
+    } else if (url.pathname === catalogApi + '/filters') {
       await route.fulfill({
         json: {
           types: ['GAME', 'DLC', 'GIFT_CARD', 'SUBSCRIPTION', 'SOFTWARE'],
@@ -78,6 +81,8 @@ async function verifyEmpty(page, width) {
   await page.goto(origin + '/products?q=paper+moons');
   const empty = page.getByRole('region', { name: 'No matching products' });
   await empty.waitFor();
+  const browse = empty.getByRole('link', { name: 'Browse all products' });
+  assert.equal(await browse.evaluate((link) => getComputedStyle(link).textDecorationLine), 'none');
   assert.equal(await page.getByRole('navigation', { name: 'Catalog pagination' }).count(), 0);
   assert.equal(await page.getByText('Page 1', { exact: true }).count(), 0);
   const [region, heading] = await Promise.all([
@@ -263,7 +268,9 @@ async function visit(width) {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
-    if (message.type() === 'error') {
+    const guestSession =
+      message.location().url === origin + sessionPath && /status of 401\b/u.test(message.text());
+    if (message.type() === 'error' && !guestSession) {
       errors.push(message.text());
     }
   });

@@ -1,0 +1,27 @@
+@layer components {
+  .group {
+    position: fixed;
+    z-index: var(--z-toast);
+    inset-inline: var(--space-15);
+    inset-block-end: max(var(--space-20), env(safe-area-inset-bottom));
+    display: grid;
+    justify-items: end;
+    pointer-events: none;
+  }
+
+  .message {
+    display: block;
+    max-inline-size: 32ch;
+    padding: var(--space-10) var(--space-15);
+    border: var(--border-width-default) solid var(--color-border-subtle);
+    border-inline-start: var(--space-3) solid var(--color-feedback-success);
+    border-radius: var(--radius-md);
+    background: var(--color-background-card);
+    color: var(--color-text-primary);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .error {
+    border-inline-start-color: var(--color-feedback-error);
+  }
+}

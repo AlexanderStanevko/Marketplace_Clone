@@ -12,6 +12,7 @@
     grid-template-columns: 2.5rem minmax(0, 1fr);
     gap: var(--space-10);
     align-items: center;
+    font-weight: var(--font-weight-semibold);
   }
 
   .footer {
@@ -22,22 +23,6 @@
     gap: var(--space-10);
     padding-block-start: var(--space-10);
     border-block-start: 1px solid var(--color-border-subtle);
-  }
-
-  .viewOrder {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: var(--size-control-touch);
-    padding-inline: var(--space-15);
-    border: 1px solid var(--color-action-primary);
-    border-radius: var(--radius-md);
-    color: var(--color-action-primary);
-    font-weight: var(--font-weight-bold);
-    text-decoration: none;
-  }
-
-  .viewOrder:hover {
-    background: var(--color-background-input);
   }
 
   @media (min-width: 48rem) {

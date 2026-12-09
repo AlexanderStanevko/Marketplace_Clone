@@ -1,12 +1,12 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
 
 import { checkoutPath } from '@/entities/order';
 import { catalogPath, formatMoney, settlementCurrency } from '@/entities/product';
 import { canCheckout, cartRowLimit, useCart } from '@/features/cart';
 import { getApiErrorKey } from '@/shared/i18n';
-import { Button, Container, RequestState } from '@/shared/ui';
+import { ActionLink, Button, CartIcon, Container, EmptyState, RequestState } from '@/shared/ui';
 
 import { CartRow } from './CartRow';
 
@@ -23,6 +23,12 @@ export function CartPage() {
   const purchasable = canCheckout(cart.state);
   const checkoutReady = !disabled && purchasable;
   const rows = cart.state?.items ?? [];
+  const empty =
+    rows.length === 0 &&
+    !cart.error &&
+    !cart.awaitingIdentity &&
+    !cart.awaitingData &&
+    !cart.blocked;
   const rejected = cart.merge.filter((entry) => entry.rejected > 0);
   const subtotal = formatMoney(
     { amountMinor: cart.state?.subtotalMinor ?? 0, currency: settlementCurrency },
@@ -32,10 +38,14 @@ export function CartPage() {
   return (
     <Container className={styles.page}>
       <title>{t('heading')}</title>
-      <div className={styles.heading}>
-        <h1>{t('heading')}</h1>
-        <Link to={catalogPath}>{t('continueShopping')}</Link>
-      </div>
+      {!empty && (
+        <div className={styles.heading}>
+          <h1>{t('heading')}</h1>
+          <ActionLink to={catalogPath} variant="quiet">
+            {t('continueShopping')}
+          </ActionLink>
+        </div>
+      )}
       {cart.blocked && (
         <section className={styles.panel} aria-label={t('resolve')}>
           <output>
@@ -80,11 +90,16 @@ export function CartPage() {
       {!cart.error && (cart.awaitingIdentity || (cart.awaitingData && !cart.blocked)) && (
         <RequestState kind="loading" />
       )}
-      {rows.length === 0 &&
-        !cart.error &&
-        !cart.awaitingIdentity &&
-        !cart.awaitingData &&
-        !cart.blocked && <RequestState kind="empty" message={t('empty')} />}
+      {empty && (
+        <EmptyState
+          headingLevel={1}
+          title={t('empty')}
+          description={t('emptyDescription')}
+          icon={<CartIcon />}
+        >
+          <ActionLink to={catalogPath}>{t('continueShopping')}</ActionLink>
+        </EmptyState>
+      )}
       {rows.length > 0 && (
         <div className={styles.layout}>
           <section aria-label={t('heading')}>
@@ -112,7 +127,7 @@ export function CartPage() {
               <span>{t('subtotal')}</span>
               <strong>{subtotal}</strong>
             </p>
-            <p>{t('subtotalNote')}</p>
+            {!purchasable && <p>{t('subtotalNote')}</p>}
             <Button
               disabled={!checkoutReady}
               aria-describedby={purchasable ? undefined : unavailableID}

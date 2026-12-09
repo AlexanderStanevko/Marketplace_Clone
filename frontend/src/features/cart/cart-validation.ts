@@ -53,7 +53,7 @@ function product(value: unknown): value is CartProduct {
     typeof value.name === 'string' &&
     typeof value.platform === 'string' &&
     typeof value.region === 'string' &&
-    isArtworkPath(value.imageUrl)
+    (value.imageUrl === '' || isArtworkPath(value.imageUrl))
   );
 }
 

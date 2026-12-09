@@ -1,8 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
 
 import { ShoppableProductGrid } from '@/features/cart';
-import { Artwork, RequestState } from '@/shared/ui';
+import { ActionLink, Artwork, RequestState } from '@/shared/ui';
 
 import {
   homepageSectionStatuses,
@@ -57,9 +56,7 @@ export function HomepageSections({ sections, catalogTo }: HomepageSectionsProps)
                     <h2 className={styles.bannerTitle}>{banner.title}</h2>
                     {banner.description && <p>{banner.description}</p>}
                     {banner.targetPath === catalogTo && (
-                      <Link className={styles.browse} to={catalogTo}>
-                        {t('browse')}
-                      </Link>
+                      <ActionLink to={catalogTo}>{t('browse')}</ActionLink>
                     )}
                   </div>
                 </article>

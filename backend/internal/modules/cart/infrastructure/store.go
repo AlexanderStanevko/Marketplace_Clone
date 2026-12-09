@@ -92,7 +92,7 @@ func readOffers(ctx context.Context, q *dbgen.Queries, ids []string) (map[string
 		if row.Slug != "" {
 			image := row.ImageURL
 			if !publicmedia.ValidPath(image) {
-				image = publicmedia.FallbackPath
+				image = ""
 			}
 			offer.Product = &cart.Product{Slug: row.Slug, Name: row.Name, Platform: row.Platform, Region: row.Region, ImageURL: image}
 		}

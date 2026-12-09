@@ -15,7 +15,6 @@
     font-size: var(--font-size-15);
     font-weight: var(--font-weight-extrabold);
     list-style: none;
-    text-decoration: none;
   }
   .count {
     position: absolute;

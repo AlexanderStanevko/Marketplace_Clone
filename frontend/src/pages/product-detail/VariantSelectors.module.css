@@ -30,7 +30,6 @@
     background: var(--color-background-card);
     font-size: var(--font-size-14);
     line-height: var(--line-height-compact);
-    text-decoration: none;
   }
 
   .choice span {

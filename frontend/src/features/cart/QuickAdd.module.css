@@ -54,6 +54,8 @@
   }
 
   .feedback a {
+    color: var(--color-action-primary);
+    font-weight: var(--font-weight-bold);
     pointer-events: auto;
   }
 }

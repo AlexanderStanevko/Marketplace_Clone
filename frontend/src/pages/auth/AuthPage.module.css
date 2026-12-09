@@ -19,6 +19,10 @@
   .panel a {
     justify-self: start;
     color: var(--color-action-primary);
+    font-weight: var(--font-weight-semibold);
+  }
+  .panel a:hover {
+    color: var(--color-action-primary-hover);
   }
   .hint {
     color: var(--color-text-secondary);

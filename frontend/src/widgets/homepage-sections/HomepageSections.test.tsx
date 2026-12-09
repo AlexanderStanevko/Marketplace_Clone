@@ -19,7 +19,7 @@ const banner = {
   id: '00000015-0000-4000-8000-000000000001',
   title: 'Featured title from data',
   description: null,
-  imagePath: '/images/demo-placeholder.png',
+  imagePath: '/images/neon-harbor.webp',
   targetPath: '/products',
 };
 

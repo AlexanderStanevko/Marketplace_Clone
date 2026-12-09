@@ -1,12 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Link, useOutletContext, useParams } from 'react-router';
+import { useOutletContext, useParams } from 'react-router';
 
 import { orderDetails, ordersPath } from '@/entities/order';
 import { catalogPath, formatMoney } from '@/entities/product';
 import type { Session } from '@/entities/session';
 import { ApiError, isUuid, publicErrorCodes, settlementCurrency } from '@/shared/api';
-import { Artwork, RequestState } from '@/shared/ui';
+import { ActionLink, Artwork, RequestState } from '@/shared/ui';
 
 import { OrderKeys } from './OrderKeys';
 import type { OrderPageProps } from './OrderPage.types';
@@ -20,7 +20,7 @@ export function OrderPage({ success = false }: OrderPageProps) {
   const { orderId } = useParams();
   const id = isUuid(orderId) ? orderId.toLowerCase() : undefined;
   const query = useQuery({ ...orderDetails(session.user.id, id ?? ''), enabled: !!id });
-  const title = success ? t('success') : t('orders');
+  const title = success ? t('success') : t('orderDetails');
   const notFound =
     !id || (query.error instanceof ApiError && query.error.code === publicErrorCodes.notFound);
   const money = (amountMinor: number) =>
@@ -29,12 +29,14 @@ export function OrderPage({ success = false }: OrderPageProps) {
   return (
     <section className={styles.page}>
       <title>{title}</title>
-      <nav className={styles.links} aria-label={t('orders')}>
-        <Link to={ordersPath}>{t('orders')}</Link>
-        <Link to={catalogPath}>{t('continueShopping')}</Link>
+      <nav className={styles.links} aria-label={t('orderNavigation')}>
+        <ActionLink variant="quiet" to={ordersPath}>
+          {t('orders')}
+        </ActionLink>
+        <ActionLink to={catalogPath}>{t('continueShopping')}</ActionLink>
       </nav>
       {notFound ? (
-        <h1>{t('notFound')}</h1>
+        <h1 className={styles.pageTitle}>{t('notFound')}</h1>
       ) : query.isPending ? (
         <RequestState kind="loading" />
       ) : query.isError ? (
@@ -46,7 +48,7 @@ export function OrderPage({ success = false }: OrderPageProps) {
               <span className={styles.successIcon} aria-hidden="true">
                 <span className={styles.check} />
               </span>
-              <h1>{t('thankYou')}</h1>
+              <h1 className={styles.pageTitle}>{t('thankYou')}</h1>
               <p>{t('successDetails')}</p>
             </header>
           )}
@@ -54,9 +56,13 @@ export function OrderPage({ success = false }: OrderPageProps) {
             <div className={styles.cardHeader}>
               <div>
                 {success ? (
-                  <h2>{t('order', { number: query.data.order.orderNumber })}</h2>
+                  <h2 className={styles.cardTitle}>
+                    {t('order', { number: query.data.order.orderNumber })}
+                  </h2>
                 ) : (
-                  <h1>{t('order', { number: query.data.order.orderNumber })}</h1>
+                  <h1 className={styles.pageTitle}>
+                    {t('order', { number: query.data.order.orderNumber })}
+                  </h1>
                 )}
                 <time className={styles.muted} dateTime={query.data.order.createdAt}>
                   {date.format(new Date(query.data.order.createdAt))}

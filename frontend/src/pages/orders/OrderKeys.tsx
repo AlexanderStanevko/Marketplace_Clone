@@ -1,23 +1,25 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { revealPurchasedKeys } from '@/entities/order';
 import type { PurchasedKey } from '@/entities/order';
 import { getApiErrorKey } from '@/shared/i18n';
-import { Button } from '@/shared/ui';
+import { Button, Toast, useToast } from '@/shared/ui';
 
 import type { OrderKeysProps } from './OrderPage.types';
 
-import styles from './OrdersPage.module.css';
+import styles from './OrderKeys.module.css';
 
 export function OrderKeys({ owner, id, items }: OrderKeysProps) {
   const { t } = useTranslation('checkout');
   const { t: errorText } = useTranslation('errors');
+  const titleId = useId();
+  const contentId = useId();
   const request = useRef<AbortController | null>(null);
   const [keys, setKeys] = useState<PurchasedKey[]>();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<unknown>();
-  const [copied, setCopied] = useState<boolean>();
+  const { notice, announce } = useToast();
   useEffect(() => () => request.current?.abort(), []);
 
   function hide() {
@@ -26,7 +28,7 @@ export function OrderKeys({ owner, id, items }: OrderKeysProps) {
     setKeys(undefined);
     setPending(false);
     setError(undefined);
-    setCopied(undefined);
+    announce(undefined);
   }
 
   async function reveal() {
@@ -55,51 +57,66 @@ export function OrderKeys({ owner, id, items }: OrderKeysProps) {
     try {
       await navigator.clipboard.writeText(value);
       if (current && !current.signal.aborted) {
-        setCopied(true);
+        announce({ message: t('copied'), tone: 'success' });
       }
     } catch {
       if (current && !current.signal.aborted) {
-        setCopied(false);
+        announce({ message: t('copyFailed'), tone: 'error' });
       }
     }
   }
 
   return (
-    <section className={styles.panel} aria-label={t('activationKeys')}>
-      <h2>{t('activationKeys')}</h2>
-      <p className={styles.muted}>{t('keyInstructions')}</p>
-      {keys || pending ? (
-        <Button variant="quiet" className={styles.reveal} onClick={hide}>
-          {t('hideKeys')}
+    <section className={styles.panel} aria-labelledby={titleId}>
+      <header className={styles.header}>
+        <div>
+          <h2 id={titleId}>{t('activationKeys')}</h2>
+          <p>{t('keyInstructions')}</p>
+        </div>
+        <Button
+          variant={keys || pending ? 'quiet' : 'primary'}
+          aria-expanded={!!keys || pending || error !== undefined}
+          aria-controls={contentId}
+          onClick={keys || pending ? hide : () => void reveal()}
+        >
+          {t(keys || pending ? 'hideKeys' : 'reveal')}
         </Button>
-      ) : (
-        <Button className={styles.reveal} onClick={() => void reveal()}>
-          {t('reveal')}
-        </Button>
-      )}
-      {pending && <output>{t('loadingKeys')}</output>}
-      {error !== undefined && <p role="alert">{errorText(getApiErrorKey(error))}</p>}
-      {keys && !keys.length && <p>{t('noKeys')}</p>}
-      {keys &&
-        items.map((item) => {
-          const purchased = keys.filter((entry) => entry.lineId === item.id);
-          return purchased.length ? (
-            <div key={item.id}>
-              <h3>{item.productName}</h3>
-              <ul className={styles.list}>
-                {purchased.map((entry) => (
-                  <li className={styles.key} key={entry.id}>
-                    <code>{entry.value}</code>
-                    <Button variant="quiet" onClick={() => void copy(entry.value)}>
-                      {t('copy')}
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null;
-        })}
-      {copied !== undefined && <output>{t(copied ? 'copied' : 'copyFailed')}</output>}
+      </header>
+      <div
+        className={styles.content}
+        id={contentId}
+        hidden={!keys && !pending && error === undefined}
+      >
+        {pending && <output>{t('loadingKeys')}</output>}
+        {error !== undefined && <p role="alert">{errorText(getApiErrorKey(error))}</p>}
+        {keys && !keys.length && <p>{t('noKeys')}</p>}
+        {keys &&
+          items.map((item) => {
+            const purchased = keys.filter((entry) => entry.lineId === item.id);
+            return purchased.length ? (
+              <div className={styles.product} key={item.id}>
+                <h3>{item.productName}</h3>
+                <ol className={styles.list}>
+                  {purchased.map((entry, index) => (
+                    <li className={styles.key} key={entry.id}>
+                      <code>{entry.value}</code>
+                      <Button
+                        aria-label={t('copyLabel', {
+                          number: index + 1,
+                          product: item.productName,
+                        })}
+                        onClick={() => void copy(entry.value)}
+                      >
+                        {t('copy')}
+                      </Button>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ) : null;
+          })}
+      </div>
+      <Toast notice={notice} />
     </section>
   );
 }

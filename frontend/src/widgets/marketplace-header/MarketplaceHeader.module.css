@@ -22,12 +22,10 @@
     align-items: center;
     grid-area: brand;
     gap: var(--space-10);
-    color: var(--color-text-primary);
     font-size: var(--font-size-26);
     font-weight: var(--font-weight-extrabold);
     letter-spacing: -0.035em;
     line-height: var(--line-height-compact);
-    text-decoration: none;
   }
 
   .mark {
@@ -67,7 +65,6 @@
     padding-inline: var(--space-5);
     border-block-end: var(--space-3) solid transparent;
     font-weight: var(--font-weight-bold);
-    text-decoration: none;
   }
 
   .navigation {
@@ -78,13 +75,6 @@
 
   .navigationLink[aria-current='page'] {
     border-block-end-color: var(--color-action-primary);
-  }
-
-  @media (hover: hover) {
-    .navigationLink:not([aria-current='page']):hover {
-      text-decoration: underline;
-      text-underline-offset: var(--space-3);
-    }
   }
 
   @media (max-width: 54rem) {

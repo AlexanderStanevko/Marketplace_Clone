@@ -1,7 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import { useLayoutEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, Navigate, Outlet, useLocation, useNavigationType } from 'react-router';
+import {
+  Link,
+  Navigate,
+  NavigationType,
+  Outlet,
+  useLocation,
+  useNavigationType,
+} from 'react-router';
 
 import { returnToParam, sessionQuery, signInPath } from '@/entities/session';
 import { Container, RequestState } from '@/shared/ui';
@@ -24,9 +31,11 @@ export function CheckoutLayout() {
     if (previous.current === pathname) {
       return;
     }
+    if (previous.current !== undefined || navigationType !== NavigationType.Pop) {
+      main.current?.focus({ preventScroll: true });
+    }
     previous.current = pathname;
-    main.current?.focus({ preventScroll: true });
-    if (navigationType !== 'POP') {
+    if (navigationType !== NavigationType.Pop) {
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     }
   }, [pathname, navigationType]);

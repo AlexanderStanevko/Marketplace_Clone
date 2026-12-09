@@ -11,10 +11,6 @@
     padding-block: var(--space-40);
   }
 
-  .main:focus-visible {
-    outline-offset: calc(-1 * var(--focus-width));
-  }
-
   .skipLink {
     position: absolute;
     z-index: var(--z-header);

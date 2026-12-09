@@ -3,22 +3,23 @@ import { useState } from 'react';
 import { isArtworkPath } from './artwork-path';
 import type { ArtworkProps } from './Artwork.types';
 
-const fallbackPath = '/images/demo-placeholder.png';
+import styles from './Artwork.module.css';
 
-export function Artwork({ path, alt, ...props }: ArtworkProps) {
+export function Artwork({ path, alt, className, ...props }: ArtworkProps) {
   const [failedPath, setFailedPath] = useState<string>();
-  const source = isArtworkPath(path) && failedPath !== path ? path : fallbackPath;
+  if (!isArtworkPath(path) || failedPath === path) {
+    return (
+      <span className={[styles.empty, className].filter(Boolean).join(' ')} aria-hidden="true" />
+    );
+  }
 
   return (
     <img
       {...props}
-      src={source}
+      className={className}
+      src={path}
       alt={alt}
-      onError={() => {
-        if (source !== fallbackPath) {
-          setFailedPath(path);
-        }
-      }}
+      onError={() => setFailedPath(path)}
     />
   );
 }

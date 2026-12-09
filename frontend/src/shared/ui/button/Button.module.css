@@ -21,7 +21,7 @@
     color: var(--color-text-on-primary);
   }
 
-  .primary:enabled:hover {
+  .primary:is(a, :enabled):hover {
     background: var(--color-action-primary-hover);
   }
 
@@ -31,7 +31,7 @@
     color: var(--color-text-primary);
   }
 
-  .quiet:enabled:hover {
+  .quiet:is(a, :enabled):hover {
     border-color: var(--color-border-default);
     background: var(--color-background-input);
   }

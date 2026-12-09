@@ -1,0 +1,35 @@
+@layer components {
+  .state {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-10);
+    padding: var(--space-40) var(--space-15);
+    text-align: center;
+  }
+
+  .state :is(h1, h2) {
+    font-size: var(--font-size-24);
+    line-height: var(--line-height-heading);
+  }
+
+  .state p {
+    max-inline-size: 40ch;
+    color: var(--color-text-secondary);
+  }
+
+  .icon {
+    display: grid;
+    inline-size: var(--size-control-search);
+    aspect-ratio: 1;
+    place-items: center;
+    margin-block-end: var(--space-5);
+    border-radius: 50%;
+    background: var(--color-background-card);
+    color: var(--color-action-primary);
+  }
+
+  .icon svg {
+    inline-size: var(--font-size-24);
+    block-size: var(--font-size-24);
+  }
+}

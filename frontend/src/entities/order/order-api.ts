@@ -3,9 +3,9 @@ import { queryOptions } from '@tanstack/react-query';
 import { accountQueryNamespace, getJSON, isRecord, isUuid } from '@/shared/api';
 
 import {
-  isHistoryEntry,
   orderPageSize,
   owned,
+  parseHistoryEntry,
   parseKeys,
   parseOrder,
   unexpected,
@@ -25,17 +25,17 @@ export function orderHistory(owner: string, cursor?: string) {
     queryKey: [...orderScope(owner), 'history', cursor ?? null],
     queryFn: async ({ signal }) => {
       const data = owned(await getJSON(path, signal), owner);
+      if (!isRecord(data) || !Array.isArray(data.items) || data.items.length > orderPageSize) {
+        return unexpected();
+      }
+      const items = data.items.map(parseHistoryEntry);
       if (
-        !isRecord(data) ||
-        !Array.isArray(data.items) ||
-        data.items.length > orderPageSize ||
-        !data.items.every(isHistoryEntry) ||
-        (data.nextCursor !== null &&
-          (!isUuid(data.nextCursor) || data.items.at(-1)?.id !== data.nextCursor))
+        data.nextCursor !== null &&
+        (!isUuid(data.nextCursor) || items.at(-1)?.id !== data.nextCursor)
       ) {
         return unexpected();
       }
-      return { items: data.items, nextCursor: data.nextCursor };
+      return { items, nextCursor: data.nextCursor };
     },
   });
 }

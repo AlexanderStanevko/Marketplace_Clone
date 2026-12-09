@@ -14,7 +14,7 @@ SELECT id, 'Fixture Studio', 'Fixture Press' FROM catalog_items
 WHERE slug LIKE 'perf-item-%' AND (product_type = 'GAME' OR (product_type = 'DLC' AND right(slug, 1) IN ('0','2','4','6','8')));
 
 INSERT INTO catalog_item_images (catalog_item_id, image_url, image_type)
-SELECT id, '/images/demo-placeholder.png', 'COVER' FROM catalog_items WHERE slug LIKE 'perf-item-%';
+SELECT id, '/images/neon-harbor.webp', 'COVER' FROM catalog_items WHERE slug LIKE 'perf-item-%';
 
 INSERT INTO products (catalog_item_id, platform_id, region_id, name, slug, sku,
                       reference_price_minor, reference_currency, status)

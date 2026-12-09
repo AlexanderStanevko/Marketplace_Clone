@@ -7,16 +7,17 @@ import type { MarketplaceFooterProps } from './MarketplaceFooter.types';
 
 import styles from './MarketplaceFooter.module.css';
 
+const copyrightYear = new Date().getFullYear();
+
 export function MarketplaceFooter({ homeTo }: MarketplaceFooterProps) {
   const { t } = useTranslation('shell');
 
   return (
     <footer className={styles.footer}>
       <Container className={styles.inner}>
-        <div>
-          <p className={styles.brand}>{t('brand')}</p>
-          <p className={styles.notice}>{t('demoNotice')}</p>
-        </div>
+        <p className={styles.copyright}>
+          {t('copyright', { year: copyrightYear, brand: t('brand') })}
+        </p>
         <nav aria-label={t('footerNavigationLabel')}>
           <Link className={styles.link} to={homeTo}>
             {t('marketplace')}

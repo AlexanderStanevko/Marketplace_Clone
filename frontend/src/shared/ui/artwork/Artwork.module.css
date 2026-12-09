@@ -1,0 +1,6 @@
+@layer components {
+  .empty {
+    display: block;
+    background-color: var(--color-background-card);
+  }
+}

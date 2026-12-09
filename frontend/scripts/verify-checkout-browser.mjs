@@ -40,10 +40,66 @@ async function loseCommittedConfirmation(route) {
   await route.abort();
 }
 
+async function verifyKeyCopy(page) {
+  const keys = page.getByRole('region', { name: 'Activation keys' });
+  const copy = keys.getByRole('button', { name: /^Copy key 1 for /u });
+  const toast = keys.getByRole('status').getByText('Activation key copied.', { exact: true });
+  const before = await keys.boundingBox();
+  await copy.click();
+  await toast.waitFor();
+  const matches = await page.evaluate(
+    async () =>
+      (await navigator.clipboard.readText()) === document.querySelector('code')?.textContent,
+  );
+  assert.ok(matches, 'Clipboard received the revealed key');
+  assert.equal((await keys.boundingBox()).height, before.height);
+  await toast.waitFor({ state: 'hidden', timeout: 5000 });
+  await page.evaluate(() => {
+    Object.defineProperty(navigator.clipboard, 'writeText', {
+      configurable: true,
+      value: () => Promise.reject(new Error('Synthetic clipboard failure')),
+    });
+  });
+  await copy.click();
+  await keys
+    .getByRole('alert')
+    .getByText('Couldn’t copy the key. Select and copy it manually.')
+    .waitFor();
+  await page.evaluate(() => Reflect.deleteProperty(navigator.clipboard, 'writeText'));
+}
+
+async function verifyLongKeys(page, orderID, ordinary) {
+  const lineId = ordinary.data.items[0].id;
+  const fixtures = [
+    { id: randomUUID(), lineId, value: 'A'.repeat(160) },
+    { id: randomUUID(), lineId, value: 'B'.repeat(160) },
+  ];
+  await page.route(
+    '**' + orders + '/' + orderID + '/keys',
+    (route) => route.fulfill({ json: { ownerId: ordinary.ownerId, data: fixtures } }),
+    { times: 1 },
+  );
+  await page.setViewportSize({ width: 320, height: 980 });
+  const keys = page.getByRole('region', { name: 'Activation keys' });
+  await keys.getByRole('button', { name: 'Reveal purchased keys' }).click();
+  await keys.getByRole('button', { name: /^Copy key 2 for /u }).waitFor();
+  assert.equal(
+    await keys.getByRole('heading', { name: ordinary.data.items[0].productName }).count(),
+    1,
+  );
+  assert.equal(await keys.locator('code').count(), 2);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await keys.getByRole('button', { name: 'Hide purchased keys' }).click();
+  assert.equal(await keys.locator('code').count(), 0);
+}
+
 async function verifyReloadAfterLostConfirmation(page, attempts, quoteRequests) {
-  await page.goto(origin + product);
+  await page.goto(origin + '/products/orbit-credit-eur-20');
   await page.getByRole('button', { name: 'Add to cart' }).click();
   await page.getByRole('link', { name: 'Cart, 1 item' }).click();
+  await page.waitForURL(origin + '/cart');
+  const orbitCover = 'img[src="/images/orbit-store-credit.webp"]';
+  await page.getByRole('region', { name: 'Shopping cart' }).locator(orbitCover).waitFor();
   await page.getByRole('button', { name: 'Continue to checkout' }).click();
   await page.route('**' + checkout + '/confirm', loseCommittedConfirmation, { times: 1 });
   await page.getByRole('button', { name: 'Confirm purchase' }).click();
@@ -61,6 +117,13 @@ async function verifyReloadAfterLostConfirmation(page, attempts, quoteRequests) 
   await page.getByText('Your cart is empty.', { exact: true }).waitFor();
   assert.equal((await (await loadedHistory).json()).data.items.length, 2);
   assert.equal(attempts.length, before);
+  await page.getByRole('link', { name: 'My orders', exact: true }).click();
+  const orbitOrder = page.locator('article').filter({ hasText: 'Orbit Store Credit EUR 20' });
+  await orbitOrder.locator(orbitCover).waitFor();
+  await orbitOrder.getByRole('link', { name: /^View order #/u }).click();
+  await page.waitForURL((url) => /^\/orders\/[^/]+$/u.test(url.pathname));
+  await page.getByRole('heading', { name: /^Order #/u, level: 1 }).waitFor();
+  await page.locator(orbitCover).waitFor();
 }
 
 async function verify() {
@@ -190,11 +253,7 @@ async function verify() {
   );
   await page.getByRole('button', { name: 'Reveal purchased keys' }).click();
   assert.match((await keysReply).headers()['cache-control'], /no-store/u);
-  await page.getByRole('button', { name: 'Copy key' }).click();
-  await page.getByText('Key copied.').waitFor();
-  const copied = await page.evaluate(() => navigator.clipboard.readText());
-  assert.ok(copied.length > 0);
-  assert.equal(await page.locator('code').textContent(), copied);
+  await verifyKeyCopy(page);
   await page.getByRole('button', { name: 'Hide purchased keys' }).click();
   assert.equal(await page.locator('code').count(), 0);
 
@@ -204,12 +263,13 @@ async function verify() {
   await orderLink.click();
   await page.getByRole('heading', { name: /^Order #/u }).waitFor();
   await capture(page, 'order-details');
+  await verifyLongKeys(page, orderID, ordinary);
   const orderURL = new URL(page.url());
   assert.equal(await page.locator('code').count(), 0);
   await verifyReloadAfterLostConfirmation(page, attempts, quoteRequests);
   await page.goto(orderURL.href);
   await page.getByRole('button', { name: 'Reveal purchased keys' }).click();
-  await page.getByRole('button', { name: 'Copy key' }).waitFor();
+  await page.getByRole('button', { name: /^Copy key 1 for /u }).waitFor();
   const other = await context.newPage();
   await other.goto(origin + '/register');
   await signUp(other);

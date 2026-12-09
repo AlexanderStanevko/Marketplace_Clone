@@ -48,18 +48,10 @@
     overflow-wrap: anywhere;
   }
 
-  .productLink {
-    text-decoration: none;
-  }
-
   .productLink::after {
     position: absolute;
     inset: 0;
     content: '';
-  }
-
-  .productLink:hover {
-    text-decoration: underline;
   }
 
   .meta,

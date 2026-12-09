@@ -198,7 +198,11 @@ async function verify() {
     .click();
   await cartLink(page, 1).waitFor();
   await page.getByRole('button', { name: 'Clear cart' }).click();
-  await page.getByText('Your cart is empty.').waitFor();
+  await page.getByRole('heading', { name: 'Your cart is empty.', level: 1 }).waitFor();
+  const browse = page.getByRole('link', { name: 'Continue shopping' });
+  assert.equal(await browse.count(), 1);
+  assert.equal(await browse.getAttribute('href'), '/products');
+  assert.equal(await browse.evaluate((link) => getComputedStyle(link).textDecorationLine), 'none');
   await signOut(page);
   await cartLink(page, 0).waitFor();
   assert.equal(
@@ -206,6 +210,8 @@ async function verify() {
     0,
   );
   assert.equal(await page.evaluate((key) => localStorage.getItem(key), pendingStorage), null);
+  await browse.press('Enter');
+  await page.waitForURL(origin + '/products');
   assert.deepEqual(errors, []);
   await context.close();
 }

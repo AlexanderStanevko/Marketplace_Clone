@@ -14,9 +14,10 @@ export function isProductSummary(value: unknown): value is ProductSummary {
     !isRecord(value) ||
     !isUuid(value.id) ||
     !isUuid(value.catalogItemId) ||
-    !['slug', 'catalogItemSlug', 'name', 'imagePath'].every(
+    !['slug', 'catalogItemSlug', 'name'].every(
       (key) => typeof value[key] === 'string' && value[key] !== '',
     ) ||
+    typeof value.imagePath !== 'string' ||
     !isProductType(value.type) ||
     !(value.imageAlt === null || typeof value.imageAlt === 'string') ||
     !isReference(value.platform) ||

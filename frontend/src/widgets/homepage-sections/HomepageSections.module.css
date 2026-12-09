@@ -64,22 +64,6 @@
     color: var(--color-text-secondary);
   }
 
-  .browse {
-    display: inline-flex;
-    min-block-size: var(--size-control-touch);
-    align-items: center;
-    padding-inline: var(--space-20);
-    border-radius: var(--radius-md);
-    background: var(--color-action-primary);
-    color: var(--color-text-on-primary);
-    font-weight: var(--font-weight-bold);
-    text-decoration: none;
-  }
-
-  .browse:hover {
-    background: var(--color-action-primary-hover);
-  }
-
   @media (max-width: 37.5rem) {
     .banner {
       min-block-size: unset;

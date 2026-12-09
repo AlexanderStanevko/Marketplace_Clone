@@ -43,7 +43,7 @@ describe('public API errors', () => {
     expect(error.code).toBe(publicErrorCodes.internal);
     expect(error.message).toBe(publicErrorCodes.internal);
     expect(i18n.t(getApiErrorKey(error), { ns: 'errors' })).toBe(
-      'The backend encountered an error.',
+      'Something went wrong. Try again.',
     );
   });
 
@@ -54,7 +54,7 @@ describe('public API errors', () => {
     expect(unknownError.code).toBe(clientErrorCodes.unexpected);
     expect(transportError.code).toBe(clientErrorCodes.network);
     expect(i18n.t(getApiErrorKey(transportError), { ns: 'errors' })).toBe(
-      'The backend could not be reached. Check the connection and try again.',
+      'Check your connection and try again.',
     );
   });
 });
