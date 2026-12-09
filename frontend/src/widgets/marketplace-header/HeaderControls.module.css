@@ -47,4 +47,46 @@
     line-height: 1;
     pointer-events: none;
   }
+
+  .floating {
+    position: fixed;
+    z-index: calc(var(--z-header) - 1);
+    inset-inline-end: calc(var(--space-15) + env(safe-area-inset-right, 0px));
+    inset-block-end: calc(var(--space-15) + env(safe-area-inset-bottom, 0px));
+    inline-size: var(--size-control-search);
+    block-size: var(--size-control-search);
+    border-radius: 50%;
+    border-color: var(--color-action-primary);
+    background: var(--color-background-panel);
+    box-shadow: 0 var(--space-5) var(--space-20) var(--color-backdrop);
+    color: var(--color-action-primary);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity var(--duration-default) var(--ease-standard),
+      visibility 0s var(--duration-default);
+  }
+
+  .floating > svg {
+    inline-size: var(--font-size-24);
+    block-size: var(--font-size-24);
+  }
+
+  .floating > .count {
+    box-shadow: 0 0 0 var(--focus-width) var(--color-background-card);
+  }
+
+  .floating[data-visible='true'] {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition-delay: 0s;
+  }
+
+  .floating.control:is(:hover, :active) {
+    border-color: var(--color-action-primary);
+    background: var(--color-action-secondary);
+    color: var(--color-action-primary);
+  }
 }

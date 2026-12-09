@@ -23,6 +23,7 @@ export function AddToCart({
   const cart = usePurchaseCart();
   const mutation = useCartMutation();
   const capacity = purchaseCapacity(cart.items, offerId, availableQuantity);
+  const quantity = capacity.quantity ?? 0;
   const canAdd = cart.status === 'ready' && (capacity.remaining ?? 0) > 0;
   const message =
     offerId && !mutation.isPending && (cart.status === 'ready' ? capacity.reason : cart.status);
@@ -31,9 +32,7 @@ export function AddToCart({
     <>
       {offerId && (
         <div className={styles.quantity}>
-          {capacity.quantity !== undefined && (
-            <output>{t('inCart', { count: capacity.quantity })}</output>
-          )}
+          {quantity > 0 && <output>{t('inCart', { count: quantity })}</output>}
         </div>
       )}
       <Button

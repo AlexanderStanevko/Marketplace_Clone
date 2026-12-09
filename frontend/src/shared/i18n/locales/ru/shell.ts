@@ -6,7 +6,6 @@ export const shell = {
   marketplace: 'Площадка',
   catalog: 'Каталог',
   marketplaceDocumentTitle: 'Площадка | {{brand}}',
-  skipLink: 'Перейти к основному содержимому',
   navigationLabel: 'Основная навигация',
   footerNavigationLabel: 'Навигация в подвале',
   account: 'Аккаунт',

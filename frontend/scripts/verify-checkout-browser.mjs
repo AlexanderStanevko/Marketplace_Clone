@@ -186,6 +186,7 @@ async function verify() {
   );
   await signUp(page);
   await page.waitForURL(origin + '/checkout');
+  assert.equal(await page.locator('a[data-visible][href="/cart"]').count(), 0);
   await page.getByRole('heading', { name: 'Checkout', exact: true }).waitFor();
   await page.getByRole('heading', { name: 'Purchase summary' }).waitFor();
   await page
@@ -250,10 +251,12 @@ async function verify() {
   await page.getByRole('link', { name: 'My orders', exact: true }).click();
   const orderLink = page.getByRole('link', { name: /^View order #/u });
   await orderLink.waitFor();
+  assert.equal(await page.locator('a[data-visible][href="/cart"]').count(), 0);
   await verifyLayout(page, 'my-orders');
   await page.goBack();
   await page.getByRole('button', { name: 'Retry confirmation' }).click();
   await page.getByRole('heading', { name: 'Thank you for your purchase' }).waitFor();
+  assert.equal(await page.locator('a[data-visible][href="/cart"]').count(), 0);
   assert.equal(attempts.length, 4);
   assert.notEqual(attempts[1].key, attempts[2].key);
   assert.ok(attempts[2].key === attempts[3].key && attempts[2].payload === attempts[3].payload);

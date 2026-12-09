@@ -180,8 +180,9 @@ async function guest() {
   await page.goBack();
   await page.waitForURL(origin + productPath);
   await relay.press('Space');
-  await panel.getByText('0 in your cart').waitFor();
+  await detailAdd.click({ trial: true });
   assert.equal(await detailAdd.isEnabled(), true);
+  assert.equal(await panel.getByText('0 in your cart', { exact: true }).count(), 0);
   await context.close();
 }
 

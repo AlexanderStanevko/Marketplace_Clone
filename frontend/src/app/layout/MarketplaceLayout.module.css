@@ -11,26 +11,17 @@
     padding-block: var(--space-40);
   }
 
-  .skipLink {
-    position: absolute;
-    z-index: var(--z-header);
-    inset-block-start: var(--space-10);
-    inset-inline-start: var(--space-20);
-    padding: var(--space-10) var(--space-15);
-    border-radius: var(--radius-md);
-    translate: 0 calc(-100% - var(--space-20));
-    background: var(--color-action-primary);
-    color: var(--color-text-on-primary);
-    font-weight: var(--font-weight-bold);
-  }
-
-  .skipLink:focus {
-    translate: none;
-  }
-
   @media (max-width: 50rem) {
     .main {
       padding-block: var(--space-20);
+    }
+  }
+
+  @media (max-width: 85rem) {
+    .shell:has(> a[data-visible='true']) .main :is(a, button, input, select) {
+      scroll-margin-block-end: calc(
+        var(--size-control-search) + var(--space-30) + env(safe-area-inset-bottom, 0px)
+      );
     }
   }
 }

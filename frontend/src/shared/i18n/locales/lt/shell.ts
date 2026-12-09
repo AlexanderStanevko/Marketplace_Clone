@@ -6,7 +6,6 @@ export const shell = {
   marketplace: 'Prekyvietė',
   catalog: 'Katalogas',
   marketplaceDocumentTitle: 'Prekyvietė | {{brand}}',
-  skipLink: 'Pereiti prie pagrindinio turinio',
   navigationLabel: 'Pagrindinė navigacija',
   footerNavigationLabel: 'Poraštės navigacija',
   account: 'Paskyra',

@@ -11,7 +11,12 @@ import type { MarketplaceHeaderProps } from './MarketplaceHeader.types';
 
 import styles from './MarketplaceHeader.module.css';
 
-export function MarketplaceHeader({ homeTo, catalogTo }: MarketplaceHeaderProps) {
+export function MarketplaceHeader({
+  homeTo,
+  catalogTo,
+  cartQuantity,
+  cartRef,
+}: MarketplaceHeaderProps) {
   const { t } = useTranslation('shell');
 
   return (
@@ -29,7 +34,7 @@ export function MarketplaceHeader({ homeTo, catalogTo }: MarketplaceHeaderProps)
           <ProductSearch catalogTo={catalogTo} icon={<SearchIcon />} />
         </div>
         <div className={styles.actions}>
-          <CartControl />
+          <CartControl quantity={cartQuantity} linkRef={cartRef} />
           <AccountControl />
           <LanguageCurrencyControl />
         </div>

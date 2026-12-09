@@ -4,7 +4,6 @@ export const shell = {
   marketplace: 'Marketplace',
   catalog: 'Catalog',
   marketplaceDocumentTitle: 'Marketplace | {{brand}}',
-  skipLink: 'Skip to main content',
   navigationLabel: 'Primary navigation',
   footerNavigationLabel: 'Footer navigation',
   account: 'Account',
