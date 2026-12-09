@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
 
-import { formatMoney, settlementCurrency } from '@/entities/product';
+import { settlementCurrency } from '@/entities/product';
+import { usePriceFormat } from '@/shared/currency';
+import { localeForLanguage } from '@/shared/i18n';
 import { Artwork } from '@/shared/ui';
 
 import type { QuoteSummaryProps } from './checkout.types';
@@ -9,9 +11,10 @@ import styles from './CheckoutPage.module.css';
 
 export function QuoteSummary({ quote, cartItems, loading }: QuoteSummaryProps) {
   const { t, i18n } = useTranslation('checkout');
+  const prices = usePriceFormat();
   const artwork = new Map(cartItems?.map(({ offerId, product }) => [offerId, product?.imageUrl]));
   const money = (amountMinor: number) =>
-    formatMoney({ amountMinor, currency: settlementCurrency }, i18n.language);
+    prices.transaction({ amountMinor, currency: settlementCurrency });
   return (
     <section className={styles.panel} aria-busy={loading}>
       <h2>{t('summary')}</h2>
@@ -41,9 +44,9 @@ export function QuoteSummary({ quote, cartItems, loading }: QuoteSummaryProps) {
             </p>
             <p className={styles.muted}>
               {t('expiry', {
-                time: new Intl.DateTimeFormat(i18n.language, { timeStyle: 'short' }).format(
-                  new Date(quote.expiresAt),
-                ),
+                time: new Intl.DateTimeFormat(localeForLanguage(i18n.language), {
+                  timeStyle: 'short',
+                }).format(new Date(quote.expiresAt)),
               })}
             </p>
           </div>

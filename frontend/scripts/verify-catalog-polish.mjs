@@ -42,6 +42,10 @@ async function mockCatalog(page) {
     const url = new URL(route.request().url());
     if (url.pathname === sessionPath) {
       await route.fulfill({ status: 401, json: { error: { code: 'AUTHENTICATION_REQUIRED' } } });
+    } else if (url.pathname === '/api/v1/exchange-rates') {
+      await route.fulfill({
+        json: { baseCurrency: 'EUR', publicationDate: null, rates: { EUR: 1 } },
+      });
     } else if (url.pathname === catalogApi + '/filters') {
       await route.fulfill({
         json: {

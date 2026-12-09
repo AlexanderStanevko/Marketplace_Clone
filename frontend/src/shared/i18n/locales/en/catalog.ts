@@ -26,6 +26,17 @@ export const catalog = {
   variant: '{{platform}} · {{region}}',
   unavailable: 'Unavailable',
   discount: '−{{percent}}',
+  references: {
+    steam: 'Steam',
+    console: 'Console',
+    universal: 'Universal',
+    global: 'Global',
+    europe: 'Europe',
+    'north-america': 'North America',
+    action: 'Action',
+    adventure: 'Adventure',
+    strategy: 'Strategy',
+  },
   filter: {
     heading: 'Filters',
     selected_one: 'Filters, {{count}} active',

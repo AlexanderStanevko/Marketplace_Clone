@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { referenceLabel } from '@/entities/product';
 import { getApiErrorKey } from '@/shared/i18n';
 import { Button } from '@/shared/ui';
 
@@ -73,7 +74,10 @@ export function SuggestionPanel({
             >
               <strong>{item.name}</strong>
               <span>
-                {catalog('variant', { platform: item.platform.name, region: item.region.name })}
+                {catalog('variant', {
+                  platform: referenceLabel(item.platform, catalog),
+                  region: referenceLabel(item.region, catalog),
+                })}
               </span>
             </button>
           </div>

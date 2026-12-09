@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
+import { referenceLabel } from '@/entities/product';
+import { localeForLanguage } from '@/shared/i18n';
 import { Artwork } from '@/shared/ui';
 
 import type { ProductHeroProps } from './detail.types';
@@ -10,10 +12,10 @@ import styles from './ProductHero.module.css';
 export function ProductHero({ product, characteristics, variantNames }: ProductHeroProps) {
   const { t, i18n } = useTranslation('product');
   const { t: catalog } = useTranslation('catalog');
-  const trait = variantTrait(characteristics, i18n.language, t);
+  const trait = variantTrait(characteristics, localeForLanguage(i18n.language), t);
   const facts = [
-    { label: t('platform'), value: product.platform.name },
-    { label: t('region'), value: product.region.name },
+    { label: t('platform'), value: referenceLabel(product.platform, catalog) },
+    { label: t('region'), value: referenceLabel(product.region, catalog) },
     ...(trait ? [trait] : []),
   ];
 

@@ -13,6 +13,7 @@ export {
   productTypes,
 } from './product.constants';
 export type { ProductType, Reference } from './product.types';
+export { referenceLabel } from './reference-label';
 export type {
   Availability,
   CatalogCriteria,

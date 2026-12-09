@@ -4,8 +4,7 @@ import { Link } from 'react-router';
 import { cartPath, useCart } from '@/features/cart';
 import { CartIcon } from '@/shared/ui';
 
-import styles from './AccountControl.module.css';
-import icons from './HeaderIcons.module.css';
+import styles from './HeaderControls.module.css';
 
 export function CartControl() {
   const { t } = useTranslation('cart');
@@ -16,9 +15,9 @@ export function CartControl() {
       className={styles.control}
       to={cartPath}
       aria-label={quantity ? t('cartCount', { count: quantity }) : shell('cart')}
+      title={shell('cart')}
     >
-      <CartIcon className={icons.cart ?? ''} />
-      <span className={styles.label}>{shell('cart')}</span>
+      <CartIcon />
       {quantity > 0 && (
         <span className={styles.count} aria-hidden="true">
           {quantity}

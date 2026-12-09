@@ -6,6 +6,7 @@ import (
 	"net"
 	"os"
 	"strconv"
+	"time"
 )
 
 const (
@@ -18,12 +19,13 @@ const (
 )
 
 type Settings struct {
-	HTTPAddr       string
-	WebRoot        string
-	LogLevel       slog.Level
-	Database       Database
-	Auth           Auth
-	CheckoutSecret [32]byte
+	HTTPAddr                    string
+	WebRoot                     string
+	LogLevel                    slog.Level
+	Database                    Database
+	Auth                        Auth
+	CheckoutSecret              [32]byte
+	ExchangeRateRefreshInterval time.Duration
 }
 
 func Load() (Settings, error) {
@@ -69,6 +71,10 @@ func load(lookup func(string) (string, bool)) (Settings, error) {
 	}
 	settings.Auth = auth
 	settings.CheckoutSecret, err = loadCheckout(lookup, auth)
+	if err != nil {
+		return Settings{}, err
+	}
+	settings.ExchangeRateRefreshInterval, err = loadExchangeRateRefresh(lookup)
 	if err != nil {
 		return Settings{}, err
 	}

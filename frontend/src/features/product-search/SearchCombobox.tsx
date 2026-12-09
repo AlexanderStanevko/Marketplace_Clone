@@ -34,7 +34,6 @@ export function SearchCombobox({ catalogTo, initialQuery, icon }: SearchFormProp
   const { data, error, isPending, refetch } = useSuggestions(open ? (query ?? '') : '');
   const items = isPending ? [] : (data ?? []);
   const activeItem = expanded ? items[active] : undefined;
-
   function close() {
     setOpen(false);
     setActive(noActiveOption);
@@ -106,6 +105,7 @@ export function SearchCombobox({ catalogTo, initialQuery, icon }: SearchFormProp
           // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The shared Input renders a native input with an editable combobox popup.
           role="combobox"
           label={t('label')}
+          hideLabel
           placeholder={t('placeholder')}
           leadingIcon={icon}
           trailingAction={

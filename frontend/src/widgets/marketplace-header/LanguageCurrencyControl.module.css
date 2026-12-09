@@ -1,0 +1,28 @@
+@layer components {
+  .disclosure {
+    position: relative;
+  }
+
+  .panel {
+    position: absolute;
+    z-index: var(--z-header);
+    inset-block-start: calc(100% + var(--space-5));
+    inset-inline-end: 0;
+    display: grid;
+    grid-template-areas: 'language' 'currency' 'apply';
+    inline-size: min(20rem, 85vw);
+    gap: var(--space-10);
+    padding: var(--space-15);
+    border: var(--border-width-default) solid var(--color-border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--color-background-card);
+    box-shadow: var(--shadow-modal);
+    overflow-wrap: anywhere;
+  }
+
+  .panel .selector {
+    position: static;
+    --select-popup-top: 0;
+    --select-popup-area: apply;
+  }
+}

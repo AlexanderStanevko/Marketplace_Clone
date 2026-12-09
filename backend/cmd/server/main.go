@@ -16,6 +16,7 @@ import (
 	"github.com/AlexanderStanevko/Marketplace_Clone/backend/internal/platform/config"
 	"github.com/AlexanderStanevko/Marketplace_Clone/backend/internal/platform/database"
 	"github.com/AlexanderStanevko/Marketplace_Clone/backend/internal/platform/database/dbgen"
+	"github.com/AlexanderStanevko/Marketplace_Clone/backend/internal/platform/exchangerates"
 	"github.com/AlexanderStanevko/Marketplace_Clone/backend/internal/platform/httpserver"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -63,6 +64,7 @@ func run() error {
 	}
 	cart := newCart(pool, auth, settings.Database.QueryTimeout)
 	checkout := newCheckout(pool, auth, settings)
+	rates := exchangerates.New()
 
 	var frontend http.Handler
 	if settings.WebRoot != "" {
@@ -82,15 +84,23 @@ func run() error {
 		return fmt.Errorf("listen: %w", err)
 	}
 	server := &http.Server{
-		Handler:           httpserver.NewRouterWithFrontend(logger, frontend, marketplaceRoutes(queries, details, settings.Database.QueryTimeout, logger), auth.Routes, cart.Routes, checkout.Routes),
+		Handler:           httpserver.NewRouterWithFrontend(logger, frontend, marketplaceRoutes(queries, details, settings.Database.QueryTimeout, logger), auth.Routes, cart.Routes, checkout.Routes, rates.Routes),
 		ReadHeaderTimeout: readHeaderTimeout,
 		ReadTimeout:       readTimeout,
 		WriteTimeout:      writeTimeout,
 		IdleTimeout:       idleTimeout,
 	}
 
+	refreshDone := make(chan struct{})
+	go func() {
+		defer close(refreshDone)
+		rates.Run(ctx, settings.ExchangeRateRefreshInterval)
+	}()
 	logger.Info("server listening", "address", listener.Addr())
-	if err := serve(ctx, server, listener); err != nil {
+	err = serve(ctx, server, listener)
+	stop()
+	<-refreshDone
+	if err != nil {
 		return err
 	}
 	logger.Info("server stopped")

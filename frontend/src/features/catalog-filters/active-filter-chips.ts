@@ -1,6 +1,11 @@
 import type { TFunction } from 'i18next';
 
-import { defaultCatalogAvailability, formatMoney, settlementCurrency } from '@/entities/product';
+import {
+  defaultCatalogAvailability,
+  formatMoney,
+  referenceLabel,
+  settlementCurrency,
+} from '@/entities/product';
 import type { CatalogFilters, FilterOptions } from '@/entities/product';
 
 import type { ActiveFilterChip } from './CatalogControls.types';
@@ -30,7 +35,8 @@ export function activeFilterChips(
   for (const [key, title] of referenceGroups) {
     const group = t(title);
     for (const code of filters[key]) {
-      const name = options?.[key].find((item) => item.code === code)?.name;
+      const option = options?.[key].find((item) => item.code === code);
+      const name = option && referenceLabel(option, t);
       chips.push({
         key: `${key}-${code}`,
         label: name ?? group,

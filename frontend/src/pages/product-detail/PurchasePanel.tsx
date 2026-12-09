@@ -1,8 +1,10 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { formatMoney, percentScale } from '@/entities/product';
+import { percentScale } from '@/entities/product';
 import { AddToCart } from '@/features/cart';
+import { usePriceFormat } from '@/shared/currency';
+import { localeForLanguage } from '@/shared/i18n';
 import { RequestState } from '@/shared/ui';
 
 import type { PurchasePanelProps } from './detail.types';
@@ -22,7 +24,8 @@ export function PurchasePanel({
   const { t, i18n } = useTranslation('product');
   const heading = useId();
   const unavailableDescription = `${heading}-unavailable`;
-  const language = i18n.language;
+  const language = localeForLanguage(i18n.language);
+  const prices = usePriceFormat();
   const { price: minimum, referencePrice } = product;
   const discount = selected ? offerDiscount(selected.price, referencePrice) : null;
   const percent = new Intl.NumberFormat(language, { style: 'percent' });
@@ -34,14 +37,12 @@ export function PurchasePanel({
           <div aria-live="polite" aria-atomic="true">
             {selected ? (
               <div className={styles.selection}>
-                <p className={styles.price}>{formatMoney(selected.price, language)}</p>
+                <p className={styles.price}>{prices.display(selected.price)}</p>
                 {referencePrice && (
                   <p className={`${styles.reference} ${styles.priceNote}`}>
                     {discount !== null && (
                       <>
-                        <s>
-                          {t('referencePrice', { price: formatMoney(referencePrice, language) })}
-                        </s>
+                        <s>{t('referencePrice', { price: prices.display(referencePrice) })}</s>
                         {discount > 0 && (
                           <strong>
                             {t('offerDiscount', {
@@ -56,7 +57,7 @@ export function PurchasePanel({
                 {pricesVary && minimum && (
                   <p className={styles.priceNote}>
                     {minimum.amountMinor < selected.price.amountMinor &&
-                      t('minimum', { price: formatMoney(minimum, language) })}
+                      t('minimum', { price: prices.display(minimum) })}
                   </p>
                 )}
                 <div className={styles.seller}>

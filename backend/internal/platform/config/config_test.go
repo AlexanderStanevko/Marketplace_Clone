@@ -13,16 +13,19 @@ func TestLoadUsesDefaultsAndValidOverrides(t *testing.T) {
 		env  map[string]string
 		want Settings
 	}{
-		{name: "defaults", want: Settings{HTTPAddr: "127.0.0.1:8080", LogLevel: slog.LevelInfo}},
+		{name: "defaults", want: Settings{HTTPAddr: "127.0.0.1:8080", LogLevel: slog.LevelInfo, ExchangeRateRefreshInterval: time.Hour}},
 		{
 			name: "overrides",
-			env:  map[string]string{"HTTP_ADDR": "[::1]:8090", "PORT": "10000", "LOG_LEVEL": "debug"},
-			want: Settings{HTTPAddr: "[::1]:8090", LogLevel: slog.LevelDebug},
+			env: map[string]string{
+				"HTTP_ADDR": "[::1]:8090", "PORT": "10000", "LOG_LEVEL": "debug",
+				"EXCHANGE_RATE_REFRESH_INTERVAL": "30m",
+			},
+			want: Settings{HTTPAddr: "[::1]:8090", LogLevel: slog.LevelDebug, ExchangeRateRefreshInterval: 30 * time.Minute},
 		},
 		{
 			name: "hosted port and frontend",
 			env:  map[string]string{"PORT": "10000", "WEB_ROOT": "dist"},
-			want: Settings{HTTPAddr: "0.0.0.0:10000", WebRoot: "dist", LogLevel: slog.LevelInfo},
+			want: Settings{HTTPAddr: "0.0.0.0:10000", WebRoot: "dist", LogLevel: slog.LevelInfo, ExchangeRateRefreshInterval: time.Hour},
 		},
 	}
 
@@ -60,6 +63,11 @@ func TestLoadRejectsInvalidSettings(t *testing.T) {
 		{"excessive connection timeout", "DATABASE_CONNECT_TIMEOUT", "61s"},
 		{"zero query timeout", "DATABASE_QUERY_TIMEOUT", "0s"},
 		{"invalid pool size", "DATABASE_MAX_CONNS", "65"},
+		{"empty rate interval", "EXCHANGE_RATE_REFRESH_INTERVAL", ""},
+		{"unparseable rate interval", "EXCHANGE_RATE_REFRESH_INTERVAL", "hourly"},
+		{"zero rate interval", "EXCHANGE_RATE_REFRESH_INTERVAL", "0s"},
+		{"rate interval too short", "EXCHANGE_RATE_REFRESH_INTERVAL", "59s"},
+		{"rate interval too long", "EXCHANGE_RATE_REFRESH_INTERVAL", "25h"},
 	}
 
 	for _, tt := range tests {

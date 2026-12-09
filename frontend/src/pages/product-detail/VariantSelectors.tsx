@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
-import { catalogPath, productPath } from '@/entities/product';
+import { catalogPath, productPath, referenceLabel } from '@/entities/product';
+import { localeForLanguage } from '@/shared/i18n';
 
 import type { VariantSelectorsProps } from './detail.types';
 import { variantTrait } from './variant-trait';
@@ -17,6 +18,7 @@ export function VariantSelectors({
 }: VariantSelectorsProps) {
   const { t, i18n } = useTranslation('product');
   const { t: catalog } = useTranslation('catalog');
+  const locale = localeForLanguage(i18n.language);
   const choices = [{ ...product, ...characteristics }, ...variants].sort((a, b) =>
     a.slug.localeCompare(b.slug),
   );
@@ -27,12 +29,12 @@ export function VariantSelectors({
       <ul>
         {choices.map((variant) => {
           const to = productPath(variant.slug);
-          const trait = variantTrait(variant, i18n.language, t);
+          const trait = variantTrait(variant, locale, t);
           const current = variant.slug === activeSlug;
-          const label = trait?.value ?? variant.platform.name;
-          const context = trait
-            ? catalog('variant', { platform: variant.platform.name, region: variant.region.name })
-            : variant.region.name;
+          const platform = referenceLabel(variant.platform, catalog);
+          const region = referenceLabel(variant.region, catalog);
+          const label = trait?.value ?? platform;
+          const context = trait ? catalog('variant', { platform, region }) : region;
           const details = (
             <>
               <strong>{label}</strong>

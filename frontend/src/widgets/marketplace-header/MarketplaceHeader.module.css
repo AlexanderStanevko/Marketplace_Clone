@@ -42,7 +42,6 @@
 
   .actions {
     display: flex;
-    flex-wrap: wrap;
     justify-content: flex-end;
     grid-area: actions;
     gap: var(--space-7);
@@ -97,18 +96,15 @@
     }
   }
 
-  @media (max-width: 22rem) {
-    .inner {
-      grid-template:
-        'brand' auto
-        'search' auto
-        'actions' auto
-        'lower' auto / minmax(0, 1fr);
+  @media (max-width: 24rem) {
+    .brand {
+      gap: var(--space-7);
+      font-size: var(--font-size-19);
     }
 
-    .actions {
-      position: relative;
-      justify-content: flex-start;
+    .mark {
+      inline-size: var(--space-20);
+      block-size: var(--space-20);
     }
   }
 }

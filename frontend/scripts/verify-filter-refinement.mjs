@@ -25,6 +25,12 @@ async function fixture(page, regionCount = 7) {
   const held = Promise.withResolvers();
   await page.route('**/api/v1/**', async (route) => {
     const url = new URL(route.request().url());
+    if (url.pathname === '/api/v1/exchange-rates') {
+      await route.fulfill({
+        json: { baseCurrency: 'EUR', publicationDate: null, rates: { EUR: 1 } },
+      });
+      return;
+    }
     if (url.pathname === sessionPath) {
       await route.fulfill({ status: 401, json: { error: { code: 'AUTHENTICATION_REQUIRED' } } });
       return;

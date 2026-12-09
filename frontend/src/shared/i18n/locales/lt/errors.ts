@@ -1,0 +1,31 @@
+import type { TranslationResources } from '../resources.types';
+
+export const errors = {
+  internal: 'Įvyko klaida. Bandykite dar kartą.',
+  notFound: 'Nepavyko rasti to, ko ieškojote.',
+  invalidQuery: 'Kai kurios katalogo parinktys netinkamos.',
+  serviceUnavailable: 'Prekyvietė laikinai nepasiekiama.',
+  validation: 'Patikrinkite įvestą informaciją ir bandykite dar kartą.',
+  invalidCredentials: 'Neteisingas el. pašto adresas arba slaptažodis.',
+  authenticationRequired: 'Prisijunkite, kad galėtumėte tęsti.',
+  csrfValidationFailed:
+    'Nepavyko patikrinti užklausos. Atnaujinkite puslapį ir bandykite dar kartą.',
+  registrationFailed: 'Nepavyko sukurti paskyros su šiais duomenimis.',
+  rateLimited: 'Per daug bandymų. Pabandykite vėliau.',
+  idempotencyConflict: 'Šis pakeitimas nebeatitinka paskutinio bandymo. Patikrinkite krepšelį.',
+  idempotencyExpired: 'Šio pakeitimo pakartoti nebegalima. Patikrinkite krepšelį.',
+  cartLimitExceeded: 'Pridėjus tokį kiekį būtų viršyta krepšelio riba.',
+  cartOfferUnavailable: 'Pasirinkto pasiūlymo arba kiekio nebėra.',
+  cartEmpty: 'Jūsų krepšelis tuščias.',
+  cartChanged: 'Krepšelis pasikeitė. Peržiūrėkite jį prieš patvirtindami dar kartą.',
+  priceChanged: 'Kaina pasikeitė. Prieš patvirtindami patikrinkite naują bendrą sumą.',
+  insufficientStock: 'Sandėlyje nepakanka vienetų. Patikrinkite krepšelį.',
+  offerUnavailable: 'Vieno iš pasiūlymų nebėra. Patikrinkite krepšelį.',
+  checkoutQuoteExpired: 'Pasiūlymas nebegalioja. Grįžkite į krepšelį ir gaukite naują.',
+  invalidCheckoutQuote: 'Pasiūlymas netinkamas. Grįžkite į krepšelį ir gaukite naują.',
+  paymentDeclined: 'Imituojamas mokėjimas atmestas. Galite pasirinkti kitą mokėjimo rezultatą.',
+  network: 'Patikrinkite interneto ryšį ir bandykite dar kartą.',
+  unexpected: 'Nepavyko įvykdyti užklausos. Bandykite dar kartą.',
+  cartStorage: 'Krepšeliui keisti reikia naršyklės saugyklos ir saugaus ryšio.',
+  cartBusy: 'Šis krepšelis keičiamas kitoje kortelėje. Palaukite ir pabandykite dar kartą.',
+} satisfies TranslationResources['errors'];

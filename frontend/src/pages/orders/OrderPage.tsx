@@ -3,9 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { useOutletContext, useParams } from 'react-router';
 
 import { orderDetails, orderIdParam, ordersPath } from '@/entities/order';
-import { catalogPath, formatMoney } from '@/entities/product';
+import { catalogPath } from '@/entities/product';
 import type { Session } from '@/entities/session';
 import { ApiError, isUuid, publicErrorCodes, settlementCurrency } from '@/shared/api';
+import { usePriceFormat } from '@/shared/currency';
+import { localeForLanguage } from '@/shared/i18n';
 import { ActionLink, Artwork, RequestState } from '@/shared/ui';
 
 import { OrderKeys } from './OrderKeys';
@@ -16,6 +18,7 @@ import styles from './OrdersPage.module.css';
 
 export function OrderPage({ success = false }: OrderPageProps) {
   const { t, i18n } = useTranslation('checkout');
+  const prices = usePriceFormat();
   const session = useOutletContext<Session>();
   const orderId = useParams()[orderIdParam];
   const id = isUuid(orderId) ? orderId.toLowerCase() : undefined;
@@ -24,8 +27,11 @@ export function OrderPage({ success = false }: OrderPageProps) {
   const notFound =
     !id || (query.error instanceof ApiError && query.error.code === publicErrorCodes.notFound);
   const money = (amountMinor: number) =>
-    formatMoney({ amountMinor, currency: settlementCurrency }, i18n.language);
-  const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'long', timeStyle: 'short' });
+    prices.transaction({ amountMinor, currency: settlementCurrency });
+  const date = new Intl.DateTimeFormat(localeForLanguage(i18n.language), {
+    dateStyle: 'long',
+    timeStyle: 'short',
+  });
   return (
     <section className={styles.page}>
       <title>{title}</title>
@@ -94,7 +100,7 @@ export function OrderPage({ success = false }: OrderPageProps) {
             </p>
           </div>
           <OrderKeys
-            key={title + query.data.order.id}
+            key={`${success}-${query.data.order.id}`}
             id={query.data.order.id}
             owner={session.user.id}
             items={query.data.items}

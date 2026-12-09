@@ -11,6 +11,11 @@
     font-weight: var(--font-weight-bold);
   }
 
+  .hiddenLabel {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
   .control {
     position: relative;
   }

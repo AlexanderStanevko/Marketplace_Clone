@@ -200,7 +200,7 @@ async function signedIn() {
   });
   assert.equal(login.status(), 201);
   await page.goto(origin + searchPath);
-  await page.locator('header summary').waitFor();
+  await page.locator('header summary[aria-label="Account"]').waitFor();
   const action = card(page).getByRole('button', { name: cartButtonName });
   const added = await response(page, add, () => action.click());
   assert.equal(added.status(), 200);

@@ -1,63 +1,36 @@
-import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
 import { ordersPath } from '@/entities/order';
-import { Button } from '@/shared/ui';
+import { Button, useDisclosure } from '@/shared/ui';
 
 import type { AccountDisclosureProps } from './AccountDisclosure.types';
+import { UserIcon } from './HeaderIcons';
 
 import control from './AccountControl.module.css';
 import styles from './AccountDisclosure.module.css';
-import icons from './HeaderIcons.module.css';
+import controls from './HeaderControls.module.css';
 
 export function AccountDisclosure({ name, pending, error, onSignOut }: AccountDisclosureProps) {
   const { t } = useTranslation('auth');
   const { t: shell } = useTranslation('shell');
   const { t: checkout } = useTranslation('checkout');
-  const ref = useRef<HTMLDetailsElement>(null);
-  const summary = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    const disclosure = ref.current;
-    if (!disclosure) {
-      return;
-    }
-    function dismissOutside(event: Event) {
-      if (disclosure?.open && !event.composedPath().includes(disclosure)) {
-        disclosure.open = false;
-      }
-    }
-    function dismissOnEscape(event: KeyboardEvent) {
-      if (disclosure?.open && event.key === 'Escape' && !event.defaultPrevented) {
-        event.preventDefault();
-        disclosure.open = false;
-        summary.current?.focus({ preventScroll: true });
-      }
-    }
-    document.addEventListener('pointerdown', dismissOutside, true);
-    document.addEventListener('focusin', dismissOutside);
-    document.addEventListener('keydown', dismissOnEscape);
-    return () => {
-      document.removeEventListener('pointerdown', dismissOutside, true);
-      document.removeEventListener('focusin', dismissOutside);
-      document.removeEventListener('keydown', dismissOnEscape);
-    };
-  }, []);
+  const { ref, summary } = useDisclosure();
 
   return (
     <details ref={ref} className={control.account}>
-      <summary ref={summary} className={`${control.control} ${control.accountTrigger}`}>
-        <span className={icons.person} aria-hidden="true" />
-        <span className={control.label}>{shell('account')}</span>
+      <summary
+        ref={summary}
+        className={controls.control}
+        aria-label={shell('account')}
+        title={shell('account')}
+      >
+        <UserIcon />
       </summary>
       <div className={`${control.panel} ${styles.panel}`}>
         <div className={styles.identity}>
           <div className={styles.avatar} aria-hidden="true">
-            <svg viewBox="0 0 24 24">
-              <circle cx="12" cy="8" r="3" />
-              <path d="M5 20v-1a7 7 0 0 1 14 0v1" />
-            </svg>
+            <UserIcon />
           </div>
           <div>
             <p className={styles.caption}>{t('signedInAsLabel')}</p>

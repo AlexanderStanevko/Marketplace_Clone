@@ -15,7 +15,7 @@ const browser = await chromium.launch();
 const api = '/api/v1/auth/';
 const sessionPath = api + 'me';
 const isSession = (entry) => new URL(entry.url()).pathname === sessionPath;
-const account = (page) => page.locator('header summary').filter({ hasText: 'Account' });
+const account = (page) => page.locator('header summary[aria-label="Account"]');
 const email = () => `buyer-${randomUUID()}@example.invalid`;
 const password = `  ? ${randomUUID()}  `;
 
@@ -79,10 +79,10 @@ async function verifyAccountDropdown(page, name, width) {
   const menu = control.locator('..');
   const orders = menu.getByRole('link', { name: 'My orders', exact: true });
   const signOut = menu.getByRole('button', { name: 'Sign out', exact: true });
-  const chevronTransform = () =>
-    control.evaluate((target) => getComputedStyle(target, '::after').transform);
+  const triggerBackground = () =>
+    control.evaluate((target) => getComputedStyle(target).backgroundColor);
   await showIdentity(page, name);
-  const expanded = await chevronTransform();
+  const expanded = await triggerBackground();
   const triggerBox = await control.boundingBox();
   const [linkBox, buttonBox] = await Promise.all([orders.boundingBox(), signOut.boundingBox()]);
   assert.ok(linkBox && buttonBox);
@@ -109,7 +109,8 @@ async function verifyAccountDropdown(page, name, width) {
   await signOut.press('Escape');
   assert.equal(await menu.getAttribute('open'), null);
   assert.ok(await control.evaluate((target) => target === document.activeElement));
-  assert.notEqual(await chevronTransform(), expanded);
+  await page.mouse.move(1, 1);
+  assert.notEqual(await triggerBackground(), expanded);
   assert.deepEqual(await control.boundingBox(), triggerBox);
 
   if (width < 600) {

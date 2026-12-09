@@ -11,6 +11,7 @@ import {
 } from 'react-router';
 
 import { returnToParam, sessionQuery, signInPath } from '@/entities/session';
+import { ExchangeRateNotice } from '@/shared/currency';
 import { Container, RequestState } from '@/shared/ui';
 
 import { routes } from '../router/routes';
@@ -69,7 +70,10 @@ export function CheckoutLayout() {
             <RequestState kind="error" error={session.error} retry={() => void session.refetch()} />
           )}
           {session.data && !session.isError && (
-            <Outlet key={session.data.user.id} context={session.data} />
+            <>
+              <Outlet key={session.data.user.id} context={session.data} />
+              <ExchangeRateNotice />
+            </>
           )}
         </Container>
       </main>

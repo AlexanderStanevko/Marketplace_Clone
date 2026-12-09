@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
+import { ExchangeRateNotice } from '@/shared/currency';
 import { Container } from '@/shared/ui';
 
 import type { MarketplaceFooterProps } from './MarketplaceFooter.types';
@@ -18,6 +19,7 @@ export function MarketplaceFooter({ homeTo }: MarketplaceFooterProps) {
         <p className={styles.copyright}>
           {t('copyright', { year: copyrightYear, brand: t('brand') })}
         </p>
+        <ExchangeRateNotice />
         <nav aria-label={t('footerNavigationLabel')}>
           <Link className={styles.link} to={homeTo}>
             {t('marketplace')}

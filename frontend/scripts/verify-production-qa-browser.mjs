@@ -227,7 +227,7 @@ async function csrfProtection(page, email) {
       assert.equal((await denied.json()).error.code, 'CSRF_VALIDATION_FAILED');
     }),
   );
-  await page.locator('header summary').click();
+  await page.locator('header summary[aria-label="Account"]').click();
   await page.getByRole('button', { name: 'Sign out' }).click();
   await page.getByRole('link', { name: 'Sign in' }).waitFor(timeout);
   assert.equal(

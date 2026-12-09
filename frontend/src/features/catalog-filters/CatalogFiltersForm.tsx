@@ -1,7 +1,8 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { availabilityModes } from '@/entities/product';
+import { availabilityModes, referenceLabel } from '@/entities/product';
+import type { Reference } from '@/entities/product';
 
 import type { CatalogFiltersFormProps } from './CatalogFiltersForm.types';
 import { changeChoice } from './filter-choices';
@@ -18,6 +19,7 @@ export function CatalogFiltersForm({
 }: CatalogFiltersFormProps) {
   const { t } = useTranslation('catalog');
   const availabilityId = useId();
+  const translate = (option: Reference) => ({ ...option, name: referenceLabel(option, t) });
 
   return (
     <div className={styles.form}>
@@ -37,7 +39,7 @@ export function CatalogFiltersForm({
       <FilterChoices
         legend={t('filter.platform')}
         values={filters.platforms}
-        choices={options.platforms}
+        choices={options.platforms.map(translate)}
         onChange={(code, checked) =>
           onChange((current) => ({ platforms: changeChoice(current.platforms, code, checked) }))
         }
@@ -45,7 +47,7 @@ export function CatalogFiltersForm({
       <FilterChoices
         legend={t('filter.region')}
         values={filters.regions}
-        choices={options.regions}
+        choices={options.regions.map(translate)}
         onChange={(code, checked) =>
           onChange((current) => ({ regions: changeChoice(current.regions, code, checked) }))
         }
@@ -53,7 +55,7 @@ export function CatalogFiltersForm({
       <FilterChoices
         legend={t('filter.genre')}
         values={filters.genres}
-        choices={options.genres}
+        choices={options.genres.map(translate)}
         onChange={(code, checked) =>
           onChange((current) => ({ genres: changeChoice(current.genres, code, checked) }))
         }

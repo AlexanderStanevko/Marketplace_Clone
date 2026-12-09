@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { formatMoney } from '@/entities/product';
+import { usePriceFormat } from '@/shared/currency';
 
 import type { OfferListProps } from './detail.types';
 import { SellerFeedback } from './SellerFeedback';
@@ -9,7 +9,8 @@ import { SellerFeedback } from './SellerFeedback';
 import styles from './OfferList.module.css';
 
 export function OfferList({ offers, hasMore, selectedId, onSelect, pending }: OfferListProps) {
-  const { t, i18n } = useTranslation('product');
+  const { t } = useTranslation('product');
+  const prices = usePriceFormat();
   const group = useId();
   if (offers.length === 0) {
     return null;
@@ -58,7 +59,7 @@ export function OfferList({ offers, hasMore, selectedId, onSelect, pending }: Of
               </span>
               <span className={styles.commerce}>
                 <strong id={amount} className={styles.amount}>
-                  {formatMoney(price, i18n.language)}
+                  {prices.display(price)}
                 </strong>
                 <span
                   id={purchasable ? undefined : status}

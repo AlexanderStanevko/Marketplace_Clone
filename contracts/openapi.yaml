@@ -470,6 +470,19 @@ paths:
           $ref: '#/components/responses/InvalidQuery'
         '503':
           $ref: '#/components/responses/Unavailable'
+  /api/v1/exchange-rates:
+    get:
+      operationId: getExchangeRates
+      summary: Get ECB euro reference rates for informational currency display
+      description: Reads the in-memory snapshot maintained by the backend refresh worker.
+      responses:
+        '200':
+          description: The latest verified snapshot up to seven days old, or an EUR-only fallback with no publication date.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExchangeRates'
+        '400': {$ref: '#/components/responses/InvalidQuery'}
 components:
   headers:
     NoStore:
@@ -1045,6 +1058,22 @@ components:
             items:
               items:
                 $ref: '#/components/schemas/ProductSummary'
+    ExchangeRates:
+      type: object
+      additionalProperties: false
+      required: [baseCurrency, publicationDate, rates]
+      properties:
+        baseCurrency: {type: string, const: EUR}
+        publicationDate: {type: [string, 'null'], format: date}
+        rates:
+          type: object
+          required: [EUR]
+          maxProperties: 129
+          propertyNames: {pattern: '^[A-Z]{3}$'}
+          properties:
+            EUR: {type: number, const: 1}
+          additionalProperties: {type: number, exclusiveMinimum: 0}
+          description: Units of each currency per euro, for display only.
     Homepage:
       type: object
       required: [sections]

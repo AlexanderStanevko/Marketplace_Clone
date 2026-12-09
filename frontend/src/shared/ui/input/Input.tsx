@@ -9,6 +9,7 @@ export function Input({
   'aria-invalid': invalid,
   className,
   error,
+  hideLabel = false,
   id,
   label,
   leadingIcon,
@@ -22,7 +23,7 @@ export function Input({
 
   return (
     <div className={styles.field}>
-      <label className={styles.label} htmlFor={fieldId}>
+      <label className={hideLabel ? styles.hiddenLabel : styles.label} htmlFor={fieldId}>
         {label}
       </label>
       <div className={styles.control}>

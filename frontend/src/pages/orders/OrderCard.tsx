@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next';
 
 import { orderPath } from '@/entities/order';
-import { formatMoney } from '@/entities/product';
+import { usePriceFormat } from '@/shared/currency';
+import { localeForLanguage } from '@/shared/i18n';
 import { ActionLink, Artwork } from '@/shared/ui';
 
 import type { OrderCardProps } from './OrderPage.types';
@@ -12,9 +13,10 @@ import styles from './OrdersPage.module.css';
 
 export function OrderCard({ order }: OrderCardProps) {
   const { t, i18n } = useTranslation('checkout');
-  const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(
-    new Date(order.createdAt),
-  );
+  const prices = usePriceFormat();
+  const date = new Intl.DateTimeFormat(localeForLanguage(i18n.language), {
+    dateStyle: 'medium',
+  }).format(new Date(order.createdAt));
   const remaining = (order.lineCount ?? 0) - (order.preview?.length ?? 0);
   return (
     <article className={styles.panel}>
@@ -41,10 +43,7 @@ export function OrderCard({ order }: OrderCardProps) {
       <footer className={card.footer}>
         <div>
           <strong className={styles.amount}>
-            {formatMoney(
-              { amountMinor: order.totalMinor, currency: order.currency },
-              i18n.language,
-            )}
+            {prices.transaction({ amountMinor: order.totalMinor, currency: order.currency })}
           </strong>
           {order.totalQuantity !== undefined && (
             <p className={styles.muted}>{t('quantity', { count: order.totalQuantity })}</p>

@@ -10,3 +10,6 @@ export { isArtworkPath } from './artwork/artwork-path';
 export { EmptyState } from './empty-state/EmptyState';
 export { Toast } from './toast/Toast';
 export { useToast } from './toast/use-toast';
+export { Select } from './select/Select';
+export { SearchIcon } from './search-icon/SearchIcon';
+export { useDisclosure } from './disclosure/use-disclosure';

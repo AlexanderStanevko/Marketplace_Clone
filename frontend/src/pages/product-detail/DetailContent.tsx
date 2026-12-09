@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
+import { referenceLabel } from '@/entities/product';
+import { localeForLanguage } from '@/shared/i18n';
 import { Artwork } from '@/shared/ui';
 
 import type { DetailContentProps } from './detail.types';
@@ -8,18 +10,25 @@ import styles from './DetailContent.module.css';
 
 export function DetailContent({ detail, pending }: DetailContentProps) {
   const { t, i18n } = useTranslation('product');
+  const { t: catalog } = useTranslation('catalog');
+  const locale = localeForLanguage(i18n.language);
   const { product, description, genres, artwork } = detail;
   const { game } = detail.characteristics;
   const releaseDate =
     game?.releaseDate &&
-    new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeZone: 'UTC' }).format(
+    new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(
       new Date(game.releaseDate),
     );
   const facts = [
     { label: t('developer'), value: game?.developer },
     { label: t('publisher'), value: game?.publisher },
     { label: t('releaseDate'), value: releaseDate },
-    { label: t('genres'), value: genres.map((genre) => genre.name).join(', ') },
+    {
+      label: t('genres'),
+      value: new Intl.ListFormat(locale).format(
+        genres.map((genre) => referenceLabel(genre, catalog)),
+      ),
+    },
   ].filter(({ value }) => value);
 
   return (

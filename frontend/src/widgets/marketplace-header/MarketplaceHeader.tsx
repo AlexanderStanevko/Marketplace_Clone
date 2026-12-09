@@ -2,13 +2,13 @@ import { useTranslation } from 'react-i18next';
 import { Link, NavLink } from 'react-router';
 
 import { ProductSearch } from '@/features/product-search';
-import { Container } from '@/shared/ui';
+import { Container, SearchIcon } from '@/shared/ui';
 
 import { AccountControl } from './AccountControl';
 import { CartControl } from './CartControl';
+import { LanguageCurrencyControl } from './LanguageCurrencyControl';
 import type { MarketplaceHeaderProps } from './MarketplaceHeader.types';
 
-import icons from './HeaderIcons.module.css';
 import styles from './MarketplaceHeader.module.css';
 
 export function MarketplaceHeader({ homeTo, catalogTo }: MarketplaceHeaderProps) {
@@ -26,11 +26,12 @@ export function MarketplaceHeader({ homeTo, catalogTo }: MarketplaceHeaderProps)
           <span>{t('brand')}</span>
         </Link>
         <div className={styles.search}>
-          <ProductSearch catalogTo={catalogTo} icon={<span className={icons.magnifier} />} />
+          <ProductSearch catalogTo={catalogTo} icon={<SearchIcon />} />
         </div>
         <div className={styles.actions}>
           <CartControl />
           <AccountControl />
+          <LanguageCurrencyControl />
         </div>
         <div className={styles.lower}>
           <nav className={styles.navigation} aria-label={t('navigationLabel')}>

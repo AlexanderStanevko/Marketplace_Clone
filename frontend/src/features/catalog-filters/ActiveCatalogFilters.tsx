@@ -2,6 +2,7 @@ import type { MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { emptyCatalogFilters } from '@/entities/product';
+import { localeForLanguage } from '@/shared/i18n';
 
 import { activeFilterChips } from './active-filter-chips';
 import type { ActiveCatalogFiltersProps, ActiveFilterChip } from './CatalogControls.types';
@@ -16,7 +17,7 @@ export function ActiveCatalogFilters({
   onReturnFocus,
 }: ActiveCatalogFiltersProps) {
   const { t, i18n } = useTranslation('catalog');
-  const chips = activeFilterChips(filters, options, i18n.language, t);
+  const chips = activeFilterChips(filters, options, localeForLanguage(i18n.language), t);
 
   function apply(event: MouseEvent<HTMLButtonElement>, update: ActiveFilterChip['remove']) {
     if (document.activeElement === event.currentTarget) {

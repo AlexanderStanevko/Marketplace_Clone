@@ -13,9 +13,10 @@ import { getApiErrorKey } from '@/shared/i18n';
 import { Button } from '@/shared/ui';
 
 import { AccountDisclosure } from './AccountDisclosure';
+import { UserIcon } from './HeaderIcons';
 
 import styles from './AccountControl.module.css';
-import icons from './HeaderIcons.module.css';
+import controls from './HeaderControls.module.css';
 
 export function AccountControl() {
   const { t } = useTranslation('auth');
@@ -32,15 +33,17 @@ export function AccountControl() {
     pathname: signInPath,
     search: new URLSearchParams({ [returnToParam]: pathname + search }).toString(),
   };
-  const icon = <span className={icons.person} aria-hidden="true" />;
-  const label = <span className={styles.label}>{shell('account')}</span>;
-  const triggerClass = `${styles.control} ${styles.accountTrigger}`;
 
   if (query.isPending) {
     return (
-      <button type="button" className={triggerClass} aria-label={t('checking')} disabled>
-        {icon}
-        {label}
+      <button
+        type="button"
+        className={controls.control}
+        aria-label={t('checking')}
+        title={t('checking')}
+        disabled
+      >
+        <UserIcon />
       </button>
     );
   }
@@ -48,9 +51,12 @@ export function AccountControl() {
   if (query.isError) {
     return (
       <details className={styles.account}>
-        <summary className={triggerClass}>
-          {icon}
-          {label}
+        <summary
+          className={controls.control}
+          aria-label={shell('account')}
+          title={shell('account')}
+        >
+          <UserIcon />
         </summary>
         <div className={styles.panel}>
           <output>{t('accountUnavailable')}</output>
@@ -65,9 +71,8 @@ export function AccountControl() {
 
   if (!query.data) {
     return (
-      <Link className={triggerClass} to={signIn} aria-label={t('signIn')}>
-        {icon}
-        {label}
+      <Link className={controls.control} to={signIn} aria-label={t('signIn')} title={t('signIn')}>
+        <UserIcon />
       </Link>
     );
   }

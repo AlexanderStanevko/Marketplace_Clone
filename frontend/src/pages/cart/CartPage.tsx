@@ -3,8 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 
 import { checkoutPath } from '@/entities/order';
-import { catalogPath, formatMoney, settlementCurrency } from '@/entities/product';
+import { catalogPath, settlementCurrency } from '@/entities/product';
 import { canCheckout, cartRowLimit, useCart } from '@/features/cart';
+import { usePriceFormat } from '@/shared/currency';
 import { getApiErrorKey } from '@/shared/i18n';
 import { ActionLink, Button, CartIcon, Container, EmptyState, RequestState } from '@/shared/ui';
 
@@ -13,7 +14,8 @@ import { CartRow } from './CartRow';
 import styles from './CartPage.module.css';
 
 export function CartPage() {
-  const { t, i18n } = useTranslation('cart');
+  const { t } = useTranslation('cart');
+  const prices = usePriceFormat();
   const { t: errorText } = useTranslation('errors');
   const cart = useCart(true);
   const navigate = useNavigate();
@@ -30,10 +32,10 @@ export function CartPage() {
     !cart.awaitingData &&
     !cart.blocked;
   const rejected = cart.merge.filter((entry) => entry.rejected > 0);
-  const subtotal = formatMoney(
-    { amountMinor: cart.state?.subtotalMinor ?? 0, currency: settlementCurrency },
-    i18n.language,
-  );
+  const subtotal = prices.display({
+    amountMinor: cart.state?.subtotalMinor ?? 0,
+    currency: settlementCurrency,
+  });
 
   return (
     <Container className={styles.page}>

@@ -54,7 +54,7 @@
 
   .line {
     display: grid;
-    grid-template-columns: 3rem minmax(0, 1fr) max-content;
+    grid-template-columns: 3rem minmax(0, 1fr) fit-content(45%);
     align-items: center;
     gap: var(--space-10);
     padding-block: var(--space-10);
@@ -81,6 +81,7 @@
   .lineAmount {
     font-size: var(--font-size-16);
     font-variant-numeric: tabular-nums;
+    text-align: end;
   }
 
   .totals {
@@ -113,7 +114,7 @@
     }
 
     .line {
-      grid-template-columns: 3.75rem minmax(0, 1fr) max-content;
+      grid-template-columns: 3.75rem minmax(0, 1fr) fit-content(45%);
       gap: var(--space-15);
     }
   }

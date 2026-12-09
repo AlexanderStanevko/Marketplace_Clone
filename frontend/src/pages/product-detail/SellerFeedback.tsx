@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { percentScale } from '@/entities/product';
+import { localeForLanguage } from '@/shared/i18n';
 
 import type { SellerFeedbackProps } from './detail.types';
 
@@ -10,7 +11,7 @@ export function SellerFeedback({ seller }: SellerFeedbackProps) {
   if (positivePercent === null) {
     return <span>{t('noFeedback')}</span>;
   }
-  const percent = new Intl.NumberFormat(i18n.language, { style: 'percent' });
+  const percent = new Intl.NumberFormat(localeForLanguage(i18n.language), { style: 'percent' });
   return (
     <span>
       {t('feedback', {

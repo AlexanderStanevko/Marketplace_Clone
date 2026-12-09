@@ -14,7 +14,9 @@ export { marketplaceKeys, refreshMarketplace } from './marketplace-query-keys';
 export {
   accountQueryNamespace,
   cartLimits,
+  euroFractionDigits,
   idempotencyHeader,
   maxMoneyMinor,
+  minorUnitsPerEuro,
   settlementCurrency,
 } from './commerce-policy';

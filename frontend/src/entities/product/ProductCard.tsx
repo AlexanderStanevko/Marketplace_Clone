@@ -1,18 +1,21 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
+import { usePriceFormat } from '@/shared/currency';
+import { localeForLanguage } from '@/shared/i18n';
 import { Artwork } from '@/shared/ui';
 
-import { formatMoney } from './format-money';
 import { productPath } from './product-path';
 import { percentScale } from './product.constants';
 import type { ProductCardProps } from './product.types';
+import { referenceLabel } from './reference-label';
 
 import styles from './ProductCard.module.css';
 
 export function ProductCard({ product, layout = 'collection', artworkAction }: ProductCardProps) {
   const { t, i18n } = useTranslation('catalog');
-  const language = i18n.language;
+  const language = localeForLanguage(i18n.language);
+  const prices = usePriceFormat();
   const discount = product.discountPercent
     ? new Intl.NumberFormat(language, { style: 'percent' }).format(
         product.discountPercent / percentScale,
@@ -45,14 +48,17 @@ export function ProductCard({ product, layout = 'collection', artworkAction }: P
           )}
         </Heading>
         <p className={styles.meta}>
-          {t('variant', { platform: product.platform.name, region: product.region.name })}
+          {t('variant', {
+            platform: referenceLabel(product.platform, t),
+            region: referenceLabel(product.region, t),
+          })}
         </p>
         <div className={styles.pricing}>
           {product.price ? (
             <>
-              <strong className={styles.price}>{formatMoney(product.price, language)}</strong>
+              <strong className={styles.price}>{prices.display(product.price)}</strong>
               {product.referencePrice && (
-                <s className={styles.reference}>{formatMoney(product.referencePrice, language)}</s>
+                <s className={styles.reference}>{prices.display(product.referencePrice)}</s>
               )}
               {discount && (
                 <span className={styles.discount}>{t('discount', { percent: discount })}</span>

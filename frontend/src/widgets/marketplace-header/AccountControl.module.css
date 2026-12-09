@@ -2,62 +2,13 @@
   .account {
     position: relative;
   }
-  .control {
-    position: relative;
-    display: flex;
-    min-block-size: var(--size-control-touch);
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-8);
-    padding-inline: var(--space-15);
-    border: var(--border-width-default) solid var(--color-border-subtle);
-    border-radius: var(--radius-md);
-    background: transparent;
-    color: inherit;
-    font-size: var(--font-size-15);
-    font-weight: var(--font-weight-extrabold);
-    list-style: none;
-  }
-  .accountTrigger {
-    gap: var(--space-5);
-  }
-  .accountTrigger::after {
-    flex: none;
-    inline-size: var(--space-7);
-    block-size: var(--space-7);
-    content: '';
-  }
-  summary.accountTrigger::after {
-    border-inline-end: var(--border-width-default) solid currentColor;
-    border-block-end: var(--border-width-default) solid currentColor;
-    transform: translateY(-25%) rotate(45deg);
-  }
-  [open] > .accountTrigger::after {
-    transform: translateY(25%) rotate(225deg);
-  }
-  .count {
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline-end: 0;
-    padding-inline: var(--space-3);
-    border-radius: var(--radius-md);
-    background: var(--color-action-primary);
-    color: var(--color-text-on-primary);
-    font-size: var(--font-size-12);
-  }
-  .control::-webkit-details-marker {
-    display: none;
-  }
-  .control:hover:not(:disabled) {
-    background: var(--color-background-input);
-  }
   .panel {
     position: absolute;
     z-index: var(--z-header);
     inset-block-start: 100%;
     inset-inline-end: 0;
     display: grid;
-    inline-size: min(16rem, 75vw);
+    inline-size: min(16rem, 72vw);
     gap: var(--space-8);
     padding: var(--space-10);
     margin-block-start: var(--space-5);
@@ -65,24 +16,5 @@
     border-radius: var(--radius-md);
     background: var(--color-background-card);
     overflow-wrap: anywhere;
-  }
-  @media (max-width: 32rem) {
-    .control {
-      inline-size: var(--size-control-touch);
-      padding-inline: 0;
-    }
-    .label {
-      position: absolute;
-      clip-path: inset(50%);
-    }
-  }
-  @media (max-width: 22rem) {
-    .account {
-      position: static;
-    }
-    .panel {
-      inset-inline: 0 auto;
-      inline-size: min(16rem, 100%);
-    }
   }
 }

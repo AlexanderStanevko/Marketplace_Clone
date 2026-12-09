@@ -1,8 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
-import { formatMoney, productPath, settlementCurrency } from '@/entities/product';
+import { productPath, settlementCurrency } from '@/entities/product';
 import { availableIssue, useCartMutation } from '@/features/cart';
+import { usePriceFormat } from '@/shared/currency';
 import { getApiErrorKey } from '@/shared/i18n';
 import { Artwork, Button } from '@/shared/ui';
 
@@ -11,7 +12,8 @@ import type { CartRowProps } from './CartRow.types';
 import styles from './CartPage.module.css';
 
 export function CartRow({ line, limit, disabled }: CartRowProps) {
-  const { t, i18n } = useTranslation('cart');
+  const { t } = useTranslation('cart');
+  const prices = usePriceFormat();
   const { t: errorText } = useTranslation('errors');
   const mutation = useCartMutation();
   const { offerId, product, seller, quantity } = line;
@@ -19,7 +21,7 @@ export function CartRow({ line, limit, disabled }: CartRowProps) {
   const name = product?.name ?? t('missingProduct');
   const href = product && productPath(product.slug);
   const money = (amountMinor: number) =>
-    formatMoney({ amountMinor, currency: settlementCurrency }, i18n.language);
+    prices.display({ amountMinor, currency: settlementCurrency });
   const available = line.availability === availableIssue;
   function setQuantity(next: number) {
     mutation.mutate({ kind: 'set', offerId, quantity: next });

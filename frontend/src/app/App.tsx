@@ -5,6 +5,7 @@ import { BrowserRouter } from 'react-router';
 
 import { watchSessionChanges } from '@/entities/session';
 import { useCartReconciliation } from '@/features/cart';
+import { CurrencyProvider } from '@/shared/currency';
 import { i18n } from '@/shared/i18n';
 
 import { queryClient } from './query/query-client';
@@ -16,10 +17,12 @@ export function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <I18nextProvider i18n={i18n}>
-        <BrowserRouter>
-          <CartReconciliation />
-          <AppRoutes />
-        </BrowserRouter>
+        <CurrencyProvider>
+          <BrowserRouter>
+            <CartReconciliation />
+            <AppRoutes />
+          </BrowserRouter>
+        </CurrencyProvider>
       </I18nextProvider>
     </QueryClientProvider>
   );
