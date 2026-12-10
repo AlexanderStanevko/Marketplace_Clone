@@ -19,7 +19,7 @@ FROM debian:bookworm-slim
 COPY --from=backend /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
 COPY --from=backend /marketplace /usr/local/bin/marketplace
 COPY --from=frontend /app/frontend/dist /opt/marketplace/web
-ENV PORT=10000 WEB_ROOT=/opt/marketplace/web
+ENV APP_MODE=production PORT=10000 WEB_ROOT=/opt/marketplace/web
 EXPOSE 10000
 USER 65532:65532
 ENTRYPOINT ["/usr/local/bin/marketplace"]

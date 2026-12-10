@@ -56,6 +56,16 @@ func TestFrontendServesBrowserRoutesAndKeepsAPIFailuresJSON(t *testing.T) {
 				(c.method == http.MethodHead && response.Body.Len() != 0) {
 				t.Fatalf("unexpected response: %d %v %q", response.Code, response.Header(), response.Body.String())
 			}
+			policy := response.Header().Get("Content-Security-Policy")
+			frame := response.Header().Get("X-Frame-Options")
+			if c.mime == "text/html" {
+				if policy != frontendContentPolicy || frame != "DENY" ||
+					response.Header().Get(contentTypeOptionsHeader) != noSniff {
+					t.Fatal("HTML must retain nosniff and enforce the frontend resource and framing policies")
+				}
+			} else if policy != "" || frame != "" {
+				t.Fatal("document policies should not be sent on API or asset responses")
+			}
 		})
 	}
 }

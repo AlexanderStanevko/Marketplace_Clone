@@ -3,6 +3,7 @@ package exchangerates
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -15,7 +16,7 @@ import (
 func TestRefreshWorkerStartsImmediatelyAndRunsOnEachInterval(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		const interval = 30 * time.Minute
-		cache := New()
+		cache := New(slog.New(slog.DiscardHandler))
 		cache.clock = func() time.Time { return fixtureTime }
 		var requests atomic.Int32
 		cache.client.Transport = transportFunc(func(*http.Request) (*http.Response, error) {
@@ -55,7 +56,7 @@ func TestRefreshWorkerStartsImmediatelyAndRunsOnEachInterval(t *testing.T) {
 func TestRefreshWorkerSerializesRefreshesAndCancelsInFlightFetch(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		const interval = time.Minute
-		cache := New()
+		cache := New(slog.New(slog.DiscardHandler))
 		cache.client.Timeout = 0 // Let the test hold the request across several ticks.
 		var requests atomic.Int32
 		fetchCanceled := make(chan struct{})

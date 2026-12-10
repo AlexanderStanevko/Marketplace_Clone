@@ -36,15 +36,17 @@ export function MarketplaceLayout() {
 
   return (
     <div className={styles.shell}>
-      <MarketplaceHeader
-        homeTo={routes.home}
-        catalogTo={routes.catalog}
-        cartQuantity={quantity}
-        cartRef={headerCart}
-      />
-      <main className={styles.main} ref={main} tabIndex={-1}>
-        <Outlet />
-      </main>
+      <div className={styles.viewport}>
+        <MarketplaceHeader
+          homeTo={routes.home}
+          catalogTo={routes.catalog}
+          cartQuantity={quantity}
+          cartRef={headerCart}
+        />
+        <main className={styles.main} ref={main} tabIndex={-1}>
+          <Outlet />
+        </main>
+      </div>
       <MarketplaceFooter homeTo={routes.home} />
       {shopping && (
         <FloatingCart key={pathname} quantity={quantity} primaryRef={headerCart} mainRef={main} />

@@ -48,7 +48,6 @@ export const checkout = {
   noKeys: 'No keys are available for this order.',
   loadingKeys: 'Loading purchased keys…',
   activationKeys: 'Activation keys',
-  keyInstructions: 'These sample keys can’t be redeemed.',
   quantity_one: '{{count}} item',
   quantity_other: '{{count}} items',
   remaining_one: '{{count}} more product',

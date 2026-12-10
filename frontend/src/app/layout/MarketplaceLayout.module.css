@@ -3,7 +3,16 @@
     display: grid;
     min-block-size: 100vh;
     min-block-size: 100dvh;
-    grid-template-rows: auto 1fr auto;
+    grid-template-rows: 1fr auto;
+  }
+
+  .viewport {
+    display: grid;
+    grid-template-rows: auto 1fr;
+  }
+
+  .viewport:has([data-homepage-loading]) {
+    min-block-size: 100svh;
   }
 
   .main {

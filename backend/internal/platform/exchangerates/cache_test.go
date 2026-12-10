@@ -3,6 +3,7 @@ package exchangerates
 import (
 	"errors"
 	"io"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -28,7 +29,7 @@ func feedResponse(body string) *http.Response {
 
 func TestCacheRetainsVerifiedRatesDuringProviderFailure(t *testing.T) {
 	now := fixtureTime
-	cache := New()
+	cache := New(slog.New(slog.DiscardHandler))
 	cache.clock = func() time.Time { return now }
 	requests := 0
 	cache.client.Transport = transportFunc(func(req *http.Request) (*http.Response, error) {
@@ -60,7 +61,7 @@ func TestCacheRetainsVerifiedRatesDuringProviderFailure(t *testing.T) {
 }
 
 func TestConcurrentRequestsServeCacheWithoutFetching(t *testing.T) {
-	cache := New()
+	cache := New(slog.New(slog.DiscardHandler))
 	cache.clock = func() time.Time { return fixtureTime }
 	var requests atomic.Int32
 	cache.client.Transport = transportFunc(func(*http.Request) (*http.Response, error) {
@@ -95,7 +96,7 @@ func TestConcurrentRequestsServeCacheWithoutFetching(t *testing.T) {
 }
 
 func TestExchangeRateRouteFallsBackOnTimeout(t *testing.T) {
-	cache := New()
+	cache := New(slog.New(slog.DiscardHandler))
 	cache.client.Timeout = 10 * time.Millisecond
 	cache.client.Transport = transportFunc(func(req *http.Request) (*http.Response, error) {
 		<-req.Context().Done()

@@ -16,6 +16,9 @@ const (
 	portEnv         = "PORT"
 	webRootEnv      = "WEB_ROOT"
 	logLevelEnv     = "LOG_LEVEL"
+	appModeEnv      = "APP_MODE"
+	productionMode  = "production"
+	developmentMode = "development"
 )
 
 type Settings struct {
@@ -34,6 +37,10 @@ func Load() (Settings, error) {
 
 func load(lookup func(string) (string, bool)) (Settings, error) {
 	settings := Settings{HTTPAddr: defaultHTTPAddr, LogLevel: defaultLogLevel}
+	mode, explicit := lookup(appModeEnv)
+	if explicit && mode != developmentMode && mode != productionMode {
+		return Settings{}, fmt.Errorf("%s must be development or production", appModeEnv)
+	}
 
 	if address, present := lookup(httpAddrEnv); present {
 		_, port, err := net.SplitHostPort(address)
@@ -57,7 +64,7 @@ func load(lookup func(string) (string, bool)) (Settings, error) {
 		}
 	}
 
-	database, err := loadDatabase(lookup)
+	database, err := loadDatabase(lookup, mode == productionMode)
 	if err != nil {
 		return Settings{}, err
 	}
@@ -73,6 +80,17 @@ func load(lookup func(string) (string, bool)) (Settings, error) {
 	settings.CheckoutSecret, err = loadCheckout(lookup, auth)
 	if err != nil {
 		return Settings{}, err
+	}
+	if mode == productionMode {
+		if !auth.Secure {
+			return Settings{}, fmt.Errorf("%s must be production in production app mode", authModeEnv)
+		}
+		if settings.CheckoutSecret == ([32]byte{}) {
+			return Settings{}, fmt.Errorf("%s is required in production app mode", checkoutSecretEnv)
+		}
+		if settings.WebRoot == "" {
+			return Settings{}, fmt.Errorf("%s is required in production app mode", webRootEnv)
+		}
 	}
 	settings.ExchangeRateRefreshInterval, err = loadExchangeRateRefresh(lookup)
 	if err != nil {

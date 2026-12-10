@@ -18,6 +18,11 @@ const (
 	retiredProbe = "/healthz"
 )
 
+// The built SPA loads its modules, styles, images and API from this origin.
+const frontendContentPolicy = "default-src 'none'; script-src 'self'; style-src 'self'; " +
+	"img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; " +
+	"object-src 'none'; form-action 'self'; frame-ancestors 'none'"
+
 func NewFrontend(build fs.FS) (http.Handler, error) {
 	index, err := fs.ReadFile(build, indexPage)
 	if err != nil || len(index) == 0 {
@@ -52,6 +57,8 @@ func NewFrontend(build fs.FS) (http.Handler, error) {
 			}
 		}
 		w.Header().Set(cacheControlHeader, "no-cache")
+		w.Header().Set("X-Frame-Options", "DENY")
+		w.Header().Set("Content-Security-Policy", frontendContentPolicy)
 		http.ServeContent(w, r, indexPage, time.Time{}, bytes.NewReader(index))
 	}), nil
 }

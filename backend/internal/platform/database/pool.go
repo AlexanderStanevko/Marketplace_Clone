@@ -72,7 +72,7 @@ func poolConfig(settings config.Database) (*pgxpool.Config, error) {
 		return nil, newStartupError(ErrInvalidConfiguration, stageConfiguration, err)
 	}
 	options, err := pgxpool.ParseConfig(settings.URL)
-	if err != nil {
+	if err != nil || settings.RequireVerifiedTLS && !verifiesPoolHosts(options.ConnConfig) {
 		return nil, newStartupError(ErrInvalidConfiguration, stageConfiguration, err)
 	}
 	options.MaxConns = settings.MaxConns

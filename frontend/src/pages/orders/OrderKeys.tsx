@@ -71,10 +71,7 @@ export function OrderKeys({ owner, id, items }: OrderKeysProps) {
   return (
     <section className={styles.panel} aria-labelledby={titleId}>
       <header className={styles.header}>
-        <div>
-          <h2 id={titleId}>{t('activationKeys')}</h2>
-          <p>{t('keyInstructions')}</p>
-        </div>
+        <h2 id={titleId}>{t('activationKeys')}</h2>
         <Button
           variant={expanded ? 'quiet' : 'primary'}
           aria-expanded={expanded}

@@ -23,16 +23,18 @@ const (
 )
 
 type Database struct {
-	URL            string
-	ConnectTimeout time.Duration
-	QueryTimeout   time.Duration
-	MaxConns       int32
+	URL                string
+	ConnectTimeout     time.Duration
+	QueryTimeout       time.Duration
+	MaxConns           int32
+	RequireVerifiedTLS bool
 }
 
-func loadDatabase(lookup func(string) (string, bool)) (Database, error) {
+func loadDatabase(lookup func(string) (string, bool), production bool) (Database, error) {
 	raw, present := lookup(databaseURLEnv)
 	database := Database{
 		URL: raw, ConnectTimeout: defaultConnectTimeout, QueryTimeout: defaultQueryTimeout, MaxConns: defaultMaxConns,
+		RequireVerifiedTLS: production,
 	}
 	var err error
 	database.ConnectTimeout, err = databaseTimeout(lookup, databaseConnectEnv, database.ConnectTimeout)
@@ -61,8 +63,15 @@ func (d Database) Configured() bool { return d.URL != "" }
 
 // Validate also protects callers that construct database settings directly.
 func (d Database) Validate(required bool) error {
-	if (required || d.Configured()) && !validDatabaseURL(d.URL) {
+	if (required || d.RequireVerifiedTLS || d.Configured()) && !validDatabaseURL(d.URL) {
 		return fmt.Errorf("%s must be a PostgreSQL URL with a host and database name", databaseURLEnv)
+	}
+	if d.RequireVerifiedTLS {
+		parsed, _ := url.Parse(d.URL)
+		params, err := url.ParseQuery(parsed.RawQuery)
+		if modes := params["sslmode"]; err != nil || len(modes) != 1 || modes[0] != "verify-full" {
+			return fmt.Errorf("%s requires sslmode=verify-full in production app mode", databaseURLEnv)
+		}
 	}
 	for _, option := range []struct {
 		name  string

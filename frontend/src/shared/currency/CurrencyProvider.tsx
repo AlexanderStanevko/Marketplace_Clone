@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState, useSyncExternalStore } from 'react';
 import type { PropsWithChildren } from 'react';
 
 import { settlementCurrency } from '@/shared/api';
@@ -7,7 +7,8 @@ import { readPreference, writePreference } from '@/shared/config';
 
 import { CurrencyContext } from './currency-context';
 import { currencyPreferenceKey, isCurrencyCode } from './currency-policy';
-import { exchangeRatesQuery, usableExchangeRates } from './exchange-rates';
+import { usableExchangeRates, watchRateFreshness } from './exchange-rate-freshness';
+import { exchangeRatesQuery } from './exchange-rates';
 
 export function CurrencyProvider({ children }: PropsWithChildren) {
   const [preferred, setPreferred] = useState(() => {
@@ -15,7 +16,16 @@ export function CurrencyProvider({ children }: PropsWithChildren) {
     return isCurrencyCode(stored) ? stored : settlementCurrency;
   });
   const { data } = useQuery(exchangeRatesQuery);
-  const rates = usableExchangeRates(data);
+  const publicationDate = data?.publicationDate;
+  const subscribe = useCallback(
+    (changed: () => void) => watchRateFreshness(publicationDate, changed),
+    [publicationDate],
+  );
+  const rates = useSyncExternalStore(
+    subscribe,
+    () => usableExchangeRates(data),
+    () => undefined,
+  );
   const preference = useMemo(() => {
     const hasRate = (code: string) => code === settlementCurrency || Boolean(rates?.rates[code]);
     return {

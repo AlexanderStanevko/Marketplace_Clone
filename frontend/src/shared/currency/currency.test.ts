@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseExchangeRates, usableExchangeRates } from './exchange-rates';
+import { usableExchangeRates } from './exchange-rate-freshness';
+import { parseExchangeRates } from './exchange-rates';
 import { formatEstimate, formatMoney, formatOriginalAmount } from './format-money';
 
 const publicationDate = new Date().toISOString().slice(0, 10);

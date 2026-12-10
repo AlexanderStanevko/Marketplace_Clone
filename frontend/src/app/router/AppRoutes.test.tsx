@@ -29,6 +29,7 @@ describe('marketplace routes', () => {
 
     expect(markup).toContain('<header');
     expect(markup.match(/<main\b/g)).toHaveLength(1);
+    expect(markup).toMatch(/<main[^>]*tabindex="-1"/u);
     expect(markup).toContain('<footer');
     expect(markup).toContain('aria-current="page"');
     expect(markup).toContain('role="combobox"');

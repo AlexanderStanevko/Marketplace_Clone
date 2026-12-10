@@ -81,7 +81,7 @@ AUTH_CSRF_SECRET=REPLACE_CSRF_SECRET
 CHECKOUT_QUOTE_SECRET=REPLACE_QUOTE_SECRET
 ```
 
-**4. Enroll, migrate, and seed.** Run these commands from the repository root in a shell without inherited PostgreSQL connection variables such as `PGHOST` or `PGUSER`. The Go tooling reads the process environment, so source `backend/.env` explicitly. Run enrollment only once, while the database is empty. `migrate-up` applies the current migration set through `017_search_typo_tolerance.sql`.
+**4. Enroll, migrate, and seed.** Run these commands from the repository root in a shell without inherited PostgreSQL connection variables such as `PGHOST` or `PGUSER`. The Go tooling reads the process environment, so source `backend/.env` explicitly. Run enrollment only once, while the database is empty. `migrate-up` applies all committed migrations, currently through version 018.
 
 ```bash
 (

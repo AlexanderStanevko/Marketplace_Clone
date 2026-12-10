@@ -14,6 +14,7 @@ import { returnToParam, sessionQuery, signInPath } from '@/entities/session';
 import { ExchangeRateNotice } from '@/shared/currency';
 import { Container, RequestState } from '@/shared/ui';
 
+import { RouteLoadBoundary } from '../router/RouteLoadBoundary';
 import { routes } from '../router/routes';
 
 import styles from './AuthLayout.module.css';
@@ -71,7 +72,9 @@ export function CheckoutLayout() {
           )}
           {session.data && !session.isError && (
             <>
-              <Outlet key={session.data.user.id} context={session.data} />
+              <RouteLoadBoundary key={pathname}>
+                <Outlet key={session.data.user.id} context={session.data} />
+              </RouteLoadBoundary>
               <ExchangeRateNotice />
             </>
           )}

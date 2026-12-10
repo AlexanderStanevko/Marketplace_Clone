@@ -64,7 +64,7 @@ func run() error {
 	}
 	cart := newCart(pool, auth, settings.Database.QueryTimeout)
 	checkout := newCheckout(pool, auth, settings)
-	rates := exchangerates.New()
+	rates := exchangerates.New(logger)
 
 	var frontend http.Handler
 	if settings.WebRoot != "" {

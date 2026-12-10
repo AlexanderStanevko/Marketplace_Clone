@@ -17,7 +17,11 @@ export function MarketplacePage({ catalogTo }: MarketplacePageProps) {
     <Container className={styles.page}>
       <title>{t('marketplaceDocumentTitle', { brand: t('brand') })}</title>
       <h1 className={styles.title}>{home('title')}</h1>
-      {query.isPending && <RequestState kind="loading" />}
+      {query.isPending && (
+        <div data-homepage-loading>
+          <RequestState kind="loading" />
+        </div>
+      )}
       {query.isError && !query.data && (
         <RequestState kind="error" error={query.error} retry={() => void query.refetch()} />
       )}

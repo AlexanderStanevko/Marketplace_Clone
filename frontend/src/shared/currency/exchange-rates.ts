@@ -2,7 +2,7 @@ import { queryOptions } from '@tanstack/react-query';
 
 import { getJSON, isRecord, settlementCurrency, unexpectedResponse } from '@/shared/api';
 
-import { exchangeRateMaxAgeMs, isCurrencyCode } from './currency-policy';
+import { isCurrencyCode } from './currency-policy';
 import type { ExchangeRates } from './currency.types';
 
 const exchangeRatesPath = '/exchange-rates';
@@ -42,13 +42,6 @@ function validDate(date: string) {
     instant.toISOString().slice(0, 10) === date &&
     instant.getTime() <= Date.now()
   );
-}
-
-export function usableExchangeRates(snapshot: ExchangeRates | undefined, now = Date.now()) {
-  return snapshot?.publicationDate &&
-    now - Date.parse(snapshot.publicationDate) <= exchangeRateMaxAgeMs
-    ? snapshot
-    : undefined;
 }
 
 export const exchangeRatesQuery = queryOptions({

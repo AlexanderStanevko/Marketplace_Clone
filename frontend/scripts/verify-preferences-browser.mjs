@@ -292,6 +292,51 @@ async function verifyPurchase(page) {
   await assertPreferences(page, 'ru', 'JPY');
 }
 
+async function verifyIdleCurrencyExpiry(page) {
+  const freshnessMs = 7 * 24 * 60 * 60_000;
+  const expires = Date.parse(fixture.publicationDate) + freshnessMs;
+  let reads = 0;
+  let available = true;
+  await page.addInitScript(() => localStorage.setItem('marketplace-display-currency', 'JPY'));
+  await page.clock.install({ time: new Date(expires - 5_000) });
+  await page.route(ratesPath, (route) => {
+    reads++;
+    return available ? route.fulfill({ json: fixture }) : route.fulfill({ status: 503, json: {} });
+  });
+  await page.goto(origin + catalogPath);
+  const cardPrice = page.locator('article strong').first();
+  await cardPrice.getByText(/[¥￥]/u).waitFor();
+  available = false;
+
+  await page.clock.fastForward(10_000);
+  await cardPrice.getByText(/€/u).waitFor();
+  assert.equal(reads, 1, 'expiry should need only the local timer');
+
+  const failedRefresh = page.waitForResponse(
+    (response) => response.url().endsWith('/api/v1/exchange-rates') && response.status() === 503,
+  );
+  await page.clock.fastForward(60 * 60_000);
+  await failedRefresh;
+  await cardPrice.getByText(/€/u).waitFor();
+  assert.equal(
+    await page.evaluate(() => localStorage.getItem('marketplace-display-currency')),
+    'JPY',
+  );
+
+  await page.unroute(ratesPath);
+  await page.route(ratesPath, (route) =>
+    route.fulfill({
+      json: { ...fixture, publicationDate: new Date(expires).toISOString().slice(0, 10) },
+    }),
+  );
+  const fresh = page.waitForResponse(
+    (response) => response.url().endsWith('/api/v1/exchange-rates') && response.ok(),
+  );
+  await page.clock.fastForward(60 * 60_000);
+  await fresh;
+  await cardPrice.getByText(/[¥￥]/u).waitFor();
+}
+
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   let reads = 0;
@@ -311,7 +356,7 @@ try {
   const unavailable = await browser.newPage();
   await unavailable.addInitScript(() => {
     localStorage.setItem('marketplace-language', 'invalid');
-    localStorage.setItem('marketplace-currency', 'JPY');
+    localStorage.setItem('marketplace-display-currency', 'JPY');
   });
   await unavailable.route(ratesPath, (route) =>
     route.fulfill({ json: { baseCurrency: 'EUR', publicationDate: null, rates: { EUR: 1 } } }),
@@ -322,8 +367,10 @@ try {
   await choices(unavailable).nth(1).click();
   assert.equal(await panel(unavailable).getByRole('option').count(), 1);
   assert.equal(await panel(unavailable).getByRole('combobox').count(), 0);
+  const expiring = await browser.newPage();
+  await verifyIdleCurrencyExpiry(expiring);
   console.log(
-    'Preferences, responsive selectors, localized catalogue copy, EUR filters, checkout and historical order amounts passed.',
+    'Preferences, localized catalogue, idle currency expiry and recovery, EUR filters, checkout and historical order amounts passed.',
   );
 } finally {
   await browser.close();

@@ -107,6 +107,7 @@ async function verifyCatalog(page) {
     { times: 1 },
   );
   const firstCard = page.locator('main article').first();
+  await page.locator('main article:not([inert] *)').first().waitFor();
   const [sortBox, cardBox] = await Promise.all([documentBox(sort), documentBox(firstCard)]);
   await catalogRead(
     page,

@@ -51,7 +51,6 @@ export const checkout = {
   noKeys: 'Šiam užsakymui raktų nėra.',
   loadingKeys: 'Įkeliami įsigyti raktai…',
   activationKeys: 'Aktyvinimo raktai',
-  keyInstructions: 'Šių pavyzdinių raktų aktyvinti negalima.',
   quantity_one: '{{count}} prekė',
   quantity_few: '{{count}} prekės',
   quantity_many: '{{count}} prekės',

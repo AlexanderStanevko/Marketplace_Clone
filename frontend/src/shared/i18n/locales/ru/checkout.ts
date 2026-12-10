@@ -49,7 +49,6 @@ export const checkout = {
   noKeys: 'Для этого заказа нет ключей.',
   loadingKeys: 'Загружаем купленные ключи…',
   activationKeys: 'Ключи активации',
-  keyInstructions: 'Эти демонстрационные ключи нельзя активировать.',
   quantity_one: '{{count}} товар',
   quantity_few: '{{count}} товара',
   quantity_many: '{{count}} товаров',

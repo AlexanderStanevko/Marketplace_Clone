@@ -2,7 +2,7 @@
 
 ## Seed the Neon demo manually
 
-Task 011 assumes PostgreSQL 18, the Neon **production** branch, database `marketplace`, verified migrations 001–015, and existing owner and runtime grants. In Neon Console select the production branch and copy its **direct** endpoint hostname, with connection pooling off. Use the `marketplace_owner` password for this operator step. The direct host identifies the branch's endpoint. PostgreSQL does not return the Console branch label as part of this verification. [Neon connection setup](https://neon.com/docs/connect/connect-from-any-app)
+Use PostgreSQL 18, the Neon **production** branch, database `marketplace`, and the existing owner and runtime grants. Apply and verify all committed migrations, currently through version 018. In Neon Console select the production branch and copy its **direct** endpoint hostname, with connection pooling off. Use the `marketplace_owner` password for this operator step. The direct host identifies the branch's endpoint. PostgreSQL does not return the Console branch label as part of this verification. [Neon connection setup](https://neon.com/docs/connect/connect-from-any-app)
 
 From the repository root in PowerShell, run the following close to the initial deployment date. The password prompt is masked. The owner URL is set only for the command and cleared afterwards.
 
@@ -31,7 +31,7 @@ try {
 }
 ```
 
-The CLI compares the independently supplied endpoint to the connection hostname and requires verified TLS and the exact database and login. Inside one audited transaction it checks PostgreSQL 18, the connected owner and the complete applied Goose version set through 015. Run it while schema migrations are idle. The success message is `Neon demo fixtures and integrity audit passed`.
+The CLI compares the independently supplied endpoint to the connection hostname and requires verified TLS and the exact database and login. Inside one audited transaction it checks PostgreSQL 18, the connected owner and the complete applied Goose version set expected by this checkout. Run it while schema migrations are idle. The success message is `Neon demo fixtures and integrity audit passed`.
 
 The launch fixture supplies 30 available synthetic keys to each of 19 intentionally purchasable fixture offers on an empty database. It preserves the sold-out offer and excludes inactive seller, offer, platform and region fixtures from the extra stock. Existing IDs and statuses keep their original values, so rerunning the command does not replenish purchased keys. The fixture clock anchors the active banner, a scheduled example banner and a recent Best Sellers purchase to first insertion. The recent synthetic purchase falls out of the existing 30-day window naturally. The repository fixtures include one inactive fictional buyer and two fictional completed purchases. The process neither reads another database nor imports user activity.
 
@@ -49,7 +49,7 @@ Set the following runtime variables in Render. The database user in this configu
 | `AUTH_CSRF_SECRET` | An independently generated 32-byte secret encoded as unpadded URL-safe Base64 |
 | `CHECKOUT_QUOTE_SECRET` | A second independently generated 32-byte secret encoded as unpadded URL-safe Base64 |
 
-Render provides `PORT` and the image supplies `WEB_ROOT`. Leave `HTTP_ADDR` unset so the hosted port is used. Use the direct PostgreSQL endpoint with `sslmode=verify-full`. The image carries a public CA bundle for TLS verification. Startup opens the database pool and serves the build. Goose and demo seeding remain separate operator actions.
+Render provides `PORT` and the image supplies `APP_MODE=production` and `WEB_ROOT`. Leave `HTTP_ADDR` unset so the hosted port is used. Production startup requires the settings above and verifies the PostgreSQL connection and authentication database access before binding the listener. Invalid settings or an unusable connection cause a non-zero exit with sanitized diagnostics. The image carries a public CA bundle for TLS verification. Exchange rates refresh asynchronously and the app can start with EUR display during an ECB outage. Goose and demo seeding remain separate operator actions.
 
 The pool sets `statement_timeout`, `lock_timeout` and `idle_in_transaction_session_timeout` from `DATABASE_QUERY_TIMEOUT` (3 seconds by default) and sets `pg_trgm.similarity_threshold` to `0.30` after opening each physical connection. This also applies when the pool replaces a connection. PostgreSQL must accept the settings before the connection enters the pool.
 

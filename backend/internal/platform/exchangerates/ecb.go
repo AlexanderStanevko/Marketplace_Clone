@@ -20,6 +20,7 @@ const (
 var (
 	currencyCode = regexp.MustCompile(`^[A-Z]{3}$`)
 	errFeed      = errors.New("invalid or unavailable ECB exchange rates")
+	errStatus    = errors.New("unexpected ECB HTTP status")
 )
 
 type feed struct {
@@ -43,10 +44,13 @@ func (c *Cache) fetch(ctx context.Context) (Snapshot, error) {
 	}
 	defer reply.Body.Close()
 	if reply.StatusCode != http.StatusOK {
-		return Snapshot{}, errFeed
+		return Snapshot{}, errStatus
 	}
 	data, err := io.ReadAll(io.LimitReader(reply.Body, maxFeedBytes+1))
-	if err != nil || len(data) > maxFeedBytes {
+	if err != nil {
+		return Snapshot{}, err
+	}
+	if len(data) > maxFeedBytes {
 		return Snapshot{}, errFeed
 	}
 	return parseFeed(data, c.clock())
@@ -60,7 +64,7 @@ func parseFeed(data []byte, now time.Time) (Snapshot, error) {
 	day := input.Days[0]
 	published, err := time.Parse(time.DateOnly, day.Date)
 	if err != nil || published.Format(time.DateOnly) != day.Date || published.After(now) ||
-		now.Sub(published) > maximumAge || len(day.Rates) == 0 || len(day.Rates) > maxFeedRates {
+		now.Sub(published) >= maximumAge || len(day.Rates) == 0 || len(day.Rates) > maxFeedRates {
 		return Snapshot{}, errFeed
 	}
 	rates := map[string]float64{baseCurrency: 1}
