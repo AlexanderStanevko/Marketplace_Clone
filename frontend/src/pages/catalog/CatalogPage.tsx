@@ -10,7 +10,7 @@ import {
 } from '@/entities/product';
 import { ShoppableProductGrid } from '@/features/cart';
 import { CatalogFiltersPanel } from '@/features/catalog-filters';
-import { ActionLink, Container, EmptyState, RequestState } from '@/shared/ui';
+import { ActionLink, Container, EmptyState, RequestState, SearchIcon } from '@/shared/ui';
 
 import { catalogQuery } from './catalog-api';
 import { CatalogPagination } from './CatalogPagination';
@@ -76,18 +76,7 @@ export function CatalogPage() {
                 <EmptyState
                   title={t(`${emptyState}.title`)}
                   description={t(`${emptyState}.message`)}
-                  icon={
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                    >
-                      <circle cx="10.5" cy="10.5" r="6.5" />
-                      <path d="m16 16 4 4" />
-                    </svg>
-                  }
+                  icon={<SearchIcon strokeWidth={1.5} />}
                 >
                   {laterPage ? (
                     <ActionLink variant="quiet" to={pageLink(firstCatalogPage)}>

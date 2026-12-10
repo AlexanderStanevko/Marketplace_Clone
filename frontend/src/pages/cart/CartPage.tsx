@@ -10,6 +10,7 @@ import { getApiErrorKey } from '@/shared/i18n';
 import { ActionLink, Button, CartIcon, Container, EmptyState, RequestState } from '@/shared/ui';
 
 import { CartRow } from './CartRow';
+import { TrashIcon } from './TrashIcon';
 
 import styles from './CartPage.module.css';
 
@@ -23,7 +24,6 @@ export function CartPage() {
   const unavailableID = useId();
   const disabled = cart.blocked || cart.isChanging || cart.refreshingSelection || !!cart.error;
   const purchasable = canCheckout(cart.state);
-  const checkoutReady = !disabled && purchasable;
   const rows = cart.state?.items ?? [];
   const empty =
     rows.length === 0 &&
@@ -36,6 +36,11 @@ export function CartPage() {
     amountMinor: cart.state?.subtotalMinor ?? 0,
     currency: settlementCurrency,
   });
+  const continueShopping = (
+    <ActionLink to={catalogPath} variant="quiet">
+      {t('continueShopping')}
+    </ActionLink>
+  );
 
   return (
     <Container className={styles.page}>
@@ -43,9 +48,19 @@ export function CartPage() {
       {!empty && (
         <div className={styles.heading}>
           <h1>{t('heading')}</h1>
-          <ActionLink to={catalogPath} variant="quiet">
-            {t('continueShopping')}
-          </ActionLink>
+          {rows.length > 0 ? (
+            <Button
+              variant="quiet"
+              className={styles.clear}
+              disabled={disabled}
+              onClick={() => void cart.change({ kind: 'clear' }).catch(() => undefined)}
+            >
+              <TrashIcon />
+              {t('clear')}
+            </Button>
+          ) : (
+            continueShopping
+          )}
         </div>
       )}
       {cart.blocked && (
@@ -110,13 +125,6 @@ export function CartPage() {
                 />
               ))}
             </ul>
-            <Button
-              variant="quiet"
-              disabled={disabled}
-              onClick={() => void cart.change({ kind: 'clear' }).catch(() => undefined)}
-            >
-              {t('clear')}
-            </Button>
           </section>
           <aside className={styles.panel} aria-labelledby={summaryID}>
             <h2 id={summaryID}>{t('summary')}</h2>
@@ -126,13 +134,14 @@ export function CartPage() {
             </p>
             {!purchasable && <p>{t('subtotalNote')}</p>}
             <Button
-              disabled={!checkoutReady}
+              disabled={disabled || !purchasable}
               aria-describedby={purchasable ? undefined : unavailableID}
               onClick={() => void navigate(checkoutPath)}
             >
               {t('checkout')}
             </Button>
             {!purchasable && <p id={unavailableID}>{t('checkoutUnavailable')}</p>}
+            {continueShopping}
           </aside>
         </div>
       )}

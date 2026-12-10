@@ -8,6 +8,7 @@ import { getApiErrorKey } from '@/shared/i18n';
 import { Artwork, Button } from '@/shared/ui';
 
 import type { CartRowProps } from './CartRow.types';
+import { TrashIcon } from './TrashIcon';
 
 import styles from './CartPage.module.css';
 
@@ -93,9 +94,7 @@ export function CartRow({ line, limit, disabled }: CartRowProps) {
             onClick={() => mutation.mutate({ kind: 'remove', offerId })}
             className={`${styles.iconOnly} ${styles.remove}`}
           >
-            <svg aria-hidden="true" viewBox="0 0 16 16">
-              <path d="M2 4h12M6 4V2h4v2M4 4l1 10h6l1-10M7 6v5m2-5v5" />
-            </svg>
+            <TrashIcon />
           </Button>
         </div>
       </div>

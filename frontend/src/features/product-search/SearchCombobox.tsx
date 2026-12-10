@@ -9,7 +9,7 @@ import {
   normalizeSearch,
   productPath,
 } from '@/entities/product';
-import { Button, Input } from '@/shared/ui';
+import { Button, CloseIcon, Input } from '@/shared/ui';
 
 import type { SearchFormProps } from './ProductSearch.types';
 import { SuggestionPanel } from './SuggestionPanel';
@@ -116,7 +116,7 @@ export function SearchCombobox({ catalogTo, initialQuery, icon }: SearchFormProp
                 aria-label={t('clear')}
                 onClick={clear}
               >
-                <span className={styles.clearIcon} aria-hidden="true" />
+                <CloseIcon />
               </Button>
             )
           }

@@ -1,8 +1,8 @@
 export { Button } from './button/Button';
 export { ActionLink } from './button/ActionLink';
 export { CartIcon } from './cart-icon/CartIcon';
+export { CloseIcon } from './close-icon/CloseIcon';
 export { Container } from './container/Container';
-export { IconButton } from './icon-button/IconButton';
 export { Input } from './input/Input';
 export { PackageIcon } from './package-icon/PackageIcon';
 export { RequestState } from './request-state/RequestState';

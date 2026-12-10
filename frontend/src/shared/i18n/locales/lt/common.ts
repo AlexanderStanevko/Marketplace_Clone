@@ -17,7 +17,6 @@ export const common = {
     currency: 'Rodoma valiuta',
     searchCurrency: 'Ieškoti valiutos',
     noCurrencies: 'Valiutų nerasta',
-    apply: 'Taikyti nuostatas',
     notice: 'Apytikslės sumos pagal {{date}} ECB kursus. Atsiskaitoma eurais.',
     original: '{{original}} ({{estimate}})',
     approximate: '≈ {{amount}}',

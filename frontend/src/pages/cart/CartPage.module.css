@@ -5,6 +5,15 @@
     padding-block: var(--space-30);
   }
   .heading,
+  .layout {
+    max-inline-size: var(--layout-cart-max-width);
+  }
+  .heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-10);
+  }
   .subtotal {
     display: flex;
     flex-wrap: wrap;
@@ -13,20 +22,38 @@
     gap: var(--space-10);
   }
   .heading h1 {
-    font-size: var(--font-size-30);
+    font-size: clamp(var(--font-size-19), 5.5vw, var(--font-size-30));
     font-weight: var(--font-weight-extrabold);
+    line-height: var(--line-height-heading);
+    overflow-wrap: anywhere;
+  }
+  .clear {
+    padding-inline: clamp(var(--space-5), 2vw, var(--space-8));
+    font-size: clamp(var(--font-size-13), 3.6vw, var(--font-size-14));
+  }
+  .clear:enabled {
+    --clear-color: color-mix(in srgb, var(--color-feedback-error) 42%, var(--color-text-primary));
+    border-color: color-mix(in srgb, var(--clear-color) 55%, transparent);
+    color: var(--clear-color);
+  }
+  .heading .clear:enabled:hover {
+    border-color: var(--clear-color);
+  }
+  .clear > span {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
   }
   .layout {
     display: grid;
     align-items: start;
     gap: var(--space-20);
-    max-inline-size: 63.125rem;
   }
   .items {
     display: grid;
     gap: var(--space-10);
     padding: 0;
-    margin: 0 0 var(--space-15);
+    margin: 0;
     list-style: none;
   }
   .panel,
@@ -84,7 +111,8 @@
     min-inline-size: var(--size-control-touch);
     padding-inline: var(--space-5);
   }
-  .iconOnly svg {
+  .iconOnly svg,
+  .clear svg {
     display: block;
     inline-size: var(--space-15);
     block-size: var(--space-15);
@@ -107,7 +135,6 @@
   @media (min-width: 39rem) {
     .row {
       --quantity-controls-width: calc(3 * var(--size-control-touch) + 2ch + 3 * var(--space-5));
-
       grid-template-columns: auto minmax(0, 1fr) minmax(0, max(26%, var(--quantity-controls-width)));
     }
     .lineActions {

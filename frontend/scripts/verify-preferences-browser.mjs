@@ -55,13 +55,14 @@ async function choose(page, index, label) {
   await panel(page).getByRole('listbox').waitFor({ state: 'hidden' });
 }
 
-async function apply(page, lang, currency) {
+async function selectPreferences(page, lang, currency) {
   await trigger(page).click();
   await choose(page, 0, languageNames[lang]);
+  await page.locator(`html[lang="${lang}"]`).waitFor();
   await choose(page, 1, currency);
-  await panel(page).getByRole('button').last().click();
+  await choices(page).nth(1).getByText(currency, { exact: true }).waitFor();
+  await trigger(page).click();
   await choices(page).nth(0).waitFor({ state: 'hidden' });
-  assert.equal(await page.locator('html').getAttribute('lang'), lang);
 }
 
 async function responsive(page, width) {
@@ -155,6 +156,7 @@ async function verifySelectors(page) {
   const language = choices(page).nth(0);
   const currency = choices(page).nth(1);
   await currency.waitFor();
+  assert.equal(await panel(page).getByRole('button').count(), 2);
   const [first, second] = await Promise.all([language.boundingBox(), currency.boundingBox()]);
   assert.ok(first && second && first.width === second.width && first.height === second.height);
   assert.equal(await panel(page).getByRole('combobox').count(), 0);
@@ -187,13 +189,20 @@ async function verifySelectors(page) {
   assert.equal(await search.inputValue(), '');
   await search.fill('JPY');
   await search.press('Enter');
+  await currency.getByText('JPY', { exact: true }).waitFor();
+  assert.ok(await currency.evaluate((element) => element === document.activeElement));
+  assert.equal(await page.locator('html').getAttribute('lang'), 'en');
+  await page
+    .getByText(/^≈.*[¥￥]/u)
+    .first()
+    .waitFor();
   await language.press('ArrowDown');
   await list.press('End');
   await list.press('Enter');
   await list.waitFor({ state: 'hidden' });
-  assert.equal(await page.locator('html').getAttribute('lang'), 'en');
-  await panel(page).getByRole('button', { name: 'Apply preferences' }).click();
-  assert.equal(await page.locator('html').getAttribute('lang'), 'ru');
+  await page.locator('html[lang="ru"]').waitFor();
+  assert.ok(await language.evaluate((element) => element === document.activeElement));
+  assert.equal(await panel(page).getByRole('button').count(), 2);
   assert.equal(await page.locator('body').getAttribute('data-preferences-test'), 'present');
   assert.equal(page.url(), initialUrl);
   assert.deepEqual(
@@ -207,7 +216,6 @@ async function verifySelectors(page) {
       .first()
       .isVisible(),
   );
-  await trigger(page).click();
   await choices(page).nth(0).press('Escape');
   await choices(page).nth(0).waitFor({ state: 'hidden' });
   assert.ok(await trigger(page).evaluate((element) => element === document.activeElement));
@@ -218,7 +226,7 @@ async function verifySelectors(page) {
 async function verifyCatalogueCopy(page) {
   await page.goto(origin + '/');
   await page.getByRole('heading', { name: 'Откройте для себя Neon Harbor' }).waitFor();
-  await apply(page, 'lt', 'JPY');
+  await selectPreferences(page, 'lt', 'JPY');
   await page.getByRole('heading', { name: 'Atraskite „Neon Harbor“' }).waitFor();
   await page.goto(origin + '/products/neon-harbor-console-europe');
   const product = page.getByRole('heading', { name: 'Neon Harbor Deluxe', exact: true });
@@ -226,20 +234,20 @@ async function verifyCatalogueCopy(page) {
   await page.getByText('Sutemus tyrinėkite pajūrio miestelį.', { exact: true }).waitFor();
   await page.getByText('Išplėstinis', { exact: true }).first().waitFor();
   await page.evaluate(() => (document.body.dataset.localizationVisit = 'same'));
-  await apply(page, 'ru', 'JPY');
+  await selectPreferences(page, 'ru', 'JPY');
   await page
     .getByText('Исследуйте прибрежный городок после наступления темноты.', { exact: true })
     .waitFor();
   await page.getByText('Расширенное', { exact: true }).first().waitFor();
   await page.getByText('Консоль · Европа', { exact: true }).first().waitFor();
-  await apply(page, 'en', 'JPY');
+  await selectPreferences(page, 'en', 'JPY');
   await page.getByText('Explore a coastal town after dark.', { exact: true }).waitFor();
   assert.ok(await product.isVisible());
   assert.equal(await page.locator('body').getAttribute('data-localization-visit'), 'same');
 }
 
 async function verifyPurchase(page) {
-  await apply(page, 'en', 'USD');
+  await selectPreferences(page, 'en', 'USD');
   await page.goto(origin + '/register');
   const password = randomUUID();
   await page.getByLabel('Display name').fill('Preferences Buyer');
@@ -250,7 +258,7 @@ async function verifyPurchase(page) {
   await page.locator('header summary[aria-label="Account"]').waitFor();
   await assertPreferences(page, 'en', 'USD');
   await page.goto(origin + productPath);
-  await apply(page, 'lt', 'USD');
+  await selectPreferences(page, 'lt', 'USD');
   await page.getByRole('button', { name: 'Į krepšelį', exact: true }).click();
   await page.getByRole('link', { name: 'Krepšelis, 1 prekė' }).click();
   await page.getByText('Universali · Visame pasaulyje', { exact: true }).waitFor();
@@ -273,7 +281,7 @@ async function verifyPurchase(page) {
   assert.equal(order.data.order.currency, 'EUR');
   assert.equal(order.data.order.totalMinor, quote.totalMinor);
   await page.goto(origin + '/');
-  await apply(page, 'ru', 'JPY');
+  await selectPreferences(page, 'ru', 'JPY');
   await page.goto(origin + '/orders/' + orderId);
   await page.getByText('Универсальная · Весь мир', { exact: true }).waitFor();
   await page

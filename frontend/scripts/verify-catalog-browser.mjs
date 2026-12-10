@@ -76,7 +76,7 @@ async function verifyCatalog(page) {
 
   const sort = page.getByLabel('Sort by');
   async function checkSort(mode) {
-    const data = await catalogRead(page, () => sort.selectOption(mode));
+    const data = await catalogRead(page, () => sort.selectOption(mode), { sort: mode });
     assert.equal(data.page, 1);
     assert.equal(await sort.inputValue(), mode);
     assert.deepEqual(
@@ -91,6 +91,8 @@ async function verifyCatalog(page) {
   await checkSort('newest');
   await sort.selectOption('relevance');
   await page.waitForURL((url) => !url.searchParams.has('sort'));
+  // Browser history can update before React commits the controlled select.
+  await sort.locator('option[value="relevance"]:checked').waitFor({ state: 'attached' });
   assert.equal(await sort.inputValue(), 'relevance');
   const sidebar = page.getByRole('complementary', { name: 'Filters' });
   assert.equal(await sidebar.getByRole('checkbox', { name: 'Steam' }).isChecked(), true);

@@ -40,26 +40,11 @@
     border-color: var(--color-border-default);
   }
 
-  .closeIcon {
-    display: grid;
+  .chip > svg {
     inline-size: var(--space-10);
     block-size: var(--space-10);
     flex: none;
-    place-items: center;
-  }
-
-  .closeIcon::before,
-  .closeIcon::after {
-    grid-area: 1 / 1;
-    inline-size: 100%;
-    block-size: var(--border-width-default);
-    background: currentColor;
-    content: '';
-    transform: rotate(45deg);
-  }
-
-  .closeIcon::after {
-    transform: rotate(-45deg);
+    stroke-width: var(--border-width-default);
   }
 
   @media (min-width: 64rem) {

@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
-import { Button, IconButton, Input } from './index';
+import { Button, CloseIcon, Input } from './index';
 
 describe('shared form controls', () => {
   it('uses a native button and defaults to a non-submitting control', () => {
@@ -30,13 +30,17 @@ describe('shared form controls', () => {
   });
 
   it('keeps the icon decorative and exposes the disabled control label', () => {
-    const label = 'Account';
+    const label = 'Clear search';
 
-    const markup = renderToStaticMarkup(<IconButton icon={<span />} label={label} disabled />);
+    const markup = renderToStaticMarkup(
+      <Button aria-label={label} disabled>
+        <CloseIcon />
+      </Button>,
+    );
 
-    expect(markup).toContain('aria-hidden="true"');
+    expect(markup).toMatch(/<svg[^>]*aria-hidden="true"/u);
     expect(markup).toContain('disabled=""');
-    expect(markup).toContain(label);
+    expect(markup).toContain(`aria-label="${label}"`);
   });
 
   it('associates the visible label and error without dropping an existing description', () => {

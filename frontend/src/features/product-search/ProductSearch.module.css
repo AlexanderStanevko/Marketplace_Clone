@@ -19,27 +19,11 @@
     border-color: transparent;
   }
 
-  .clearIcon {
-    position: relative;
-    display: grid;
+  .clear svg {
     inline-size: var(--space-15);
     block-size: var(--space-15);
-    place-items: center;
-  }
-
-  .clearIcon::before,
-  .clearIcon::after {
-    position: absolute;
-    inline-size: 100%;
-    block-size: var(--focus-width);
-    border-radius: var(--radius-md);
-    background: currentColor;
-    content: '';
-    transform: rotate(45deg);
-  }
-
-  .clearIcon::after {
-    transform: rotate(-45deg);
+    stroke-width: var(--focus-width);
+    stroke-linecap: round;
   }
 
   .panel {

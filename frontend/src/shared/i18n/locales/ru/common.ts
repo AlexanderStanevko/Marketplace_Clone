@@ -17,7 +17,6 @@ export const common = {
     currency: 'Валюта отображения',
     searchCurrency: 'Найти валюту',
     noCurrencies: 'Валюты не найдены',
-    apply: 'Применить настройки',
     notice: 'Примерные суммы по курсу ЕЦБ за {{date}}. Оплата в евро.',
     original: '{{original}} ({{estimate}})',
     approximate: '≈ {{amount}}',

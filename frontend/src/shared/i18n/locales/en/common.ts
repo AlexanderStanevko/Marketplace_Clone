@@ -15,7 +15,6 @@ export const common = {
     currency: 'Display currency',
     searchCurrency: 'Find a currency',
     noCurrencies: 'No matching currencies',
-    apply: 'Apply preferences',
     notice: 'Estimated conversions · ECB rates for {{date}}. Payments are in EUR.',
     original: '{{original}} ({{estimate}})',
     approximate: '≈ {{amount}}',

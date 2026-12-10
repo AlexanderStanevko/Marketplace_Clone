@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { emptyCatalogFilters } from '@/entities/product';
 import { localeForLanguage } from '@/shared/i18n';
+import { CloseIcon } from '@/shared/ui';
 
 import { activeFilterChips } from './active-filter-chips';
 import type { ActiveCatalogFiltersProps, ActiveFilterChip } from './CatalogControls.types';
@@ -38,7 +39,7 @@ export function ActiveCatalogFilters({
               onClick={(event) => apply(event, remove)}
             >
               {label}
-              <span className={styles.closeIcon} aria-hidden="true" />
+              <CloseIcon />
             </button>
           </li>
         ))}
